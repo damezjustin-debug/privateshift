@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lean328.pages.dev/sitemap.txt
+Sitemap: https://lean328.pages.dev/sitemap.xml
