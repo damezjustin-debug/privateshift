@@ -6,12 +6,12 @@ var CATEGORIES = ['pdf','image','document','create','spreadsheet','encoding','cr
 var CATEGORY_TOOLS = {
   pdf:['mergePdf','splitPdf','rotatePdf','imagesToPdf','pdfToImages','pdfToText','pdfToDocx','compressPdf','watermarkPdf','addPageNumbers'],
   image:['imageFormatConverter','svgConverter','imageToSvg','compressImage','imageResize','watermarkImage','removeBg'],
-  document:['docxToPdf','textToPdf','markdownToPdf','markdownToHtml'],
+  document:['docxToPdf','textToPdf','markdownToPdf','markdownToHtml','docxToCsv','csvToDocx','docxToTxt','docxToImage','imageToDocx'],
   create:['docEditor'],
   spreadsheet:['xlsxToCsv','csvToXlsx','csvToJson'],
   encoding:['base64Tool','base32Tool','textToBinary','textToUnicode','textToHex'],
   crypto:['sha256Tool','jwtTool'],
-  utilities:['uuidGenerator','textToSpeech','passwordGenerator','qrCodeGenerator','barcodeGenerator','randomPicker','pomodoroTimer','screenCalculator','unitConverter','mp4ToMp3']
+  utilities:['uuidGenerator','textToSpeech','passwordGenerator','qrCodeGenerator','barcodeGenerator','randomPicker','pomodoroTimer','screenCalculator','unitConverter','mp4ToMp3','audioNoiseRemover']
 };
 
 function slug(id){
