@@ -1,0 +1,99 @@
+const APP_CACHE = 'privateshift-app-v1';
+const CDN_CACHE = 'privateshift-cdn-v1';
+const LIB_CACHE = 'privateshift-libs-v1';
+const APP_SHELL = ['/', '/index.html', '/icon.png', '/manifest.json', '/path@privateshift.js'];
+const NO_CACHE_HOSTS = /googletagmanager\.com|google-analytics\.com|doubleclick\.net|googlesyndication\.com|googleadservices\.com|quarrelsomebitter\.com/i;
+const CDN_HOSTS = /cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|gstatic\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|unpkg\.com/i;
+
+self.addEventListener('install', function(e) {
+  e.waitUntil(
+    caches.open(APP_CACHE).then(function(c) {
+      return Promise.all(APP_SHELL.map(function(url) {
+        return c.add(url).catch(function(){});
+      }));
+    }).then(function() { return self.skipWaiting(); })
+  );
+});
+
+self.addEventListener('activate', function(e) {
+  e.waitUntil(
+    caches.keys().then(function(keys) {
+      return Promise.all(keys.filter(function(k) {
+        return k !== APP_CACHE && k !== CDN_CACHE && k !== LIB_CACHE && k !== 'lean328-libs-v1';
+      }).map(function(k) { return caches.delete(k); }));
+    }).then(function() { return self.clients.claim(); })
+  );
+});
+
+self.addEventListener('fetch', function(e) {
+  if (e.request.method !== 'GET') return;
+  var url;
+  try { url = new URL(e.request.url); } catch(err) { return; }
+
+  if (NO_CACHE_HOSTS.test(url.hostname)) return;
+
+  if (e.request.mode === 'navigate') {
+    e.respondWith(
+      fetch(e.request).then(function(res) {
+        var clone = res.clone();
+        caches.open(APP_CACHE).then(function(c) { c.put(e.request, clone); }).catch(function(){});
+        return res;
+      }).catch(function() {
+        return caches.match(e.request).then(function(r) {
+          return r || caches.match('/index.html').then(function(r2) {
+            return r2 || caches.match('/');
+          });
+        });
+      })
+    );
+    return;
+  }
+
+  if (url.origin === location.origin && url.pathname.indexOf('/plugin/') === 0) {
+    e.respondWith(
+      caches.match(e.request).then(function(cached) {
+        if (cached) return cached;
+        return fetch(e.request).then(function(res) {
+          if (res.ok) {
+            var clone = res.clone();
+            caches.open(APP_CACHE).then(function(c) { c.put(e.request, clone); }).catch(function(){});
+          }
+          return res;
+        });
+      })
+    );
+    return;
+  }
+
+  if (CDN_HOSTS.test(url.hostname)) {
+    e.respondWith(
+      caches.match(e.request).then(function(cached) {
+        if (cached) return cached;
+        return fetch(e.request).then(function(res) {
+          if (res.ok && (res.type === 'basic' || res.type === 'cors')) {
+            var clone = res.clone();
+            caches.open(CDN_CACHE).then(function(c) { c.put(e.request, clone); }).catch(function(){});
+          }
+          return res;
+        }).catch(function() { return cached; });
+      })
+    );
+    return;
+  }
+
+  if (url.origin === location.origin) {
+    e.respondWith(
+      caches.match(e.request).then(function(cached) {
+        var fetchPromise = fetch(e.request).then(function(res) {
+          if (res.ok && res.type === 'basic') {
+            var clone = res.clone();
+            caches.open(APP_CACHE).then(function(c) { c.put(e.request, clone); }).catch(function(){});
+          }
+          return res;
+        }).catch(function() { return cached; });
+        return cached || fetchPromise;
+      })
+    );
+    return;
+  }
+});
