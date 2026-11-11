@@ -848,17 +848,22 @@ var MAX_BYTES={imageFormatConverter:100e6,svgConverter:5e6,imageToSvg:25e6,compr
 
 (function(){
 if(!window.PS)return;
-var newDoc=['docxToCsv','csvToDocx','docxToTxt','docxToImage','imageToDocx'];
-var newUtil=['audioNoiseRemover'];
+var newTools={docxToCsv:'document',csvToDocx:'document',docxToTxt:'document',docxToImage:'document',imageToDocx:'document',audioNoiseRemover:'utilities'};
 if(CAT_TOOLS){
-if(!CAT_TOOLS.document)CAT_TOOLS.document=[];
-if(!CAT_TOOLS.utilities)CAT_TOOLS.utilities=[];
-newDoc.forEach(function(id){if(CAT_TOOLS.document.indexOf(id)===-1)CAT_TOOLS.document.push(id);});
-newUtil.forEach(function(id){if(CAT_TOOLS.utilities.indexOf(id)===-1)CAT_TOOLS.utilities.push(id);});
+Object.keys(newTools).forEach(function(id){
+var c=newTools[id];
+if(!CAT_TOOLS[c])CAT_TOOLS[c]=[];
+if(CAT_TOOLS[c].indexOf(id)===-1)CAT_TOOLS[c].push(id);
+});
 }
 if(PS.ID_TO_CAT){
-newDoc.forEach(function(id){PS.ID_TO_CAT[id]='document';});
-newUtil.forEach(function(id){PS.ID_TO_CAT[id]='utilities';});
+Object.keys(newTools).forEach(function(id){PS.ID_TO_CAT[id]=newTools[id];});
+}
+if(PS.SLUG_TO_ID){
+Object.keys(newTools).forEach(function(id){
+var sl=PS.slug(id);
+if(!PS.SLUG_TO_ID[sl])PS.SLUG_TO_ID[sl]=id;
+});
 }
 })();
 
