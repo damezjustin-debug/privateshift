@@ -1,5 +1,5 @@
 export const config = {
-  matcher: ['/((?!plugin|sitemap\\.xml|sitemap\\.txt|robots\\.txt|sw\\.js|manifest\\.json|icon\\.png|path@|index\\.html).*)']
+  matcher: ['/((?!plugin|sitemap\\.xml|sitemap\\.txt|robots\\.txt|sw\\.js|manifest\\.json|icon\\.png|js-noizesly\\.js|path@|index\\.html).*)']
 };
 
 const DOMAIN = 'https://privateshift.vercel.app';
@@ -8,12 +8,12 @@ const CRAWLER_RE = /bot|crawl|spider|facebookexternalhit|twitterbot|linkedinbot|
 const CATEGORIES = {
   pdf: { n: 'PDF Tools', d: 'Merge, split, rotate, compress, watermark, and convert PDF files. 100% browser-based, free, and private.' },
   image: { n: 'Image Tools', d: 'HEIC converter, SVG converter, image to SVG vectorizer, compress, resize, watermark, and remove background. All processing in your browser.' },
-  document: { n: 'Document Tools', d: 'Convert DOCX, TXT, and Markdown to PDF or HTML. No uploads, 100% private.' },
+  document: { n: 'Document Tools', d: 'Convert DOCX, TXT, and Markdown to PDF or HTML. Word ↔ CSV, Word → Text/Image, Image → Word. No uploads, 100% private.' },
   create: { n: 'Create Tools', d: 'Word-like document editor with PDF, DOCX, PNG export. Runs fully in your browser.' },
   spreadsheet: { n: 'Spreadsheet Tools', d: 'Convert Excel to CSV, CSV to Excel, and CSV to JSON. Free and private.' },
   encoding: { n: 'Encoding Tools', d: 'Base64, Base32, Binary, Unicode, and Hex codecs. Encode and decode in your browser.' },
   crypto: { n: 'Crypto Tools', d: 'SHA-256 hash generator and JWT decoder/encoder. Free, private, no server.' },
-  utilities: { n: 'Utility Tools', d: 'UUID, password, QR, barcode, MP4 to MP3, text-to-speech, Pomodoro, screen calculator, unit converter, random picker.' }
+  utilities: { n: 'Utility Tools', d: 'UUID, password, QR, barcode, MP4 to MP3, text-to-speech, Pomodoro, screen calculator, unit converter, random picker, audio noise remover.' }
 };
 
 const TOOL_META = {
@@ -38,6 +38,11 @@ const TOOL_META = {
   'text-to-pdf': { c: 'document', n: 'Text to PDF', t: 'Text to PDF Free — Convert TXT | PrivateShift', d: 'Convert TXT to PDF free. No upload.', k: 'text to pdf, txt to pdf' },
   'markdown-to-pdf': { c: 'document', n: 'Markdown to PDF', t: 'Markdown to PDF Free | PrivateShift', d: 'Convert Markdown to PDF free. No upload.', k: 'markdown to pdf' },
   'markdown-to-html': { c: 'document', n: 'Markdown to HTML', t: 'Markdown to HTML Free | PrivateShift', d: 'Convert Markdown to HTML free. No upload.', k: 'markdown to html' },
+  'docx-to-csv': { c: 'document', n: 'Word to CSV', t: 'DOCX to CSV Free — Extract Tables from Word | PrivateShift', d: 'Extract tables from DOCX to CSV free. Word to CSV converter, no upload, 100% private.', k: 'docx to csv, word to csv, extract table from word' },
+  'csv-to-docx': { c: 'document', n: 'CSV to Word', t: 'CSV to DOCX Free — Convert to Word Table | PrivateShift', d: 'Convert CSV to DOCX table free. CSV to Word converter, no upload, 100% private.', k: 'csv to docx, csv to word, csv to word table' },
+  'docx-to-txt': { c: 'document', n: 'Word to Text', t: 'DOCX to TXT Free — Extract Plain Text | PrivateShift', d: 'Extract plain text from DOCX free. Word to TXT converter, no upload, 100% private.', k: 'docx to txt, word to text, extract text from word' },
+  'docx-to-image': { c: 'document', n: 'Word to Image', t: 'DOCX to Image Free — Render Word as PNG JPG | PrivateShift', d: 'Render DOCX as PNG/JPG image free. Word to image converter, no upload, 100% private.', k: 'docx to image, word to png, word to jpg' },
+  'image-to-docx': { c: 'document', n: 'Image to Word', t: 'Image to DOCX Free — Insert Images into Word | PrivateShift', d: 'Insert images into DOCX free. Image to Word converter, multi-file, no upload, 100% private.', k: 'image to docx, jpg to word, png to word, photo to word' },
   'doc-editor': { c: 'create', n: 'Document Editor', t: 'Document Editor Free — Word-like Online | PrivateShift', d: 'Free online document editor. Export PDF, DOCX, PNG. No upload.', k: 'document editor, online word editor' },
   'xlsx-to-csv': { c: 'spreadsheet', n: 'Excel to CSV', t: 'Excel to CSV Free — Convert XLSX | PrivateShift', d: 'Convert Excel to CSV free. No upload.', k: 'excel to csv, xlsx to csv' },
   'csv-to-xlsx': { c: 'spreadsheet', n: 'CSV to Excel', t: 'CSV to Excel Free — Convert XLSX | PrivateShift', d: 'Convert CSV to Excel free. No upload.', k: 'csv to excel, csv to xlsx' },
@@ -58,7 +63,8 @@ const TOOL_META = {
   'pomodoro-timer': { c: 'utilities', n: 'Pomodoro Timer', t: 'Pomodoro Timer Free — 25-Minute Focus | PrivateShift', d: 'Free Pomodoro timer. 25-min focus, 5-min break.', k: 'pomodoro timer, focus timer' },
   'screen-calculator': { c: 'utilities', n: 'Screen Calculator', t: 'Screen Calculator Free — Aspect Ratio & Resolution | PrivateShift', d: 'Calculate screen resolutions and aspect ratios. 4K, 2K, 1080p, 720p. No upload.', k: 'screen calculator, aspect ratio calculator' },
   'unit-converter': { c: 'utilities', n: 'Unit Converter', t: 'Unit Converter Free — Length, Speed, Weight, Data | PrivateShift', d: 'Convert km to miles, km/h to mph, kg to lbs, MB to GB. Free online.', k: 'unit converter, km to miles, kmh to mph' },
-  'mp4-to-mp3': { c: 'utilities', n: 'MP4 to MP3 Converter', t: 'MP4 to MP3 Converter Free — Extract Audio from Video | PrivateShift', d: 'Convert MP4 to MP3 free in your browser. Extract audio from video, no upload, 100% private.', k: 'mp4 to mp3, extract audio from mp4, video to mp3' }
+  'mp4-to-mp3': { c: 'utilities', n: 'MP4 to MP3 Converter', t: 'MP4 to MP3 Converter Free — Extract Audio from Video | PrivateShift', d: 'Convert MP4 to MP3 free in your browser. Extract audio from video, no upload, 100% private.', k: 'mp4 to mp3, extract audio from mp4, video to mp3' },
+  'audio-noise-remover': { c: 'utilities', n: 'Audio Noise Remover', t: 'Audio Noise Remover Free — Remove Background Noise | PrivateShift', d: 'Remove background noise from audio free in your browser. MP3, WAV, M4A, OGG support, no upload, 100% private.', k: 'audio noise remover, remove background noise, denoise audio, noise reduction, audio cleaner' }
 };
 
 const CAT_SLUGS = {
