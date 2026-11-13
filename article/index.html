@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer-when-downgrade">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d1d8cf">
+<title>Articles | PrivateShift</title>
+<meta name="description" content="Read about PrivateShift updates, easter eggs, changelog, and guides. Free, no account, no ads.">
+<meta name="keywords" content="privateshift articles, privateshift blog, privateshift changelog, privateshift easter egg, privateshift guide">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+<meta name="author" content="PrivateShift">
+<link rel="canonical" href="https://privateshift.vercel.app/article">
+<meta property="og:site_name" content="PrivateShift">
+<meta property="og:title" content="Articles | PrivateShift">
+<meta property="og:description" content="Read about PrivateShift updates, easter eggs, changelog, and guides.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://privateshift.vercel.app/article">
+<meta property="og:image" content="https://privateshift.vercel.app/icon.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Articles | PrivateShift">
+<meta name="twitter:description" content="Read about PrivateShift updates, easter eggs, changelog, and guides.">
+<meta name="twitter:image" content="https://privateshift.vercel.app/icon.png">
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+:root{--bg:#e8ebe6;--bg-main:#f5f6f5;--bg-card:#fff;--lime:#e6f956;--text:#111;--muted:#3d3d3d;--light:#6b6b6b;--border:#e5e5e5;--bd:2px solid var(--text);--sh:3px 3px 0 var(--text);--sh-h:5px 5px 0 var(--text);--r:14px;--r-sm:8px;--r-pill:99px;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Monaco,monospace;--danger:#e5484d}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);min-height:100vh;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
+a{color:var(--text);text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+::selection{background:var(--lime);color:var(--text)}
+img{max-width:100%;display:block}
+.skip{position:absolute;left:-9999px;top:0;background:#111;color:#fff;padding:10px 16px;z-index:9999;font-weight:700;text-decoration:underline}
+.skip:focus{left:8px;top:8px;outline:3px solid var(--lime);outline-offset:2px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #0a7bd6;outline-offset:2px}
+.site-header{background:var(--bg-card);border-bottom:var(--bd);position:sticky;top:0;z-index:50;box-shadow:0 2px 0 rgba(0,0,0,.04)}
+.header-inner{max-width:1100px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;gap:10px;font-size:18px;font-weight:900;letter-spacing:-.03em;padding:8px 14px;background:var(--bg-card);border:var(--bd);border-radius:var(--r-pill);transition:all .2s;box-shadow:2px 2px 0 var(--text)}
+.brand:hover{background:var(--lime);transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--text)}
+.brand-mark{width:28px;height:28px;background:var(--text);color:var(--lime);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;flex-shrink:0}
+.nav{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap}
+.nav-link{font-size:13px;font-weight:700;padding:8px 14px;border:var(--bd);border-radius:var(--r-pill);background:var(--bg-card);box-shadow:2px 2px 0 var(--text);transition:all .2s}
+.nav-link:hover{background:var(--lime);transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--text)}
+.nav-link.active{background:var(--text);color:#fff}
+.ps-a-main{flex:1;width:100%;max-width:900px;margin:0 auto;padding:32px 24px 60px}
+.ps-a-loading{text-align:center;padding:80px 20px;color:var(--muted);font-style:italic;font-size:14px}
+.ps-a-empty{text-align:center;padding:60px 20px;max-width:480px;margin:0 auto}
+.ps-a-empty h1{font-size:24px;font-weight:900;margin-bottom:10px;letter-spacing:-.02em}
+.ps-a-empty p{color:var(--muted);font-size:14px;margin-bottom:24px;line-height:1.6}
+.ps-a-btn{display:inline-flex;align-items:center;gap:8px;background:var(--lime);color:var(--text);padding:12px 24px;border-radius:var(--r-pill);font-size:13.5px;font-weight:900;border:var(--bd);box-shadow:var(--sh);transition:all .2s;cursor:pointer;font-family:inherit;margin:0 4px}
+.ps-a-btn:hover{transform:translate(-2px,-2px);box-shadow:var(--sh-h)}
+.ps-a-btn-ghost{background:var(--bg-card)}
+.ps-a-head{margin-bottom:28px;padding-bottom:24px;border-bottom:var(--bd)}
+.ps-a-head h1{font-size:clamp(28px,4vw,40px);font-weight:900;letter-spacing:-.03em;line-height:1.15;margin-bottom:8px}
+.ps-a-head p{color:var(--muted);font-size:15px;line-height:1.6}
+.ps-a-search{margin-bottom:32px}
+.ps-a-search input{width:100%;padding:14px 20px;border-radius:var(--r-pill);border:var(--bd);background:var(--bg-card);font-family:inherit;font-size:14.5px;font-weight:500;outline:none;transition:all .2s;box-shadow:var(--sh)}
+.ps-a-search input:focus{transform:translate(-1px,-1px);box-shadow:var(--sh-h)}
+.ps-a-section-title{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.1em;color:var(--text);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.ps-a-section-title::before{content:'';width:4px;height:16px;background:var(--lime);border:1px solid var(--text);border-radius:2px}
+.ps-a-top{margin-bottom:40px}
+.ps-a-top-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.ps-a-top-card{position:relative;display:flex;flex-direction:column;gap:8px;background:var(--bg-card);border:var(--bd);border-radius:var(--r);padding:20px 18px;box-shadow:var(--sh);transition:all .2s;color:var(--text);min-height:140px}
+.ps-a-top-card:hover{background:var(--lime);transform:translate(-2px,-2px);box-shadow:var(--sh-h)}
+.ps-a-top-badge{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;background:var(--text);color:var(--lime);border-radius:50%;font-size:11px;font-weight:900;font-family:var(--mono)}
+.ps-a-top-card h3{font-size:16px;font-weight:900;letter-spacing:-.02em;line-height:1.35}
+.ps-a-top-card p{font-size:12.5px;color:var(--muted);line-height:1.5;flex:1}
+.ps-a-top-card:hover p{color:var(--text)}
+.ps-a-all{margin-bottom:24px}
+.ps-a-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.ps-a-card{display:flex;flex-direction:column;gap:10px;background:var(--bg-card);border:var(--bd);border-radius:var(--r);padding:22px;box-shadow:var(--sh);transition:all .2s;color:var(--text);min-height:150px}
+.ps-a-card:hover{background:var(--lime);transform:translate(-2px,-2px);box-shadow:var(--sh-h)}
+.ps-a-card h3{font-size:18px;font-weight:900;letter-spacing:-.02em;line-height:1.3}
+.ps-a-card p{font-size:13px;color:var(--muted);line-height:1.5;flex:1}
+.ps-a-card:hover p{color:var(--text)}
+.ps-a-arrow{font-size:12px;font-weight:900;color:var(--text);text-transform:uppercase;letter-spacing:.05em;margin-top:auto;padding-top:8px}
+.ps-a-noresult{text-align:center;padding:40px 20px;color:var(--muted);font-style:italic;font-size:14px}
+.ps-a-back{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--muted);padding:6px 0;margin-bottom:24px;width:fit-content}
+.ps-a-back:hover{color:var(--text)}
+.ps-a-article{background:var(--bg-card);border:var(--bd);border-radius:var(--r);padding:40px 44px;box-shadow:var(--sh);margin-bottom:24px}
+.ps-a-title{font-size:clamp(26px,4vw,38px);font-weight:900;letter-spacing:-.03em;line-height:1.15;margin-bottom:20px}
+.ps-a-kws{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:32px;padding-bottom:24px;border-bottom:1px solid var(--border)}
+.ps-a-kw{background:var(--lime);border:1px solid var(--text);padding:4px 10px;border-radius:var(--r-pill);font-size:11.5px;font-weight:700}
+.ps-a-body{font-size:16.5px;line-height:1.75;color:var(--text);word-wrap:break-word;overflow-wrap:break-word}
+.ps-a-body p{margin:0 0 18px}
+.ps-a-body p:last-child{margin-bottom:0}
+.ps-a-body strong{font-weight:900;color:var(--text)}
+.ps-a-body em{font-style:italic;color:var(--muted)}
+.ps-a-body a{color:#0a7bd6;text-decoration:underline;text-underline-offset:3px;word-break:break-word;font-weight:600}
+.ps-a-body a:hover{background:var(--lime);text-decoration:none;padding:0 2px}
+.ps-a-body img,.ps-a-body video{max-width:100%;border-radius:var(--r-sm);border:2px solid var(--text);margin:20px 0;display:block}
+.ps-a-body video{background:#000;aspect-ratio:16/9;width:100%}
+.ps-a-body br{display:block;content:"";margin-bottom:8px}
+.site-footer{background:var(--bg-card);border-top:var(--bd);padding:24px;margin-top:40px}
+.footer-inner{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;font-size:12px;color:var(--muted);font-weight:500}
+.footer-links{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;font-size:13px}
+.footer-links a{color:var(--text);text-decoration:underline;text-underline-offset:4px;font-weight:700}
+.footer-links a:hover{background:var(--lime)}
+@media(max-width:768px){
+.header-inner{padding:10px 16px}
+.brand{font-size:16px;padding:6px 12px}
+.brand-mark{width:24px;height:24px;font-size:12px}
+.nav-link{font-size:12px;padding:7px 11px}
+.ps-a-main{padding:20px 16px 40px}
+.ps-a-grid,.ps-a-top-grid{grid-template-columns:1fr}
+.ps-a-article{padding:24px 20px;box-shadow:2px 2px 0 var(--text)}
+.ps-a-title{font-size:24px}
+.ps-a-body{font-size:15.5px}
+.ps-a-body img,.ps-a-body video{margin:16px 0}
+.ps-a-head h1{font-size:26px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<a href="#ps-articles-root" class="skip">Skip to content</a>
+<header class="site-header">
+<div class="header-inner">
+<a href="/" class="brand"><span>PrivateShift Article</span></a>
+<nav class="nav">
+<a href="/article" class="nav-link active">Articles</a>
+<a href="/" class="nav-link">All tools</a>
+</nav>
+</div>
+</header>
+<main id="ps-articles-root" class="ps-a-main" aria-live="polite">
+<div class="ps-a-loading">Loading articles…</div>
+</main>
+<footer class="site-footer">
+<div class="footer-inner">
+<div>© <span id="ps-a-year"></span> PrivateShift. Free browser tools — no uploads, 100% private.</div>
+<div class="footer-links">
+<a href="/">Home</a>
+<a href="/article">Articles</a>
+</div>
+</div>
+</footer>
+<script>document.getElementById('ps-a-year').textContent=new Date().getFullYear();</script>
+<script src="/plugin/article@privateshift.js"></script>
+</body>
+</html>
