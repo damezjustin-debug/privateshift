@@ -3,7 +3,7 @@
 if (window.__PS_NY_INIT__) return;
 window.__PS_NY_INIT__ = true;
 
-var CURSOR_URL = '/easter/cursor.png';
+var CURSOR_URL = 'https://privateshift.vercel.app/easter/cursor.png';
 var KEYWORD = 'newyear';
 var FW_SESSION_KEY = 'ps_ny_fw_seen';
 var MAX_BUFFER = 32;
