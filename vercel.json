@@ -1,9 +1,11 @@
 {
   "rewrites": [
+    { "source": "/sitemap.xml", "destination": "/api/sitemap?format=xml" },
+    { "source": "/sitemap.txt", "destination": "/api/sitemap?format=txt" },
     { "source": "/article", "destination": "/article/index.html" },
     { "source": "/article/:slug", "destination": "/article/index.html" },
     {
-      "source": "/((?!plugin|article|articles\\.json|js-noizesly\\.js|sitemap\\.xml|sitemap\\.txt|robots\\.txt|sw\\.js|manifest\\.json|icon\\.png|path@|index\\.html).*)",
+      "source": "/((?!api|plugin|article|articles\\.json|js-noizesly\\.js|sitemap\\.xml|sitemap\\.txt|robots\\.txt|sw\\.js|manifest\\.json|icon\\.png|path@|index\\.html).*)",
       "destination": "/index.html"
     }
   ],
