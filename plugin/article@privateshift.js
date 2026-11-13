@@ -8,6 +8,8 @@ var ROOT_ID = 'ps-articles-root';
 var LIST_PATH = '/article';
 var cache = null;
 var pending = null;
+var gtDebounceTimer = null;
+var gtRetryCount = 0;
 
 function esc(s){
   return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
@@ -147,14 +149,58 @@ function getRoot(){
   return r;
 }
 
+function gtActive(){
+  try { return document.cookie.indexOf('googtrans=') !== -1; } catch(e){ return false; }
+}
+
+function gtForceRetranslate(retries){
+  if (!gtActive()) return;
+  var combo = document.querySelector('.goog-te-combo');
+  if (!combo){
+    if ((retries || 0) < 6){
+      setTimeout(function(){ gtForceRetranslate((retries || 0) + 1); }, 350);
+    }
+    return;
+  }
+  var currentVal = combo.value;
+  if (!currentVal){
+    if ((retries || 0) < 6){
+      setTimeout(function(){ gtForceRetranslate((retries || 0) + 1); }, 350);
+    }
+    return;
+  }
+  combo.value = '';
+  combo.dispatchEvent(new Event('change', { bubbles: true }));
+  setTimeout(function(){
+    combo.value = currentVal;
+    combo.dispatchEvent(new Event('change', { bubbles: true }));
+  }, 60);
+}
+
+function gtRetranslateDebounced(){
+  if (!gtActive()) return;
+  clearTimeout(gtDebounceTimer);
+  gtDebounceTimer = setTimeout(function(){ gtForceRetranslate(0); }, 180);
+}
+
+function injectContent(html){
+  var root = getRoot();
+  root.innerHTML = html;
+  gtRetranslateDebounced();
+  setTimeout(function(){ gtForceRetranslate(0); }, 450);
+  setTimeout(function(){ gtForceRetranslate(0); }, 1200);
+}
+
 function showLoading(msg){
   getRoot().innerHTML = '<div class="ps-a-loading">' + esc(msg || 'Loading…') + '</div>';
+  gtRetranslateDebounced();
 }
 
 function showError(msg){
   getRoot().innerHTML = '<div class="ps-a-empty"><h1>Failed to load</h1><p>' + esc(msg) + '</p><button class="ps-a-btn" id="ps-a-retry">Retry</button><a href="/" class="ps-a-btn ps-a-btn-ghost">Home</a></div>';
   var btn = document.getElementById('ps-a-retry');
   if (btn) btn.addEventListener('click', function(){ location.reload(); });
+  gtRetranslateDebounced();
 }
 
 function renderIndex(){
@@ -162,7 +208,7 @@ function renderIndex(){
   fetchArticles().then(function(articles){
     if (!articles.length){
       setMeta('Articles | PrivateShift', 'No articles yet.', 'privateshift articles', LIST_PATH);
-      getRoot().innerHTML = '<div class="ps-a-empty"><h1>No articles yet</h1><p>Check back soon for updates.</p><a href="/" class="ps-a-btn">Back to home</a></div>';
+      injectContent('<div class="ps-a-empty"><h1>No articles yet</h1><p>Check back soon for updates.</p><a href="/" class="ps-a-btn">Back to home</a></div>');
       return;
     }
     setMeta(
@@ -217,7 +263,7 @@ function renderIndex(){
     html += '<div class="ps-a-noresult" id="ps-a-noresult" hidden>No articles match your search.</div>';
     html += '</section>';
 
-    getRoot().innerHTML = html;
+    injectContent(html);
 
     var input = document.getElementById('ps-a-search-input');
     var grid = document.getElementById('ps-a-grid');
@@ -249,7 +295,7 @@ function renderDetail(slug){
     var art = findArticle(slug);
     if (!art){
       setMeta('Article not found | PrivateShift', 'The article you are looking for does not exist.', 'privateshift', LIST_PATH);
-      getRoot().innerHTML = '<div class="ps-a-empty"><h1>Article not found</h1><p>This article doesn\'t exist or has been removed.</p><a href="' + LIST_PATH + '" class="ps-a-btn" data-nav>← All articles</a></div>';
+      injectContent('<div class="ps-a-empty"><h1>Article not found</h1><p>This article doesn\'t exist or has been removed.</p><a href="' + LIST_PATH + '" class="ps-a-btn" data-nav>← All articles</a></div>');
       return;
     }
     setMeta(
@@ -270,7 +316,7 @@ function renderDetail(slug){
     html += '<div class="ps-a-body">' + parseArticle(art.article) + '</div>';
     html += '</article>';
 
-    getRoot().innerHTML = html;
+    injectContent(html);
     window.scrollTo(0, 0);
   }).catch(function(e){
     showError('Could not load article: ' + e.message);
