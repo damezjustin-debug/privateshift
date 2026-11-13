@@ -1,5 +1,5 @@
 export const config = {
-  matcher: ['/((?!plugin|sitemap\\.xml|sitemap\\.txt|robots\\.txt|sw\\.js|manifest\\.json|icon\\.png|js-noizesly\\.js|path@|index\\.html).*)']
+  matcher: ['/((?!api|plugin|article|articles\\.json|js-noizesly\\.js|sitemap\\.xml|sitemap\\.txt|robots\\.txt|sw\\.js|manifest\\.json|icon\\.png|path@|index\\.html).*)']
 };
 
 const DOMAIN = 'https://privateshift.vercel.app';
