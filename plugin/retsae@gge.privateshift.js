@@ -3,10 +3,12 @@
 if (window.__PS_NY_INIT__) return;
 window.__PS_NY_INIT__ = true;
 
-var CURSOR_URL = 'https://privateshift.vercel.app/easter/cursor.png';
+var CURSOR_URL = '/easter/cursor.png';
 var KEYWORD = 'newyear';
 var FW_SESSION_KEY = 'ps_ny_fw_seen';
 var MAX_BUFFER = 32;
+var NY_THEME_COLOR = '#7a0f0f';
+var NY_LOGO_TEXT = 'PrivateShift [NewYear]';
 
 function onReady(fn){
   if (document.readyState === 'loading') {
@@ -29,9 +31,7 @@ function createCanvas(z){
   resize();
   window.addEventListener('resize', resize);
   return {
-    canvas: c,
-    ctx: ctx,
-    resize: resize,
+    canvas: c, ctx: ctx, resize: resize,
     destroy: function(){
       window.removeEventListener('resize', resize);
       try { c.remove(); } catch(e){}
@@ -94,11 +94,7 @@ function playFireworks(){
     for (var i=rockets.length-1;i>=0;i--){
       var r = rockets[i];
       var p = (t - r.t0) / r.dur;
-      if (p >= 1){
-        burst(r.tx, r.ty);
-        rockets.splice(i, 1);
-        continue;
-      }
+      if (p >= 1){ burst(r.tx, r.ty); rockets.splice(i, 1); continue; }
       var x = r.sx + (r.tx - r.sx) * p;
       var y = r.sy + (r.ty - r.sy) * p;
       ctx.save();
@@ -160,8 +156,7 @@ function playClickBurst(px, py){
       x: x0, y: y0,
       vx: Math.cos(angle)*speed,
       vy: Math.sin(angle)*speed,
-      life: 1,
-      decay: 0.022,
+      life: 1, decay: 0.022,
       color: FW_COLORS[Math.floor(Math.random()*FW_COLORS.length)],
       size: 2 + Math.random()*2
     });
@@ -180,10 +175,8 @@ function playClickBurst(px, py){
     ctx.clearRect(0, 0, W, H);
     for (var i=particles.length-1;i>=0;i--){
       var p = particles[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      p.vy += 0.08;
-      p.vx *= 0.97;
+      p.x += p.vx; p.y += p.vy;
+      p.vy += 0.08; p.vx *= 0.97;
       p.life -= p.decay;
       if (p.life <= 0){ particles.splice(i, 1); continue; }
       ctx.save();
@@ -269,90 +262,96 @@ window.addEventListener('ps:route', function(){
   if (window.__PS_NY_ACTIVE__) pulseProgress();
 });
 
+var cursorState = 'loading';
+var cursorImg = new Image();
+cursorImg.onload = function(){
+  cursorState = 'ok';
+  if (window.__PS_NY_ACTIVE__) applyCursor();
+  console.log('[PS NY] cursor loaded from ' + CURSOR_URL + ' (' + cursorImg.width + 'x' + cursorImg.height + ')');
+  if (cursorImg.width > 128 || cursorImg.height > 128){
+    console.warn('[PS NY] cursor image > 128px, browser may reject it. Use 32x32 or 64x64 PNG.');
+  }
+};
+cursorImg.onerror = function(){
+  cursorState = 'fallback';
+  console.warn('[PS NY] cursor NOT found at ' + CURSOR_URL + '. Put cursor.png (32x32 PNG) there, or the fallback cursor will be used.');
+  if (window.__PS_NY_ACTIVE__) applyCursor();
+};
+cursorImg.src = CURSOR_URL;
+
+function applyCursor(){
+  var old = document.getElementById('ps-ny-cursor-style');
+  if (old) old.remove();
+  var css;
+  if (cursorState === 'ok'){
+    css = 'html, body, html body, html body *, html body *::before, html body *::after {' +
+          'cursor: url("' + CURSOR_URL + '") 4 4, url("' + CURSOR_URL + '"), auto !important;' +
+          '}';
+  } else {
+    css = 'html, body, html body, html body * {' +
+          'cursor: crosshair !important;' +
+          '}';
+  }
+  var s = document.createElement('style');
+  s.id = 'ps-ny-cursor-style';
+  s.textContent = css;
+  document.head.appendChild(s);
+}
+
+function updateBrowserTheme(){
+  var metas = document.querySelectorAll('meta[name="theme-color"]');
+  if (metas.length === 0){
+    var m = document.createElement('meta');
+    m.name = 'theme-color';
+    m.content = NY_THEME_COLOR;
+    document.head.appendChild(m);
+    return;
+  }
+  for (var i=0; i<metas.length; i++){
+    metas[i].setAttribute('content', NY_THEME_COLOR);
+  }
+}
+
+function updateLogo(){
+  var el = document.getElementById('tag-logo');
+  if (el){ el.textContent = NY_LOGO_TEXT; return true; }
+  var brandSpans = document.querySelectorAll('.ps-brand > span:not(.ps-brand-mark)');
+  for (var i=0; i<brandSpans.length; i++){
+    if (brandSpans[i].textContent.trim() === 'PrivateShift'){
+      brandSpans[i].id = 'tag-logo';
+      brandSpans[i].textContent = NY_LOGO_TEXT;
+      return true;
+    }
+  }
+  console.warn('[PS NY] #tag-logo not found. Add id="tag-logo" to your logo text span.');
+  return false;
+}
+
 var NY_CSS = [
-  'body.ps-ny-active,',
-  'body.ps-ny-active * {',
-  '  cursor: url("' + CURSOR_URL + '") 8 8, auto !important;',
-  '}',
-  'body.ps-ny-active ::-webkit-scrollbar { width:14px; height:14px; }',
-  'body.ps-ny-active ::-webkit-scrollbar-track {',
-  '  background: linear-gradient(180deg, #1a0000 0%, #2b0800 100%);',
-  '}',
-  'body.ps-ny-active ::-webkit-scrollbar-thumb {',
-  '  background: linear-gradient(180deg, #ff3b3b 0%, #ffd23f 50%, #ff8a00 100%);',
-  '  border-radius: 8px;',
-  '  border: 2px solid #1a0000;',
-  '  box-shadow: 0 0 6px rgba(255,210,63,0.6);',
-  '}',
-  'body.ps-ny-active ::-webkit-scrollbar-thumb:hover {',
-  '  background: linear-gradient(180deg, #ff5c5c 0%, #ffe066 50%, #ffa733 100%);',
-  '}',
-  'body.ps-ny-active * { scrollbar-color: #ff3b3b #1a0000; scrollbar-width: thin; }',
-  'body.ps-ny-active .ps-header {',
-  '  background: linear-gradient(135deg, #2b0800 0%, #7a0f0f 45%, #b5121b 100%) !important;',
-  '  border-bottom-color: #ffd23f !important;',
-  '}',
-  'body.ps-ny-active .ps-header .ps-brand,',
-  'body.ps-ny-active .ps-header .ps-donate,',
-  'body.ps-ny-active .ps-header .ps-lang {',
-  '  background: rgba(0,0,0,0.25) !important;',
-  '  color: #ffe066 !important;',
-  '  border-color: #ffd23f !important;',
-  '}',
-  'body.ps-ny-active .ps-header .ps-brand-mark {',
-  '  background: #ffd23f !important;',
-  '  color: #b5121b !important;',
-  '}',
-  'body.ps-ny-active .ps-header .ps-brand:hover,',
-  'body.ps-ny-active .ps-header .ps-donate:hover,',
-  'body.ps-ny-active .ps-header .ps-lang:hover {',
-  '  background: #ffd23f !important;',
-  '  color: #b5121b !important;',
-  '}',
-  'body.ps-ny-active .ps-header .ps-brand:hover span,',
-  'body.ps-ny-active .ps-header .ps-donate:hover span,',
-  'body.ps-ny-active .ps-header .ps-donate:hover i {',
-  '  color: #b5121b !important;',
-  '}',
-  'body.ps-ny-active .ps-footer {',
-  '  background: linear-gradient(135deg, #2b0800 0%, #7a0f0f 100%) !important;',
-  '  border-top-color: #ffd23f !important;',
-  '  color: #ffe066 !important;',
-  '}',
-  'body.ps-ny-active .ps-footer a { color: #ffe066 !important; }',
-  'body.ps-ny-active .ps-tagline strong {',
-  '  background: linear-gradient(135deg, #ff3b3b, #ffd23f) !important;',
-  '  color: #2b0800 !important;',
-  '  border-color: #ffd23f !important;',
-  '}',
-  'body.ps-ny-active .ps-cat:hover,',
-  'body.ps-ny-active .ps-tool:hover,',
-  'body.ps-ny-active .ps-chip:hover,',
-  'body.ps-ny-active .ps-sr-item:hover {',
-  '  background: linear-gradient(135deg, #ffe066 0%, #ffb84d 100%) !important;',
-  '  color: #2b0800 !important;',
-  '}',
-  'body.ps-ny-active .ps-process,',
-  'body.ps-ny-active .ps-btn-p {',
-  '  background: linear-gradient(135deg, #ff3b3b 0%, #ffd23f 100%) !important;',
-  '  color: #2b0800 !important;',
-  '  border-color: #2b0800 !important;',
-  '}',
-  'body.ps-ny-active .ps-process:hover:not(:disabled),',
-  'body.ps-ny-active .ps-btn-p:hover:not(:disabled) {',
-  '  box-shadow: 5px 5px 0 #2b0800 !important;',
-  '}',
-  'body.ps-ny-active .ps-icb {',
-  '  background: linear-gradient(135deg, #b5121b 0%, #ff3b3b 100%) !important;',
-  '  color: #ffe066 !important;',
-  '  border-color: #ffd23f !important;',
-  '}'
+  'body.ps-ny-active .ps-header{background:linear-gradient(135deg,#2b0800 0%,#7a0f0f 45%,#b5121b 100%) !important;border-bottom-color:#ffd23f !important}',
+  'body.ps-ny-active .ps-header .ps-brand,body.ps-ny-active .ps-header .ps-donate,body.ps-ny-active .ps-header .ps-lang{background:rgba(0,0,0,0.25) !important;color:#ffe066 !important;border-color:#ffd23f !important}',
+  'body.ps-ny-active .ps-header .ps-brand-mark{background:#ffd23f !important;color:#b5121b !important}',
+  'body.ps-ny-active .ps-header .ps-brand:hover,body.ps-ny-active .ps-header .ps-donate:hover,body.ps-ny-active .ps-header .ps-lang:hover{background:#ffd23f !important;color:#b5121b !important}',
+  'body.ps-ny-active .ps-header .ps-brand:hover span,body.ps-ny-active .ps-header .ps-donate:hover span,body.ps-ny-active .ps-header .ps-donate:hover i{color:#b5121b !important}',
+  'body.ps-ny-active .ps-footer{background:linear-gradient(135deg,#2b0800 0%,#7a0f0f 100%) !important;border-top-color:#ffd23f !important;color:#ffe066 !important}',
+  'body.ps-ny-active .ps-footer a{color:#ffe066 !important}',
+  'body.ps-ny-active .ps-tagline strong{background:linear-gradient(135deg,#ff3b3b,#ffd23f) !important;color:#2b0800 !important;border-color:#ffd23f !important}',
+  'body.ps-ny-active .ps-cat:hover,body.ps-ny-active .ps-tool:hover,body.ps-ny-active .ps-chip:hover,body.ps-ny-active .ps-sr-item:hover{background:linear-gradient(135deg,#ffe066 0%,#ffb84d 100%) !important;color:#2b0800 !important}',
+  'body.ps-ny-active .ps-process,body.ps-ny-active .ps-btn-p{background:linear-gradient(135deg,#ff3b3b 0%,#ffd23f 100%) !important;color:#2b0800 !important;border-color:#2b0800 !important}',
+  'body.ps-ny-active .ps-process:hover:not(:disabled),body.ps-ny-active .ps-btn-p:hover:not(:disabled){box-shadow:5px 5px 0 #2b0800 !important}',
+  'body.ps-ny-active .ps-icb{background:linear-gradient(135deg,#b5121b 0%,#ff3b3b 100%) !important;color:#ffe066 !important;border-color:#ffd23f !important}',
+  'body.ps-ny-active ::-webkit-scrollbar{width:14px;height:14px}',
+  'body.ps-ny-active ::-webkit-scrollbar-track{background:linear-gradient(180deg,#1a0000 0%,#2b0800 100%)}',
+  'body.ps-ny-active ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ff3b3b 0%,#ffd23f 50%,#ff8a00 100%);border-radius:8px;border:2px solid #1a0000;box-shadow:0 0 6px rgba(255,210,63,0.6)}',
+  'body.ps-ny-active ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#ff5c5c 0%,#ffe066 50%,#ffa733 100%)}',
+  'body.ps-ny-active *{scrollbar-color:#ff3b3b #1a0000;scrollbar-width:thin}'
 ].join('\n');
 
 var styleInjected = false;
 function activateTheme(){
   if (window.__PS_NY_ACTIVE__) return;
   window.__PS_NY_ACTIVE__ = true;
+
   if (!styleInjected){
     var s = document.createElement('style');
     s.id = 'ps-ny-theme';
@@ -360,7 +359,15 @@ function activateTheme(){
     document.head.appendChild(s);
     styleInjected = true;
   }
+
   document.body.classList.add('ps-ny-active');
+
+  if (cursorState !== 'loading') applyCursor();
+  else cursorImg.addEventListener('load', function(){ if (window.__PS_NY_ACTIVE__) applyCursor(); });
+
+  updateBrowserTheme();
+  updateLogo();
+
   setTimeout(playFireworks, 80);
   setTimeout(pulseProgress, 200);
 }
@@ -382,6 +389,13 @@ document.addEventListener('keydown', function(e){
   if (buffer.slice(-KEYWORD.length) === KEYWORD){
     buffer = '';
     activateTheme();
+  }
+});
+
+window.addEventListener('ps:route', function(){
+  if (window.__PS_NY_ACTIVE__){
+    setTimeout(applyCursor, 100);
+    setTimeout(updateLogo, 100);
   }
 });
 
