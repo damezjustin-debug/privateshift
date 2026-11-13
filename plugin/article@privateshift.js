@@ -9,7 +9,6 @@ var LIST_PATH = '/article';
 var cache = null;
 var pending = null;
 var gtDebounceTimer = null;
-var gtRetryCount = 0;
 
 function esc(s){
   return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
@@ -34,6 +33,108 @@ function safeSrc(u){
   var s = String(u || '').trim();
   if (/^(https?:|\/)/i.test(s)) return s;
   return '';
+}
+
+function tryParse(s){
+  try { return JSON.parse(s); } catch (e) { return undefined; }
+}
+
+function extractErrorInfo(err, source){
+  var msg = err && err.message ? err.message : String(err);
+  var posM = msg.match(/position\s+(\d+)/i);
+  var lineM = msg.match(/line\s+(\d+)/i);
+  var colM = msg.match(/column\s+(\d+)/i);
+  var pos = posM ? parseInt(posM[1], 10) : -1;
+  var line = lineM ? parseInt(lineM[1], 10) : -1;
+  var col = colM ? parseInt(colM[1], 10) : -1;
+
+  if ((pos < 0) && (line > 0) && (col > 0) && source){
+    var lines = source.split('\n');
+    var acc = 0;
+    for (var i = 0; i < line - 1 && i < lines.length; i++) acc += lines[i].length + 1;
+    pos = acc + (col - 1);
+  }
+
+  var snippet = '';
+  var hint = '';
+  if (pos >= 0 && pos <= source.length){
+    var start = Math.max(0, pos - 60);
+    var end = Math.min(source.length, pos + 60);
+    snippet = source.substring(start, end);
+    if (start > 0) snippet = '…' + snippet;
+    if (end < source.length) snippet = snippet + '…';
+
+    var before = source.substring(Math.max(0, pos - 5), pos);
+    var after = source.substring(pos, Math.min(source.length, pos + 10));
+
+    if (/\}\s*$/.test(before) && /^\s*\{/.test(after)){
+      hint = 'Missing comma (,). Add "," between the closing "}" and the next opening "{".';
+    } else if (/\}\s*$/.test(before) && /^\s*"/.test(after)){
+      hint = 'Missing comma (,). Add "," after the closing "}".';
+    } else if (/\]\s*$/.test(before) && /^\s*[\[{]/.test(after)){
+      hint = 'Missing comma (,). Add "," after the closing "]".';
+    } else if (/"\s*$/.test(before) && /^\s*"/.test(after)){
+      hint = 'Missing comma (,). Add "," between the two values.';
+    } else if (/,\s*$/.test(before) && /^\s*[}\]]/.test(after)){
+      hint = 'Trailing comma. Remove the "," before the closing bracket.';
+    } else if (/^\s*[a-zA-Z]/.test(after) && /[:{]\s*$|[{,]\s*$/.test(before)){
+      hint = 'Property names and string values must be wrapped in double quotes ("key": "value").';
+    } else if (/'/.test(after) || /'\s*$/.test(before)){
+      hint = 'Single quotes (\') are not allowed. Use double quotes (").';
+    }
+  }
+
+  return {
+    message: msg,
+    position: pos,
+    line: line,
+    column: col,
+    snippet: snippet,
+    hint: hint
+  };
+}
+
+function parseJSONLoose(raw){
+  var original = String(raw || '');
+  if (original.charCodeAt(0) === 0xFEFF) original = original.slice(1);
+
+  var direct = tryParse(original);
+  if (direct !== undefined){
+    return { ok: true, data: direct, repaired: false };
+  }
+
+  var origError = null;
+  try { JSON.parse(original); } catch (e) { origError = e; }
+
+  var s = original;
+  var repaired = false;
+
+  if (/\/\/|\/\*/.test(s)){
+    var noComment = s
+      .replace(/(^|\n)\s*\/\/[^\n]*/g, '$1')
+      .replace(/\/\*[\s\S]*?\*\//g, '');
+    if (noComment !== s){ s = noComment; repaired = true; }
+  }
+
+  var noTrail = s.replace(/,(\s*[}\]])/g, '$1');
+  if (noTrail !== s){ s = noTrail; repaired = true; }
+
+  var withComma = s.replace(/([}\]])(\s*)([{\[])/g, '$1,$3');
+  if (withComma !== s){ s = withComma; repaired = true; }
+
+  var withKeyComma = s.replace(/("(?:[^"\\]|\\.)*")\s*\n(\s*"[^"\n]*"\s*:)/g, '$1,\n$2');
+  if (withKeyComma !== s){ s = withKeyComma; repaired = true; }
+
+  var withClosingComma = s.replace(/("(?:[^"\\]|\\.)*")\s*\n(\s*\})/g, '$1\n$2');
+  if (withClosingComma !== s){ s = withClosingComma; repaired = true; }
+
+  var attempt = tryParse(s);
+  if (attempt !== undefined){
+    return { ok: true, data: attempt, repaired: repaired, repairedSource: s };
+  }
+
+  var info = extractErrorInfo(origError, original);
+  return { ok: false, error: origError, info: info, repairedSource: s };
 }
 
 function parseArticle(text){
@@ -102,17 +203,35 @@ function sortArticles(articles){
   return copy;
 }
 
-function fetchArticles(){
-  if (cache) return Promise.resolve(cache);
-  if (pending) return pending;
-  pending = fetch(DATA_URL, { cache: 'default' })
-    .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then(function(data){
-      cache = Array.isArray(data) ? data : [];
+function fetchArticles(forceFresh){
+  if (cache && !forceFresh) return Promise.resolve(cache);
+  if (pending && !forceFresh) return pending;
+
+  var opts = forceFresh ? { cache: 'reload' } : { cache: 'no-cache' };
+  var p = fetch(DATA_URL, opts)
+    .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then(function(raw){
+      var result = parseJSONLoose(raw);
+      if (!result.ok){
+        var err = new Error('JSON_PARSE_ERROR');
+        err.detail = result.info;
+        throw err;
+      }
+      cache = Array.isArray(result.data) ? result.data : [];
+      if (result.repaired){
+        console.warn('[PS Articles] articles.json had syntax issues and was auto-repaired at runtime. Fix the source file to prevent future breakage.');
+        console.log('[PS Articles] Repaired version (only for debugging):');
+        console.log(result.repairedSource);
+      }
       return cache;
-    })
-    .catch(function(e){ pending = null; throw e; });
-  return pending;
+    });
+
+  if (!forceFresh){
+    pending = p;
+    p.catch(function(){ pending = null; });
+  }
+
+  return p;
 }
 
 function findArticle(slug){
@@ -191,21 +310,79 @@ function injectContent(html){
   setTimeout(function(){ gtForceRetranslate(0); }, 1200);
 }
 
+function ensureErrorCSS(){
+  if (document.getElementById('ps-a-error-css')) return;
+  var style = document.createElement('style');
+  style.id = 'ps-a-error-css';
+  style.textContent = [
+    '.ps-a-error-detail{margin:20px 0;padding:16px;background:#fff;border:2px solid #e5484d;border-radius:8px;text-align:left}',
+    '.ps-a-error-detail>p{margin:0 0 10px;font-size:13px;color:#111;line-height:1.6}',
+    '.ps-a-error-detail>p:last-child{margin-bottom:0}',
+    '.ps-a-error-detail strong{color:#e5484d;font-weight:900}',
+    '.ps-a-error-detail pre{margin:10px 0;padding:12px;background:#111;color:#e6f956;border-radius:6px;font-family:ui-monospace,"SF Mono",Menlo,Monaco,monospace;font-size:12px;line-height:1.5;overflow-x:auto;white-space:pre-wrap;word-break:break-all}',
+    '.ps-a-error-hint{margin-top:12px;padding:10px 12px;background:#e6f956;border:1px solid #111;border-radius:6px;font-size:12.5px;font-weight:700;color:#111;line-height:1.5}',
+    '.ps-a-error-msg{font-family:ui-monospace,"SF Mono",Menlo,Monaco,monospace;font-size:11.5px;color:#666;margin-top:6px;padding:8px 10px;background:#f5f6f5;border-radius:4px;word-break:break-word;text-align:left}'
+  ].join('\n');
+  document.head.appendChild(style);
+}
+
 function showLoading(msg){
   getRoot().innerHTML = '<div class="ps-a-loading">' + esc(msg || 'Loading…') + '</div>';
   gtRetranslateDebounced();
 }
 
-function showError(msg){
-  getRoot().innerHTML = '<div class="ps-a-empty"><h1>Failed to load</h1><p>' + esc(msg) + '</p><button class="ps-a-btn" id="ps-a-retry">Retry</button><a href="/" class="ps-a-btn ps-a-btn-ghost">Home</a></div>';
+function showError(msg, detail){
+  ensureErrorCSS();
+  var html = '<div class="ps-a-empty">';
+  html += '<h1>Failed to load articles</h1>';
+  html += '<p>' + esc(msg) + '</p>';
+
+  if (detail){
+    html += '<div class="ps-a-error-detail">';
+    if (detail.line > 0 && detail.column > 0){
+      html += '<p><strong>Error at line ' + detail.line + ', column ' + detail.column + '</strong></p>';
+    }
+    if (detail.snippet){
+      html += '<pre>' + esc(detail.snippet) + '</pre>';
+    }
+    if (detail.hint){
+      html += '<div class="ps-a-error-hint">💡 ' + esc(detail.hint) + '</div>';
+    }
+    if (detail.message){
+      html += '<div class="ps-a-error-msg">' + esc(detail.message) + '</div>';
+    }
+    html += '</div>';
+  }
+
+  html += '<button class="ps-a-btn" id="ps-a-retry" type="button">Retry</button>';
+  html += '<a href="/" class="ps-a-btn ps-a-btn-ghost">Home</a>';
+  html += '</div>';
+
+  getRoot().innerHTML = html;
   var btn = document.getElementById('ps-a-retry');
-  if (btn) btn.addEventListener('click', function(){ location.reload(); });
+  if (btn) btn.addEventListener('click', function(){
+    cache = null;
+    pending = null;
+    var path = window.location.pathname.replace(/\/+$/, '');
+    if (path === LIST_PATH || path === ''){
+      renderIndex(true);
+    } else {
+      var m = path.match(/^\/article\/([^/]+)$/);
+      if (m){
+        var slug = m[1];
+        try { slug = decodeURIComponent(slug); } catch(e){}
+        renderDetail(slug, true);
+      } else {
+        renderIndex(true);
+      }
+    }
+  });
   gtRetranslateDebounced();
 }
 
-function renderIndex(){
+function renderIndex(forceFresh){
   showLoading('Loading articles…');
-  fetchArticles().then(function(articles){
+  fetchArticles(!!forceFresh).then(function(articles){
     if (!articles.length){
       setMeta('Articles | PrivateShift', 'No articles yet.', 'privateshift articles', LIST_PATH);
       injectContent('<div class="ps-a-empty"><h1>No articles yet</h1><p>Check back soon for updates.</p><a href="/" class="ps-a-btn">Back to home</a></div>');
@@ -285,13 +462,17 @@ function renderIndex(){
       });
     }
   }).catch(function(e){
-    showError('Could not load articles: ' + e.message);
+    if (e && e.detail){
+      showError('articles.json contains invalid JSON that could not be auto-repaired.', e.detail);
+    } else {
+      showError('Could not load articles: ' + (e && e.message ? e.message : String(e)));
+    }
   });
 }
 
-function renderDetail(slug){
+function renderDetail(slug, forceFresh){
   showLoading('Loading article…');
-  fetchArticles().then(function(){
+  fetchArticles(!!forceFresh).then(function(){
     var art = findArticle(slug);
     if (!art){
       setMeta('Article not found | PrivateShift', 'The article you are looking for does not exist.', 'privateshift', LIST_PATH);
@@ -319,24 +500,28 @@ function renderDetail(slug){
     injectContent(html);
     window.scrollTo(0, 0);
   }).catch(function(e){
-    showError('Could not load article: ' + e.message);
+    if (e && e.detail){
+      showError('articles.json contains invalid JSON that could not be auto-repaired.', e.detail);
+    } else {
+      showError('Could not load article: ' + (e && e.message ? e.message : String(e)));
+    }
   });
 }
 
 function handleRoute(){
   var path = window.location.pathname.replace(/\/+$/, '');
   if (path === LIST_PATH || path === ''){
-    renderIndex();
+    renderIndex(false);
     return;
   }
   var m = path.match(/^\/article\/([^/]+)$/);
   if (m){
     var slug = m[1];
     try { slug = decodeURIComponent(slug); } catch(e){}
-    renderDetail(slug);
+    renderDetail(slug, false);
     return;
   }
-  renderIndex();
+  renderIndex(false);
 }
 
 function navigate(path){
@@ -368,8 +553,10 @@ if (document.readyState === 'loading'){
 
 window.PSArticles = {
   refresh: function(){ cache = null; pending = null; handleRoute(); },
+  refreshHard: function(){ cache = null; pending = null; renderIndex(true); },
   navigate: navigate,
-  slugify: slugify
+  slugify: slugify,
+  parseJSONLoose: parseJSONLoose
 };
 
 })();
