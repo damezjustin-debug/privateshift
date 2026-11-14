@@ -3,6 +3,8 @@
 if (window.__PS_ARTICLES_INIT__) return;
 window.__PS_ARTICLES_INIT__ = true;
 
+window.PS_ARTICLES_VERSION = '4.0.0';
+
 var DATA_URL = '/articles.json';
 var ROOT_ID = 'ps-articles-root';
 var LIST_URL = '/?=article';
@@ -10,7 +12,7 @@ var cache = null;
 var pending = null;
 var gtDebounceTimer = null;
 
-console.log('[PS Articles v3] init:', window.location.pathname + window.location.search);
+console.log('[PS Articles v4.0.0] init:', window.location.pathname + window.location.search);
 
 function esc(s){
   return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
@@ -48,7 +50,6 @@ function parseJSONLoose(raw){
   if (original.charCodeAt(0) === 0xFEFF) original = original.slice(1);
   var direct = tryParse(original);
   if (direct !== undefined) return { ok: true, data: direct, repaired: false };
-
   var s = original;
   var repaired = false;
   if (/\/\/|\/\*/.test(s)){
@@ -59,7 +60,6 @@ function parseJSONLoose(raw){
   if (noTrail !== s){ s = noTrail; repaired = true; }
   var withComma = s.replace(/([}\]])(\s*)([{\[])/g, '$1,$3');
   if (withComma !== s){ s = withComma; repaired = true; }
-
   var attempt = tryParse(s);
   if (attempt !== undefined) return { ok: true, data: attempt, repaired: repaired };
   return { ok: false, error: new Error('JSON_PARSE_ERROR') };
@@ -137,7 +137,7 @@ function fetchArticles(forceFresh){
     .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
     .then(function(raw){
       var result = parseJSONLoose(raw);
-      if (!result.ok){ var err = new Error('JSON_PARSE_ERROR'); throw err; }
+      if (!result.ok){ throw new Error('JSON_PARSE_ERROR'); }
       cache = Array.isArray(result.data) ? result.data : [];
       return cache;
     });
@@ -275,6 +275,14 @@ function injectContent(html){
   gtRetranslateDebounced();
   setTimeout(function(){ gtForceRetranslate(0); }, 450);
   setTimeout(function(){ gtForceRetranslate(0); }, 1200);
+  // Clean up _force param after successful render
+  try {
+    if (location.search && location.search.indexOf('_force=') !== -1) {
+      var u = new URL(location.href);
+      u.searchParams.delete('_force');
+      history.replaceState({}, '', u.toString());
+    }
+  } catch(e) {}
 }
 
 function renderIndex(forceFresh){
@@ -427,23 +435,17 @@ function detectArticleFromUrl(){
 
 function handleRoute(){
   var info = detectArticleFromUrl();
-  console.log('[PS Articles] route:', JSON.stringify(info));
+  console.log('[PS Articles v4] route:', JSON.stringify(info));
 
-  if (!info.isArticle){
-    renderIndex(false);
-    return;
-  }
+  if (!info.isArticle){ renderIndex(false); return; }
 
   if (info.fromPath){
     var target = LIST_URL + (info.name ? '&name=' + encodeURIComponent(info.name) : '');
     try { window.history.replaceState({}, '', target); } catch(e){}
   }
 
-  if (info.name){
-    renderDetail(info.name, false);
-  } else {
-    renderIndex(false);
-  }
+  if (info.name) renderDetail(info.name, false);
+  else renderIndex(false);
 }
 
 function navigate(path){
@@ -470,7 +472,7 @@ document.addEventListener('click', function(e){
 window.addEventListener('popstate', handleRoute);
 
 function init(){
-  try { handleRoute(); }
+  try { handleRoute(); window.PS_ARTICLES_READY = true; }
   catch(e){ console.error('[PS Articles]', e); }
 }
 
@@ -478,13 +480,12 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 else init();
 
 window.PSArticles = {
+  version: '4.0.0',
   refresh: function(){ cache = null; pending = null; handleRoute(); },
   refreshHard: function(){ cache = null; pending = null; renderIndex(true); },
-  navigate: navigate,
-  slugify: slugify,
+  navigate: navigate, slugify: slugify,
   parseJSONLoose: parseJSONLoose,
-  openYouTube: openYouTubeModal,
-  closeYouTube: closeYouTubeModal
+  openYouTube: openYouTubeModal, closeYouTube: closeYouTubeModal
 };
 
 })();
