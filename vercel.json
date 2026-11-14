@@ -1,7 +1,5 @@
 {
   "redirects": [
-    { "source": "/article/:slug", "destination": "/?article=:slug", "permanent": true },
-    { "source": "/article", "destination": "/?article", "permanent": true },
     { "source": "/pdf/:tool", "destination": "/?pdf=:tool", "permanent": true },
     { "source": "/pdf", "destination": "/?pdf", "permanent": true },
     { "source": "/image/:tool", "destination": "/?image=:tool", "permanent": true },
@@ -22,6 +20,11 @@
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/sitemap?format=xml" },
     { "source": "/sitemap.txt", "destination": "/api/sitemap?format=txt" },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "article", "value": ".*" }],
+      "destination": "/article/index.html"
+    },
     {
       "source": "/((?!api|plugin|article|articles\\.json|sitemap\\.xml|sitemap\\.txt|robots\\.txt|sw\\.js|manifest\\.json|icon\\.png|path@|index\\.html).*)",
       "destination": "/index.html"
