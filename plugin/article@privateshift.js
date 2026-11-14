@@ -45,30 +45,11 @@ function tryParse(s){
   try { return JSON.parse(s); } catch (e) { return undefined; }
 }
 
-function extractErrorInfo(err, source){
-  var msg = err && err.message ? err.message : String(err);
-  var posM = msg.match(/position\s+(\d+)/i);
-  var pos = posM ? parseInt(posM[1], 10) : -1;
-  var snippet = '';
-  var hint = '';
-  if (pos >= 0 && pos <= source.length){
-    var start = Math.max(0, pos - 60);
-    var end = Math.min(source.length, pos + 60);
-    snippet = source.substring(start, end);
-    if (start > 0) snippet = '…' + snippet;
-    if (end < source.length) snippet = snippet + '…';
-  }
-  return { message: msg, position: pos, line: -1, column: -1, snippet: snippet, hint: hint };
-}
-
 function parseJSONLoose(raw){
   var original = String(raw || '');
   if (original.charCodeAt(0) === 0xFEFF) original = original.slice(1);
   var direct = tryParse(original);
   if (direct !== undefined) return { ok: true, data: direct, repaired: false };
-
-  var origError = null;
-  try { JSON.parse(original); } catch (e) { origError = e; }
 
   var s = original;
   var repaired = false;
@@ -87,8 +68,7 @@ function parseJSONLoose(raw){
   var attempt = tryParse(s);
   if (attempt !== undefined) return { ok: true, data: attempt, repaired: repaired, repairedSource: s };
 
-  var info = extractErrorInfo(origError, original);
-  return { ok: false, error: origError, info: info };
+  return { ok: false, error: new Error('JSON_PARSE_ERROR'), info: null };
 }
 
 var YT_RE = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
@@ -230,7 +210,6 @@ function ensureEmbedStyles(){
   style.textContent = [
     '.ps-a-yt{position:relative;display:block;width:100%;max-width:720px;margin:20px auto;border:2px solid #111;border-radius:10px;overflow:hidden;background:#000;cursor:pointer;aspect-ratio:16/9;transition:transform .2s,box-shadow .2s}',
     '.ps-a-yt:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 #111}',
-    '.ps-a-yt:focus-visible{outline:3px solid #0a7bd6;outline-offset:2px}',
     '.ps-a-yt img{width:100%;height:100%;object-fit:cover;display:block}',
     '.ps-a-yt-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.75);border:3px solid #fff;color:#fff;display:flex;align-items:center;justify-content:center;pointer-events:none;transition:all .2s}',
     '.ps-a-yt:hover .ps-a-yt-play{background:#e5484d;transform:translate(-50%,-50%) scale(1.1)}',
@@ -350,7 +329,7 @@ function showLoading(msg){
   gtRetranslateDebounced();
 }
 
-function showError(msg, detail){
+function showError(msg){
   var html = '<div class="ps-a-empty">';
   html += '<h1>Failed to load articles</h1>';
   html += '<p>' + esc(msg) + '</p>';
@@ -484,27 +463,43 @@ function handleRoute(){
   try { params = new URLSearchParams(search); } catch(e){ params = null; }
 
   if (params){
-    var emptyVal = params.get('');
-    if (emptyVal === 'article'){
+    // Canonical: ?=article
+    if (params.get('') === 'article'){
       var nameVal = params.get('name') || '';
       if (!nameVal){ renderIndex(false); return; }
       try { nameVal = decodeURIComponent(nameVal); } catch(e){}
       renderDetail(nameVal, false);
       return;
     }
+    // Legacy/normalized: ?article or ?article=slug
+    if (params.has('article')){
+      var artVal = params.get('article') || '';
+      var nameVal2 = params.get('name') || '';
+      if (nameVal2){
+        try { nameVal2 = decodeURIComponent(nameVal2); } catch(e){}
+        renderDetail(nameVal2, false);
+        return;
+      }
+      if (artVal && artVal !== 'true' && artVal !== '1' && artVal !== 'yes'){
+        try { artVal = decodeURIComponent(artVal); } catch(e){}
+        renderDetail(artVal, false);
+        return;
+      }
+      renderIndex(false);
+      return;
+    }
   }
 
+  // Path-based fallback (should not normally be reached — middleware redirects)
   var pathMatch = pathname.match(/^\/article\/([^/]+)\/?$/);
   if (pathMatch && pathMatch[1] && pathMatch[1] !== 'index.html'){
     var pathSlug = pathMatch[1];
     try { pathSlug = decodeURIComponent(pathSlug); } catch(e){}
-    try { window.history.replaceState({}, '', LIST_URL + '&name=' + encodeURIComponent(pathSlug)); } catch(e){}
     renderDetail(pathSlug, false);
     return;
   }
 
   if (pathname === '/article' || pathname === '/article/' || pathname === '/article/index.html'){
-    try { window.history.replaceState({}, '', LIST_URL); } catch(e){}
     renderIndex(false);
     return;
   }
