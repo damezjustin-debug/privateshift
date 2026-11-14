@@ -96,12 +96,10 @@ function slugifyTitle(t) {
     .replace(/-+/g, '-');
 }
 
-function detectArticle(searchParams) {
-  // Canonical: ?=article  (empty key, value "article")
+function detectArticle(searchParams, rawSearch) {
   if (searchParams.get('') === 'article') {
     return { name: searchParams.get('name') || '' };
   }
-  // Legacy/normalized: ?article  or  ?article=slug
   if (searchParams.has('article')) {
     const val = searchParams.get('article') || '';
     const nameFromParam = searchParams.get('name') || '';
@@ -109,6 +107,17 @@ function detectArticle(searchParams) {
     if (val && val !== 'true' && val !== '1' && val !== 'yes') return { name: val };
     return { name: '' };
   }
+
+  if (rawSearch) {
+    const s = rawSearch.replace(/^\?/, '');
+    if (/(^|&)=article(&|=|$)/.test(s) || /(^|&)article(&|=|$)/.test(s)) {
+      const m = s.match(/[?&]name=([^&]+)/);
+      let nm = '';
+      if (m) { try { nm = decodeURIComponent(m[1]); } catch (e) { nm = m[1]; } }
+      return { name: nm };
+    }
+  }
+
   return null;
 }
 
@@ -138,20 +147,12 @@ function buildToolMeta(catSlug, toolSlug) {
   const tool = TOOL_META[toolSlug];
   const canonical = `${DOMAIN}/?${catSlug}=${toolSlug}`;
   return {
-    title: tool.t,
-    description: tool.d,
-    keywords: tool.k,
-    canonical,
-    robots: 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1',
-    ogType: 'article',
+    title: tool.t, description: tool.d, keywords: tool.k,
+    canonical, robots: 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1', ogType: 'article',
     schema: {
-      '@context': 'https://schema.org',
-      '@type': 'SoftwareApplication',
-      'name': tool.n,
-      'description': tool.d,
-      'url': canonical,
-      'applicationCategory': 'WebApplication',
-      'operatingSystem': 'Web Browser',
+      '@context': 'https://schema.org', '@type': 'SoftwareApplication',
+      'name': tool.n, 'description': tool.d, 'url': canonical,
+      'applicationCategory': 'WebApplication', 'operatingSystem': 'Web Browser',
       'offers': { '@type': 'Offer', 'price': '0', 'priceCurrency': 'USD' },
       'provider': { '@type': 'Organization', 'name': 'PrivateShift', 'url': DOMAIN + '/' }
     }
@@ -163,17 +164,11 @@ function buildCategoryMeta(catSlug) {
   const canonical = `${DOMAIN}/?${catSlug}`;
   return {
     title: `${cat.n} — Free Online, No Upload | PrivateShift`,
-    description: cat.d,
-    keywords: cat.n.toLowerCase() + ', privateshift, free tools',
-    canonical,
-    robots: 'index, follow, max-snippet:-1, max-image-preview:large',
-    ogType: 'website',
+    description: cat.d, keywords: cat.n.toLowerCase() + ', privateshift, free tools',
+    canonical, robots: 'index, follow, max-snippet:-1, max-image-preview:large', ogType: 'website',
     schema: {
-      '@context': 'https://schema.org',
-      '@type': 'CollectionPage',
-      'name': cat.n,
-      'description': cat.d,
-      'url': canonical,
+      '@context': 'https://schema.org', '@type': 'CollectionPage',
+      'name': cat.n, 'description': cat.d, 'url': canonical,
       'isPartOf': { '@type': 'WebSite', 'name': 'PrivateShift', 'url': DOMAIN + '/' }
     }
   };
@@ -185,16 +180,11 @@ function buildArticleListMeta() {
     title: 'Articles — PrivateShift Blog & Guides | PrivateShift',
     description: 'Read the latest PrivateShift articles: product updates, easter eggs, changelog, and step-by-step guides. Free browser tools that run 100% locally — no upload, no account, 100% private.',
     keywords: 'privateshift articles, privateshift blog, privateshift updates, privateshift changelog, privateshift guide',
-    canonical,
-    robots: 'index, follow, max-snippet:-1, max-image-preview:large',
-    ogType: 'website',
+    canonical, robots: 'index, follow, max-snippet:-1, max-image-preview:large', ogType: 'website',
     schema: {
-      '@context': 'https://schema.org',
-      '@type': 'CollectionPage',
-      'name': 'Articles — PrivateShift Blog & Guides',
-      'description': 'Read the latest PrivateShift articles.',
-      'url': canonical,
-      'isPartOf': { '@type': 'WebSite', 'name': 'PrivateShift', 'url': DOMAIN + '/' }
+      '@context': 'https://schema.org', '@type': 'CollectionPage',
+      'name': 'Articles — PrivateShift Blog & Guides', 'description': 'Read the latest PrivateShift articles.',
+      'url': canonical, 'isPartOf': { '@type': 'WebSite', 'name': 'PrivateShift', 'url': DOMAIN + '/' }
     }
   };
 }
@@ -205,9 +195,7 @@ async function buildArticleDetailMeta(request, slug) {
     const res = await fetch(new URL('/articles.json', request.url));
     if (res.ok) {
       const arr = await res.json();
-      if (Array.isArray(arr)) {
-        art = arr.find(a => slugifyTitle(a.title) === slug);
-      }
+      if (Array.isArray(arr)) art = arr.find(a => slugifyTitle(a.title) === slug);
     }
   } catch (e) {}
 
@@ -215,44 +203,29 @@ async function buildArticleDetailMeta(request, slug) {
 
   if (!art) {
     return {
-      articleFound: false,
-      title: 'Article not found | PrivateShift',
+      articleFound: false, title: 'Article not found | PrivateShift',
       description: 'The article you are looking for does not exist.',
-      keywords: 'privateshift article',
-      robots: 'noindex,nofollow,noarchive',
-      canonical,
-      ogType: 'article'
+      keywords: 'privateshift article', robots: 'noindex,nofollow,noarchive', canonical, ogType: 'article'
     };
   }
 
   const desc = String(art.article || '')
-    .replace(/\[[^\]]+\]/g, ' ')
-    .replace(/[*_]/g, '')
-    .replace(/\/n/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 160);
+    .replace(/\[[^\]]+\]/g, ' ').replace(/[*_]/g, '').replace(/\/n/g, ' ').replace(/\s+/g, ' ')
+    .trim().slice(0, 160);
 
   return {
     articleFound: true,
     title: art.title + ' | PrivateShift',
     description: desc || ('Read "' + art.title + '" on PrivateShift.'),
     keywords: art.keywords || 'privateshift article',
-    canonical,
-    robots: 'index, follow, max-snippet:-1, max-image-preview:large',
-    ogType: 'article',
+    canonical, robots: 'index, follow, max-snippet:-1, max-image-preview:large', ogType: 'article',
     schema: {
-      '@context': 'https://schema.org',
-      '@type': 'Article',
-      'headline': art.title,
-      'description': desc,
-      'keywords': art.keywords || '',
+      '@context': 'https://schema.org', '@type': 'Article',
+      'headline': art.title, 'description': desc, 'keywords': art.keywords || '',
       'url': canonical,
       'author': { '@type': 'Organization', 'name': 'PrivateShift', 'url': DOMAIN + '/' },
       'publisher': {
-        '@type': 'Organization',
-        'name': 'PrivateShift',
-        'url': DOMAIN + '/',
+        '@type': 'Organization', 'name': 'PrivateShift', 'url': DOMAIN + '/',
         'logo': { '@type': 'ImageObject', 'url': DOMAIN + '/icon.png' }
       }
     }
@@ -263,54 +236,30 @@ function buildNotFoundMeta() {
   return {
     title: 'Page Not Found | PrivateShift',
     description: 'The page you are looking for does not exist.',
-    robots: 'noindex,nofollow,noarchive',
-    ogType: 'website'
+    robots: 'noindex,nofollow,noarchive', ogType: 'website'
   };
 }
 
 function injectMeta(html, meta) {
   if (meta.title) {
     html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(meta.title)}</title>`);
-    if (/<meta property="og:title" content="[^"]*"/.test(html)) {
-      html = html.replace(/<meta property="og:title" content="[^"]*"/, `<meta property="og:title" content="${esc(meta.title)}"`);
-    }
-    if (/<meta name="twitter:title" content="[^"]*"/.test(html)) {
-      html = html.replace(/<meta name="twitter:title" content="[^"]*"/, `<meta name="twitter:title" content="${esc(meta.title)}"`);
-    }
+    if (/<meta property="og:title" content="[^"]*"/.test(html)) html = html.replace(/<meta property="og:title" content="[^"]*"/, `<meta property="og:title" content="${esc(meta.title)}"`);
+    if (/<meta name="twitter:title" content="[^"]*"/.test(html)) html = html.replace(/<meta name="twitter:title" content="[^"]*"/, `<meta name="twitter:title" content="${esc(meta.title)}"`);
   }
   if (meta.description) {
-    if (/<meta name="description" content="[^"]*"/.test(html)) {
-      html = html.replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="${esc(meta.description)}"`);
-    } else {
-      html = html.replace('</head>', `<meta name="description" content="${esc(meta.description)}">\n</head>`);
-    }
-    if (/<meta property="og:description" content="[^"]*"/.test(html)) {
-      html = html.replace(/<meta property="og:description" content="[^"]*"/, `<meta property="og:description" content="${esc(meta.description)}"`);
-    }
-    if (/<meta name="twitter:description" content="[^"]*"/.test(html)) {
-      html = html.replace(/<meta name="twitter:description" content="[^"]*"/, `<meta name="twitter:description" content="${esc(meta.description)}"`);
-    }
+    if (/<meta name="description" content="[^"]*"/.test(html)) html = html.replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="${esc(meta.description)}"`);
+    else html = html.replace('</head>', `<meta name="description" content="${esc(meta.description)}">\n</head>`);
+    if (/<meta property="og:description" content="[^"]*"/.test(html)) html = html.replace(/<meta property="og:description" content="[^"]*"/, `<meta property="og:description" content="${esc(meta.description)}"`);
+    if (/<meta name="twitter:description" content="[^"]*"/.test(html)) html = html.replace(/<meta name="twitter:description" content="[^"]*"/, `<meta name="twitter:description" content="${esc(meta.description)}"`);
   }
-  if (meta.keywords) {
-    if (/<meta name="keywords" content="[^"]*"/.test(html)) {
-      html = html.replace(/<meta name="keywords" content="[^"]*"/, `<meta name="keywords" content="${esc(meta.keywords)}"`);
-    }
-  }
-  if (meta.robots) {
-    html = html.replace(/<meta name="robots" content="[^"]*"/, `<meta name="robots" content="${esc(meta.robots)}"`);
-  }
+  if (meta.keywords && /<meta name="keywords" content="[^"]*"/.test(html)) html = html.replace(/<meta name="keywords" content="[^"]*"/, `<meta name="keywords" content="${esc(meta.keywords)}"`);
+  if (meta.robots) html = html.replace(/<meta name="robots" content="[^"]*"/, `<meta name="robots" content="${esc(meta.robots)}"`);
   if (meta.canonical) {
     html = html.replace(/<link rel="canonical" href="[^"]*"/, `<link rel="canonical" href="${esc(meta.canonical)}"`);
-    if (/<meta property="og:url" content="[^"]*"/.test(html)) {
-      html = html.replace(/<meta property="og:url" content="[^"]*"/, `<meta property="og:url" content="${esc(meta.canonical)}"`);
-    }
+    if (/<meta property="og:url" content="[^"]*"/.test(html)) html = html.replace(/<meta property="og:url" content="[^"]*"/, `<meta property="og:url" content="${esc(meta.canonical)}"`);
   }
-  if (meta.ogType) {
-    html = html.replace(/<meta property="og:type" content="[^"]*"/, `<meta property="og:type" content="${esc(meta.ogType)}"`);
-  }
-  if (meta.schema) {
-    html = html.replace('</head>', `<script type="application/ld+json">${JSON.stringify(meta.schema)}</script>\n</head>`);
-  }
+  if (meta.ogType) html = html.replace(/<meta property="og:type" content="[^"]*"/, `<meta property="og:type" content="${esc(meta.ogType)}"`);
+  if (meta.schema) html = html.replace('</head>', `<script type="application/ld+json">${JSON.stringify(meta.schema)}</script>\n</head>`);
   return html;
 }
 
@@ -333,12 +282,10 @@ async function fetchIndex(request) {
 async function fetchArticleIndex(request) {
   try {
     const res = await fetch(new URL('/article/index.html', request.url), { redirect: 'manual' });
-    if (res.status === 200) {
-      const text = await res.text();
-      if (text.indexOf('article@privateshift.js') !== -1) return text;
-      return null;
-    }
-    return null;
+    if (res.status !== 200) return null;
+    const text = await res.text();
+    if (text.indexOf('article@privateshift.js') === -1) return null;
+    return text;
   } catch (e) { return null; }
 }
 
@@ -399,27 +346,22 @@ export default async function middleware(request) {
   const url = new URL(request.url);
   const pathname = url.pathname;
   const searchParams = url.searchParams;
-
   const cleanPath = pathname.replace(/\/+$/, '') || '/';
 
-  // ---- Path-based article redirects (SAFE - no loop risk) ----
   if (cleanPath === '/article') {
     return redirect301(request, '/?=article');
   }
 
   if (cleanPath.startsWith('/article/')) {
     const rawSlug = cleanPath.slice('/article/'.length);
-    if (!rawSlug || rawSlug.includes('.')) {
-      return bypass();
-    }
+    if (!rawSlug || rawSlug.includes('.')) return bypass();
     return redirect301(request, '/?=article&name=' + encodeURIComponent(rawSlug));
   }
 
   if (pathname !== '/' && LEGACY_PATH_RE.test(pathname)) return bypass();
   if (pathname !== '/') return respond404(request);
 
-  // ---- Query-based article detection (NO REDIRECT - serve directly) ----
-  const articleInfo = detectArticle(searchParams);
+  const articleInfo = detectArticle(searchParams, url.search);
   if (articleInfo) {
     try {
       if (articleInfo.name) {
@@ -440,7 +382,6 @@ export default async function middleware(request) {
 
   const ua = (request.headers.get('user-agent') || '').toLowerCase();
   const isCrawler = CRAWLER_RE.test(ua);
-
   if (!isCrawler) return bypass();
 
   if (route.view === 'category') return injectAndRespond(request, buildCategoryMeta(route.catSlug));
