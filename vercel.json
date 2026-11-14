@@ -1,6 +1,6 @@
 {
   "redirects": [
-    { "source": "/article/:slug([^.]+)", "destination": "/?article=:slug", "permanent": true },
+    { "source": "/article/:slug", "destination": "/?article=:slug", "permanent": true },
     { "source": "/article", "destination": "/?article", "permanent": true },
     { "source": "/pdf/:tool", "destination": "/?pdf=:tool", "permanent": true },
     { "source": "/pdf", "destination": "/?pdf", "permanent": true },
