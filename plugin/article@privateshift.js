@@ -1,548 +1,391 @@
-(function(){
-'use strict';
-if (window.__PS_ARTICLES_INIT__) return;
-window.__PS_ARTICLES_INIT__ = true;
+export const config = {
+  matcher: ['/((?!api|plugin|articles\\.json|js-noizesly\\.js|sitemap\\.xml|sitemap\\.txt|robots\\.txt|sw\\.js|manifest\\.json|icon\\.png|path@|index\\.html|article/index\\.html).*)']
+};
 
-var DATA_URL = '/articles.json';
-var ROOT_ID = 'ps-articles-root';
-var LIST_URL = '/?=article';
-var cache = null;
-var pending = null;
-var gtDebounceTimer = null;
+const DOMAIN = 'https://privateshift.vercel.app';
+const CRAWLER_RE = /bot|crawl|spider|facebookexternalhit|twitterbot|linkedinbot|slackbot|telegrambot|whatsapp|discordbot|embedly|pinterest|redditbot|skypeuripreview|googlebot|bingbot|yandexbot|duckduckbot|baiduspider|applebot/i;
+const LEGACY_PATH_RE = /^\/(pdf|image|document|create|spreadsheet|encoding|crypto|utilities)(\/|$)/;
 
-console.log('[PS Articles] init:', window.location.pathname + window.location.search);
+const CAT_SLUGS = {
+  'pdf': 'pdf', 'image': 'image', 'document': 'document', 'create': 'create',
+  'spreadsheet': 'spreadsheet', 'encoding': 'encoding', 'crypto': 'crypto', 'utilities': 'utilities'
+};
 
-function esc(s){
-  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
-    return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
-  });
+const CATEGORIES = {
+  pdf: { n: 'PDF Tools', d: 'Merge, split, rotate, compress, watermark, and convert PDF files. 100% browser-based, free, and private.' },
+  image: { n: 'Image Tools', d: 'HEIC converter, SVG converter, image to SVG vectorizer, compress, resize, watermark, and remove background. All processing in your browser.' },
+  document: { n: 'Document Tools', d: 'Convert DOCX, TXT, and Markdown to PDF or HTML. Word ↔ CSV, Word → Text/Image, Image → Word, PPTX ↔ PDF/Images. No uploads, 100% private.' },
+  create: { n: 'Create Tools', d: 'Word-like document editor with PDF, DOCX, PNG export. Runs fully in your browser.' },
+  spreadsheet: { n: 'Spreadsheet Tools', d: 'Convert Excel to CSV, CSV to Excel, and CSV to JSON. Free and private.' },
+  encoding: { n: 'Encoding Tools', d: 'Base64, Base32, Binary, Unicode, Hex codecs. Plus JS/HTML/CSS minifiers. Encode, decode, compress in your browser.' },
+  crypto: { n: 'Crypto Tools', d: 'SHA-256 hash generator and JWT decoder/encoder. Free, private, no server.' },
+  utilities: { n: 'Utility Tools', d: 'UUID, password, QR, barcode, MP4 to MP3, text-to-speech, Pomodoro, screen calculator, unit converter, random picker, audio noise remover.' }
+};
+
+const TOOL_META = {
+  'merge-pdf': { c: 'pdf', n: 'Merge PDFs', t: 'Merge PDF Files Free — Combine PDFs Online | PrivateShift', d: 'Merge multiple PDFs into one file free, no upload, 100% private. Combine PDFs in your browser instantly.', k: 'merge pdf, combine pdf, pdf merger, join pdf' },
+  'split-pdf': { c: 'pdf', n: 'Split PDF', t: 'Split PDF Online Free — Extract Pages | PrivateShift', d: 'Split PDF and extract pages free. No upload, 100% private.', k: 'split pdf, extract pdf pages' },
+  'rotate-pdf': { c: 'pdf', n: 'Rotate PDF', t: 'Rotate PDF Online Free — Turn Pages | PrivateShift', d: 'Rotate PDF pages free. Turn 90/180/270°. No upload.', k: 'rotate pdf, turn pdf' },
+  'images-to-pdf': { c: 'pdf', n: 'Images to PDF', t: 'Images to PDF Free — Convert JPG PNG | PrivateShift', d: 'Convert images to PDF free. Stack JPG/PNG into one PDF. No upload.', k: 'images to pdf, jpg to pdf' },
+  'pdf-to-images': { c: 'pdf', n: 'PDF to Images', t: 'PDF to Images Free — Convert to PNG JPG | PrivateShift', d: 'Convert PDF pages to images free. Export PNG/JPG. No upload.', k: 'pdf to images, pdf to png' },
+  'pdf-to-text': { c: 'pdf', n: 'PDF to Text', t: 'PDF to Text Free — Extract Text | PrivateShift', d: 'Extract text from PDF free. No upload, 100% private.', k: 'pdf to text, extract pdf text' },
+  'pdf-to-docx': { c: 'pdf', n: 'PDF to DOCX', t: 'PDF to DOCX Free — Convert PDF to Word | PrivateShift', d: 'Convert PDF to Word free. Text to editable DOCX. No upload.', k: 'pdf to docx, pdf to word' },
+  'compress-pdf': { c: 'pdf', n: 'Compress PDF', t: 'Compress PDF Free — Reduce PDF Size | PrivateShift', d: 'Compress PDF files free online. Reduce PDF size. No upload.', k: 'compress pdf, reduce pdf size' },
+  'watermark-pdf': { c: 'pdf', n: 'Watermark PDF', t: 'Watermark PDF Free — Add Text Overlay | PrivateShift', d: 'Add watermark to PDF free. No upload.', k: 'watermark pdf' },
+  'add-page-numbers': { c: 'pdf', n: 'Add Page Numbers', t: 'Add Page Numbers to PDF Free | PrivateShift', d: 'Add page numbers to PDF free. No upload.', k: 'add page numbers pdf' },
+  'image-format-converter': { c: 'image', n: 'HEIC & Image Converter', t: 'HEIC to PNG Converter — Convert HEIC, JPG, WebP Free | PrivateShift', d: 'Convert HEIC to PNG, JPG to WebP, PNG to JPEG free. HEIC input supported. No upload.', k: 'heic to png, heic to jpg, heic converter, jpg to webp' },
+  'svg-converter': { c: 'image', n: 'SVG Converter', t: 'SVG Converter — SVG to PNG, JPG, WebP Free | PrivateShift', d: 'Convert SVG to PNG/JPG/WebP and images to SVG free. No upload.', k: 'svg to png, svg to jpg, image to svg' },
+  'image-to-svg': { c: 'image', n: 'Image to SVG', t: 'Image to SVG Converter Free — Vectorize JPG PNG WebP | PrivateShift', d: 'Vectorize JPG, PNG, WebP images into clean scalable SVG online. Multi-file, browser-based, no upload, 100% private.', k: 'image to svg, png to svg, jpg to svg, vectorize image, svg vectorizer, photo to svg' },
+  'compress-image': { c: 'image', n: 'Compress Image', t: 'Compress Image Free — Reduce JPG PNG WebP | PrivateShift', d: 'Compress JPEG, PNG, WebP images free. No upload.', k: 'compress image, compress jpg, reduce image size' },
+  'image-resize': { c: 'image', n: 'Resize Image', t: 'Resize Image Free — Change Dimensions | PrivateShift', d: 'Resize JPEG, PNG, WebP free. Change dimensions. No upload.', k: 'resize image, image dimensions' },
+  'watermark-image': { c: 'image', n: 'Watermark Image', t: 'Watermark Image Free — Add Text Overlay | PrivateShift', d: 'Add text watermark to images free. No upload.', k: 'watermark image, add text to image' },
+  'remove-bg': { c: 'image', n: 'Remove Background', t: 'Remove Background Free — AI Background Remover | PrivateShift', d: 'Remove background from images free. AI runs in your browser, no upload, 100% private. First run downloads model (~40 MB), cached after.', k: 'remove background, hapus background, background remover, ai background removal, transparent png' },
+  'docx-to-pdf': { c: 'document', n: 'DOCX to PDF', t: 'DOCX to PDF Free — Convert Word | PrivateShift', d: 'Convert DOCX to PDF free. No upload, 100% private.', k: 'docx to pdf, word to pdf' },
+  'text-to-pdf': { c: 'document', n: 'Text to PDF', t: 'Text to PDF Free — Convert TXT | PrivateShift', d: 'Convert TXT to PDF free. No upload.', k: 'text to pdf, txt to pdf' },
+  'markdown-to-pdf': { c: 'document', n: 'Markdown to PDF', t: 'Markdown to PDF Free | PrivateShift', d: 'Convert Markdown to PDF free. No upload.', k: 'markdown to pdf' },
+  'markdown-to-html': { c: 'document', n: 'Markdown to HTML', t: 'Markdown to HTML Free | PrivateShift', d: 'Convert Markdown to HTML free. No upload.', k: 'markdown to html' },
+  'docx-to-csv': { c: 'document', n: 'Word to CSV', t: 'DOCX to CSV Free — Extract Tables from Word | PrivateShift', d: 'Extract tables from DOCX to CSV free. Word to CSV converter, no upload, 100% private.', k: 'docx to csv, word to csv, extract table from word' },
+  'csv-to-docx': { c: 'document', n: 'CSV to Word', t: 'CSV to DOCX Free — Convert to Word Table | PrivateShift', d: 'Convert CSV to DOCX table free. CSV to Word converter, no upload, 100% private.', k: 'csv to docx, csv to word, csv to word table' },
+  'docx-to-txt': { c: 'document', n: 'Word to Text', t: 'DOCX to TXT Free — Extract Plain Text | PrivateShift', d: 'Extract plain text from DOCX free. Word to TXT converter, no upload, 100% private.', k: 'docx to txt, word to text, extract text from word' },
+  'docx-to-image': { c: 'document', n: 'Word to Image', t: 'DOCX to Image Free — Render Word as PNG JPG | PrivateShift', d: 'Render DOCX as PNG/JPG image free. Word to image converter, no upload, 100% private.', k: 'docx to image, word to png, word to jpg' },
+  'image-to-docx': { c: 'document', n: 'Image to Word', t: 'Image to DOCX Free — Insert Images into Word | PrivateShift', d: 'Insert images into DOCX free. Image to Word converter, multi-file, no upload, 100% private.', k: 'image to docx, jpg to word, png to word, photo to word' },
+  'pptx-to-pdf': { c: 'document', n: 'PPTX to PDF', t: 'PPTX to PDF Free — Convert PowerPoint to PDF | PrivateShift', d: 'Convert PPTX to PDF free. Extract slide text into PDF pages. No upload, 100% private.', k: 'pptx to pdf, powerpoint to pdf, ppt to pdf' },
+  'pdf-to-pptx': { c: 'document', n: 'PDF to PPTX', t: 'PDF to PPTX Free — Convert PDF to PowerPoint | PrivateShift', d: 'Convert PDF to PPTX free. Extract PDF text into PowerPoint slides. No upload, 100% private.', k: 'pdf to pptx, pdf to powerpoint, pdf to ppt' },
+  'pptx-to-images': { c: 'document', n: 'PPTX to Images', t: 'PPTX to Images Free — PowerPoint to PNG JPG | PrivateShift', d: 'Convert PPTX to images free. Export slides as PNG/JPG. No upload, 100% private.', k: 'pptx to images, ppt to png, ppt to jpg, powerpoint to image' },
+  'images-to-pptx': { c: 'document', n: 'Images to PPTX', t: 'Images to PPTX Free — Create PowerPoint from Images | PrivateShift', d: 'Create PPTX from images free. Each image on one slide. No upload, 100% private.', k: 'images to pptx, images to powerpoint, jpg to pptx' },
+  'doc-editor': { c: 'create', n: 'Document Editor', t: 'Document Editor Free — Word-like Online | PrivateShift', d: 'Free online document editor. Export PDF, DOCX, PNG. No upload.', k: 'document editor, online word editor' },
+  'xlsx-to-csv': { c: 'spreadsheet', n: 'Excel to CSV', t: 'Excel to CSV Free — Convert XLSX | PrivateShift', d: 'Convert Excel to CSV free. No upload.', k: 'excel to csv, xlsx to csv' },
+  'csv-to-xlsx': { c: 'spreadsheet', n: 'CSV to Excel', t: 'CSV to Excel Free — Convert XLSX | PrivateShift', d: 'Convert CSV to Excel free. No upload.', k: 'csv to excel, csv to xlsx' },
+  'csv-to-json': { c: 'spreadsheet', n: 'CSV to JSON', t: 'CSV to JSON Free — Convert CSV | PrivateShift', d: 'Convert CSV to JSON free. No upload.', k: 'csv to json' },
+  'base64-tool': { c: 'encoding', n: 'Base64 Codec', t: 'Base64 Encoder Decoder Free | PrivateShift', d: 'Encode or decode Base64 free online. No upload.', k: 'base64 encode, base64 decode' },
+  'base32-tool': { c: 'encoding', n: 'Base32 Codec', t: 'Base32 Encoder Decoder Free | PrivateShift', d: 'Encode or decode Base32 free. No upload.', k: 'base32 encode, base32 decode' },
+  'text-to-binary': { c: 'encoding', n: 'Text to Binary', t: 'Text to Binary — Binary to Text Free | PrivateShift', d: 'Convert text to binary free. UTF-8 aware.', k: 'text to binary, binary to text' },
+  'text-to-unicode': { c: 'encoding', n: 'Text to Unicode', t: 'Text to Unicode Free | PrivateShift', d: 'Convert text to Unicode escapes free.', k: 'text to unicode' },
+  'text-to-hex': { c: 'encoding', n: 'Text to Hex', t: 'Text to Hex Free — Hex to Text | PrivateShift', d: 'Convert text to hex free.', k: 'text to hex, hex to text' },
+  'js-compress': { c: 'encoding', n: 'JavaScript Compressor', t: 'JavaScript Compressor Free — Minify JS | PrivateShift', d: 'Compress and minify JavaScript code free online. Remove comments and useless whitespace. No upload, 100% private.', k: 'javascript compress, js minify, minify javascript' },
+  'html-compress': { c: 'encoding', n: 'HTML Compressor', t: 'HTML Compressor Free — Minify HTML | PrivateShift', d: 'Compress and minify HTML code free. Remove comments and whitespace. No upload, 100% private.', k: 'html compress, html minify, minify html' },
+  'css-compress': { c: 'encoding', n: 'CSS Compressor', t: 'CSS Compressor Free — Minify CSS | PrivateShift', d: 'Compress and minify CSS code free. Remove comments and whitespace. No upload, 100% private.', k: 'css compress, css minify, minify css' },
+  'html-mixed-compress': { c: 'encoding', n: 'HTML Mixed Compressor', t: 'HTML Mixed Compressor Free — Minify HTML+CSS+JS | PrivateShift', d: 'Compress HTML with inline CSS and JS free. Remove all comments and whitespace. No upload, 100% private.', k: 'html mixed compress, html css js minify' },
+  'sha256-tool': { c: 'crypto', n: 'SHA-256 Hash', t: 'SHA-256 Hash Generator Free | PrivateShift', d: 'Generate SHA-256 hash from text free.', k: 'sha256 hash, sha256 generator' },
+  'jwt-tool': { c: 'crypto', n: 'JWT Decoder/Encoder', t: 'JWT Decoder Encoder Free | PrivateShift', d: 'Decode and encode JWT tokens free. HS256.', k: 'jwt decoder, jwt encoder' },
+  'uuid-generator': { c: 'utilities', n: 'UUID Generator', t: 'UUID Generator Free — UUID v4 Bulk | PrivateShift', d: 'Generate UUID v4 online free. Bulk up to 100.', k: 'uuid generator, uuid v4' },
+  'text-to-speech': { c: 'utilities', n: 'Text to Speech', t: 'Text to Speech Free — Read Aloud | PrivateShift', d: 'Convert text to speech free. Browser-based TTS with gender and pitch controls.', k: 'text to speech, tts, read aloud' },
+  'password-generator': { c: 'utilities', n: 'Password Generator', t: 'Password Generator Free — Strong Random | PrivateShift', d: 'Generate strong random passwords free.', k: 'password generator, strong password' },
+  'qr-code-generator': { c: 'utilities', n: 'QR Code', t: 'QR Code Generator Free | PrivateShift', d: 'Generate QR codes free online.', k: 'qr code generator' },
+  'barcode-generator': { c: 'utilities', n: 'Barcode Generator', t: 'Barcode Generator Free — CODE128 EAN UPC | PrivateShift', d: 'Generate barcodes free. CODE128, EAN, UPC, CODE39.', k: 'barcode generator, code128' },
+  'random-picker': { c: 'utilities', n: 'Random Picker', t: 'Random Picker Free — Pick Winner | PrivateShift', d: 'Pick a random name free.', k: 'random picker, random name' },
+  'pomodoro-timer': { c: 'utilities', n: 'Pomodoro Timer', t: 'Pomodoro Timer Free — 25-Minute Focus | PrivateShift', d: 'Free Pomodoro timer. 25-min focus, 5-min break.', k: 'pomodoro timer, focus timer' },
+  'screen-calculator': { c: 'utilities', n: 'Screen Calculator', t: 'Screen Calculator Free — Aspect Ratio & Resolution | PrivateShift', d: 'Calculate screen resolutions and aspect ratios. 4K, 2K, 1080p, 720p. No upload.', k: 'screen calculator, aspect ratio calculator' },
+  'unit-converter': { c: 'utilities', n: 'Unit Converter', t: 'Unit Converter Free — Length, Speed, Weight, Data | PrivateShift', d: 'Convert km to miles, km/h to mph, kg to lbs, MB to GB. Free online.', k: 'unit converter, km to miles, kmh to mph' },
+  'mp4-to-mp3': { c: 'utilities', n: 'MP4 to MP3 Converter', t: 'MP4 to MP3 Converter Free — Extract Audio from Video | PrivateShift', d: 'Convert MP4 to MP3 free in your browser. Extract audio from video, no upload, 100% private.', k: 'mp4 to mp3, extract audio from mp4, video to mp3' },
+  'audio-noise-remover': { c: 'utilities', n: 'Audio Noise Remover', t: 'Audio Noise Remover Free — Remove Background Noise | PrivateShift', d: 'Remove background noise from audio free in your browser. MP3, WAV, M4A, OGG support, no upload, 100% private.', k: 'audio noise remover, remove background noise, denoise audio, noise reduction, audio cleaner' }
+};
+
+function bypass() {
+  return new Response(null, { headers: { 'x-middleware-next': '1' } });
 }
 
-function unesc(s){
-  return String(s).replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-function slugify(title){
-  return String(title || '').trim()
+function slugifyTitle(t) {
+  return String(t || '').trim()
     .replace(/[^\w\s\u00C0-\u024F\u0600-\u06FF\u4E00-\u9FFF-]/g, '')
     .replace(/\s+/g, '-')
     .replace(/-+/g, '-');
 }
 
-function safeHref(u){
-  var s = String(u || '').trim();
-  if (/^(https?:|mailto:|\/)/i.test(s)) return s;
-  return '#';
-}
-
-function safeSrc(u){
-  var s = String(u || '').trim();
-  if (/^(https?:|\/)/i.test(s)) return s;
-  return '';
-}
-
-function tryParse(s){
-  try { return JSON.parse(s); } catch (e) { return undefined; }
-}
-
-function parseJSONLoose(raw){
-  var original = String(raw || '');
-  if (original.charCodeAt(0) === 0xFEFF) original = original.slice(1);
-  var direct = tryParse(original);
-  if (direct !== undefined) return { ok: true, data: direct, repaired: false };
-
-  var s = original;
-  var repaired = false;
-
-  if (/\/\/|\/\*/.test(s)){
-    var noComment = s.replace(/(^|\n)\s*\/\/[^\n]*/g, '$1').replace(/\/\*[\s\S]*?\*\//g, '');
-    if (noComment !== s){ s = noComment; repaired = true; }
+function detectArticle(searchParams, rawSearch) {
+  if (searchParams.get('') === 'article') {
+    return { name: searchParams.get('name') || '' };
+  }
+  if (searchParams.has('article')) {
+    const val = searchParams.get('article') || '';
+    const nameFromParam = searchParams.get('name') || '';
+    if (nameFromParam) return { name: nameFromParam };
+    if (val && val !== 'true' && val !== '1' && val !== 'yes') return { name: val };
+    return { name: '' };
   }
 
-  var noTrail = s.replace(/,(\s*[}\]])/g, '$1');
-  if (noTrail !== s){ s = noTrail; repaired = true; }
-
-  var withComma = s.replace(/([}\]])(\s*)([{\[])/g, '$1,$3');
-  if (withComma !== s){ s = withComma; repaired = true; }
-
-  var attempt = tryParse(s);
-  if (attempt !== undefined) return { ok: true, data: attempt, repaired: repaired, repairedSource: s };
-
-  return { ok: false, error: new Error('JSON_PARSE_ERROR'), info: null };
-}
-
-var YT_RE = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
-
-function extractYouTubeId(url){
-  var s = unesc(String(url || '').trim());
-  var m = s.match(YT_RE);
-  return m ? m[1] : null;
-}
-
-function buildYouTubeThumb(videoId){
-  return '<div class="ps-a-yt" data-yt="' + esc(videoId) + '" role="button" tabindex="0" aria-label="Play YouTube video">'
-    + '<img src="https://i.ytimg.com/vi/' + esc(videoId) + '/hqdefault.jpg" alt="" loading="lazy" decoding="async">'
-    + '<span class="ps-a-yt-play" aria-hidden="true">'
-    + '<svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>'
-    + '</span>'
-    + '</div>';
-}
-
-function parseArticle(text){
-  if (!text) return '';
-  var s = String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  var media = [];
-  s = s.replace(/\[([^\]]+)\]/g, function(_, content){
-    media.push(content);
-    return '\u0000M' + (media.length - 1) + '\u0000';
-  });
-  s = s.split('/n').join('<br>');
-  s = s.replace(/\r\n|\r|\n/g, '<br>');
-  s = s.replace(/\*([^*\n]+)\*/g, '<strong>$1</strong>');
-  s = s.replace(/_([^_\n]+)_/g, '<em>$1</em>');
-  s = s.replace(/\u0000M(\d+)\u0000/g, function(_, idx){
-    var c = media[parseInt(idx, 10)];
-    var lo = String(c).toLowerCase();
-    var ytId = extractYouTubeId(c);
-    if (ytId) return buildYouTubeThumb(ytId);
-    if (/\.(jpe?g|png|gif|webp|svg|bmp)$/i.test(lo)){
-      var src = safeSrc(c);
-      if (!src) return esc(c);
-      return '<img src="' + esc(src) + '" loading="lazy" decoding="async" alt="">';
+  if (rawSearch) {
+    const s = rawSearch.replace(/^\?/, '');
+    if (/(^|&)=article(&|=|$)/.test(s) || /(^|&)article(&|=|$)/.test(s)) {
+      const m = s.match(/[?&]name=([^&]+)/);
+      let nm = '';
+      if (m) { try { nm = decodeURIComponent(m[1]); } catch (e) { nm = m[1]; } }
+      return { name: nm };
     }
-    if (/\.(mp4|webm|ogg|mov)$/i.test(lo)){
-      var vsrc = safeSrc(c);
-      if (!vsrc) return esc(c);
-      return '<video controls preload="none" playsinline><source src="' + esc(vsrc) + '"></video>';
-    }
-    return '<a href="' + esc(safeHref(c)) + '" target="_blank" rel="noopener noreferrer">' + esc(c) + '</a>';
-  });
-  var lines = s.split(/<br\s*\/?>/i);
-  var out = [];
-  for (var i = 0; i < lines.length; i++){
-    var ln = lines[i].trim();
-    if (!ln) continue;
-    if (/^\s*<(img|video|div)/i.test(ln)) out.push(ln);
-    else out.push('<p>' + ln + '</p>');
   }
-  return out.join('');
-}
 
-function previewText(text){
-  return String(text || '').replace(/\[[^\]]+\]/g, ' ').replace(/[*_]/g, '').replace(/\/n/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
-}
-
-function parseDate(v){
-  if (!v) return 0;
-  var t = Date.parse(v);
-  return isNaN(t) ? 0 : t;
-}
-
-function sortArticles(articles){
-  var copy = articles.slice();
-  var hasDates = copy.some(function(a){ return !!parseDate(a.date); });
-  if (hasDates) copy.sort(function(a, b){ return parseDate(b.date) - parseDate(a.date); });
-  return copy;
-}
-
-function fetchArticles(forceFresh){
-  if (cache && !forceFresh) return Promise.resolve(cache);
-  if (pending && !forceFresh) return pending;
-  var opts = forceFresh ? { cache: 'reload' } : { cache: 'no-cache' };
-  var p = fetch(DATA_URL, opts)
-    .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-    .then(function(raw){
-      var result = parseJSONLoose(raw);
-      if (!result.ok){
-        var err = new Error('JSON_PARSE_ERROR');
-        err.detail = result.info;
-        throw err;
-      }
-      cache = Array.isArray(result.data) ? result.data : [];
-      if (result.repaired) console.warn('[PS Articles] articles.json was auto-repaired.');
-      return cache;
-    });
-  if (!forceFresh){
-    pending = p;
-    p.catch(function(){ pending = null; });
-  }
-  return p;
-}
-
-function findArticle(slug){
-  if (!cache) return null;
-  var t = String(slug || '').toLowerCase();
-  for (var i = 0; i < cache.length; i++){
-    if (slugify(cache[i].title).toLowerCase() === t) return cache[i];
-  }
   return null;
 }
 
-function setMeta(title, desc, kws, canonPath){
-  document.title = title;
-  var base = window.location.origin;
-  function set(sel, attr, val){ var el = document.querySelector(sel); if (el) el.setAttribute(attr, val); }
-  set('meta[name="description"]', 'content', desc);
-  set('meta[name="keywords"]', 'content', kws);
-  set('link[rel="canonical"]', 'href', base + canonPath);
-  set('meta[property="og:title"]', 'content', title);
-  set('meta[property="og:description"]', 'content', desc);
-  set('meta[property="og:url"]', 'content', base + canonPath);
-  set('meta[name="twitter:title"]', 'content', title);
-  set('meta[name="twitter:description"]', 'content', desc);
-}
+function parseQuery(searchParams) {
+  let foundCat = null;
+  let foundTool = null;
+  let hasUnknown = false;
 
-function getRoot(){
-  var r = document.getElementById(ROOT_ID);
-  if (!r){
-    r = document.createElement('main');
-    r.id = ROOT_ID;
-    r.className = 'ps-a-main';
-    document.body.appendChild(r);
+  for (const [key, value] of searchParams.entries()) {
+    if (key === 'q' || key === 'name' || key === '' || key === 'article') continue;
+    const cat = CAT_SLUGS[key];
+    if (!cat) { hasUnknown = true; continue; }
+    if (!value) { if (!foundCat) foundCat = { catSlug: key, cat }; continue; }
+    if (foundTool) continue;
+    const meta = TOOL_META[value];
+    if (meta && meta.c === cat) foundTool = { catSlug: key, cat, toolSlug: value };
+    else hasUnknown = true;
   }
-  return r;
+
+  if (foundTool) return { view: 'tool', catSlug: foundTool.catSlug, cat: foundTool.cat, toolSlug: foundTool.toolSlug };
+  if (foundCat) return { view: 'category', catSlug: foundCat.catSlug, cat: foundCat.cat };
+  if (hasUnknown) return { view: '404' };
+  return { view: 'home' };
 }
 
-function ensureEmbedStyles(){
-  if (document.getElementById('ps-a-embed-style')) return;
-  var style = document.createElement('style');
-  style.id = 'ps-a-embed-style';
-  style.textContent = [
-    '.ps-a-yt{position:relative;display:block;width:100%;max-width:720px;margin:20px auto;border:2px solid #111;border-radius:10px;overflow:hidden;background:#000;cursor:pointer;aspect-ratio:16/9;transition:transform .2s,box-shadow .2s}',
-    '.ps-a-yt:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 #111}',
-    '.ps-a-yt img{width:100%;height:100%;object-fit:cover;display:block}',
-    '.ps-a-yt-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.75);border:3px solid #fff;color:#fff;display:flex;align-items:center;justify-content:center;pointer-events:none;transition:all .2s}',
-    '.ps-a-yt:hover .ps-a-yt-play{background:#e5484d;transform:translate(-50%,-50%) scale(1.1)}',
-    '.ps-a-yt-play svg{margin-left:4px}',
-    '.ps-a-yt-modal{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:20px}',
-    '.ps-a-yt-modal.active{display:flex}',
-    '.ps-a-yt-modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.92);cursor:pointer}',
-    '.ps-a-yt-modal-inner{position:relative;width:100%;max-width:960px;background:#000;border-radius:12px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6);z-index:1}',
-    '.ps-a-yt-modal-frame{position:relative;width:100%;aspect-ratio:16/9;background:#000}',
-    '.ps-a-yt-modal-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:none;display:block}',
-    '.ps-a-yt-modal-close{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.95);color:#111;border:2px solid #111;font-size:22px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2;line-height:1;padding:0;font-family:inherit}',
-    '.ps-a-yt-modal-close:hover{background:#e6f956}'
-  ].join('\n');
-  document.head.appendChild(style);
-}
-
-function ensureYouTubeModal(){
-  var modal = document.getElementById('ps-a-yt-modal');
-  if (modal) return modal;
-  ensureEmbedStyles();
-  modal = document.createElement('div');
-  modal.id = 'ps-a-yt-modal';
-  modal.className = 'ps-a-yt-modal';
-  modal.innerHTML = '<div class="ps-a-yt-modal-backdrop"></div>'
-    + '<div class="ps-a-yt-modal-inner">'
-    + '<button class="ps-a-yt-modal-close" type="button" aria-label="Close video">×</button>'
-    + '<div class="ps-a-yt-modal-frame"></div>'
-    + '</div>';
-  document.body.appendChild(modal);
-  modal.querySelector('.ps-a-yt-modal-backdrop').addEventListener('click', closeYouTubeModal);
-  modal.querySelector('.ps-a-yt-modal-close').addEventListener('click', closeYouTubeModal);
-  return modal;
-}
-
-function openYouTubeModal(videoId){
-  if (!videoId) return;
-  var modal = ensureYouTubeModal();
-  var frame = modal.querySelector('.ps-a-yt-modal-frame');
-  frame.innerHTML = '<iframe src="https://www.youtube.com/embed/' + encodeURIComponent(videoId)
-    + '?autoplay=1&rel=0" frameborder="0" '
-    + 'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" '
-    + 'allowfullscreen></iframe>';
-  document.body.style.overflow = 'hidden';
-  modal.classList.add('active');
-}
-
-function closeYouTubeModal(){
-  var modal = document.getElementById('ps-a-yt-modal');
-  if (!modal) return;
-  modal.classList.remove('active');
-  var frame = modal.querySelector('.ps-a-yt-modal-frame');
-  if (frame) frame.innerHTML = '';
-  document.body.style.overflow = '';
-}
-
-document.addEventListener('click', function(e){
-  var yt = e.target.closest('.ps-a-yt');
-  if (yt){
-    e.preventDefault();
-    openYouTubeModal(yt.getAttribute('data-yt'));
-    return;
-  }
-});
-
-document.addEventListener('keydown', function(e){
-  if (e.key === 'Escape') closeYouTubeModal();
-  if (e.key === 'Enter' || e.key === ' '){
-    var active = document.activeElement;
-    if (active && active.classList && active.classList.contains('ps-a-yt')){
-      e.preventDefault();
-      openYouTubeModal(active.getAttribute('data-yt'));
+function buildToolMeta(catSlug, toolSlug) {
+  const tool = TOOL_META[toolSlug];
+  const canonical = `${DOMAIN}/?${catSlug}=${toolSlug}`;
+  return {
+    title: tool.t, description: tool.d, keywords: tool.k,
+    canonical, robots: 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1', ogType: 'article',
+    schema: {
+      '@context': 'https://schema.org', '@type': 'SoftwareApplication',
+      'name': tool.n, 'description': tool.d, 'url': canonical,
+      'applicationCategory': 'WebApplication', 'operatingSystem': 'Web Browser',
+      'offers': { '@type': 'Offer', 'price': '0', 'priceCurrency': 'USD' },
+      'provider': { '@type': 'Organization', 'name': 'PrivateShift', 'url': DOMAIN + '/' }
     }
-  }
-});
-
-function gtActive(){
-  try { return document.cookie.indexOf('googtrans=') !== -1; } catch(e){ return false; }
+  };
 }
 
-function gtForceRetranslate(retries){
-  if (!gtActive()) return;
-  var combo = document.querySelector('.goog-te-combo');
-  if (!combo){
-    if ((retries || 0) < 6) setTimeout(function(){ gtForceRetranslate((retries || 0) + 1); }, 350);
-    return;
-  }
-  var currentVal = combo.value;
-  if (!currentVal){
-    if ((retries || 0) < 6) setTimeout(function(){ gtForceRetranslate((retries || 0) + 1); }, 350);
-    return;
-  }
-  combo.value = '';
-  combo.dispatchEvent(new Event('change', { bubbles: true }));
-  setTimeout(function(){
-    combo.value = currentVal;
-    combo.dispatchEvent(new Event('change', { bubbles: true }));
-  }, 60);
-}
-
-function gtRetranslateDebounced(){
-  if (!gtActive()) return;
-  clearTimeout(gtDebounceTimer);
-  gtDebounceTimer = setTimeout(function(){ gtForceRetranslate(0); }, 180);
-}
-
-function injectContent(html){
-  ensureEmbedStyles();
-  var root = getRoot();
-  root.innerHTML = html;
-  gtRetranslateDebounced();
-  setTimeout(function(){ gtForceRetranslate(0); }, 450);
-  setTimeout(function(){ gtForceRetranslate(0); }, 1200);
-}
-
-function showLoading(msg){
-  getRoot().innerHTML = '<div class="ps-a-loading">' + esc(msg || 'Loading…') + '</div>';
-  gtRetranslateDebounced();
-}
-
-function showError(msg){
-  var html = '<div class="ps-a-empty">';
-  html += '<h1>Failed to load articles</h1>';
-  html += '<p>' + esc(msg) + '</p>';
-  html += '<button class="ps-a-btn" id="ps-a-retry" type="button">Retry</button>';
-  html += '<a href="/" class="ps-a-btn ps-a-btn-ghost">Home</a>';
-  html += '</div>';
-  getRoot().innerHTML = html;
-  var btn = document.getElementById('ps-a-retry');
-  if (btn) btn.addEventListener('click', function(){ cache = null; pending = null; handleRoute(); });
-  gtRetranslateDebounced();
-}
-
-function renderIndex(forceFresh){
-  showLoading('Loading articles…');
-  fetchArticles(!!forceFresh).then(function(articles){
-    if (!articles.length){
-      setMeta('Articles | PrivateShift', 'No articles yet.', 'privateshift articles', LIST_URL);
-      injectContent('<div class="ps-a-empty"><h1>No articles yet</h1><p>Check back soon for updates.</p><a href="/" class="ps-a-btn">Back to home</a></div>');
-      return;
+function buildCategoryMeta(catSlug) {
+  const cat = CATEGORIES[catSlug];
+  const canonical = `${DOMAIN}/?${catSlug}`;
+  return {
+    title: `${cat.n} — Free Online, No Upload | PrivateShift`,
+    description: cat.d, keywords: cat.n.toLowerCase() + ', privateshift, free tools',
+    canonical, robots: 'index, follow, max-snippet:-1, max-image-preview:large', ogType: 'website',
+    schema: {
+      '@context': 'https://schema.org', '@type': 'CollectionPage',
+      'name': cat.n, 'description': cat.d, 'url': canonical,
+      'isPartOf': { '@type': 'WebSite', 'name': 'PrivateShift', 'url': DOMAIN + '/' }
     }
-    setMeta(
-      'Articles | PrivateShift',
-      'Read about PrivateShift updates, easter eggs, changelog, and technology trends',
-      'privateshift articles, privateshift blog, privateshift changelog, privateshift easter egg',
-      LIST_URL
-    );
+  };
+}
 
-    var sorted = sortArticles(articles);
-    var top3 = sorted.slice(0, 3);
-
-    var html = '';
-    html += '<div class="ps-a-head"><h1>Articles</h1><p>Read about PrivateShift updates, easter eggs, changelog, and technology trends.</p></div>';
-    html += '<div class="ps-a-search"><input type="search" id="ps-a-search-input" placeholder="Search articles…" autocomplete="off" aria-label="Search articles"></div>';
-
-    if (top3.length){
-      html += '<section class="ps-a-top"><h2 class="ps-a-section-title">Top 3 Recent</h2><div class="ps-a-top-grid">';
-      top3.forEach(function(a, i){
-        var sl = slugify(a.title);
-        html += '<a href="' + LIST_URL + '&name=' + esc(sl) + '" class="ps-a-top-card" data-nav>';
-        html += '<span class="ps-a-top-badge">#' + (i + 1) + '</span>';
-        html += '<h3>' + esc(a.title) + '</h3>';
-        html += '<p>' + esc(previewText(a.article).slice(0, 100)) + '…</p>';
-        html += '</a>';
-      });
-      html += '</div></section>';
+function buildArticleListMeta() {
+  const canonical = `${DOMAIN}/?=article`;
+  return {
+    title: 'Articles — PrivateShift Blog & Guides | PrivateShift',
+    description: 'Read the latest PrivateShift articles: product updates, easter eggs, changelog, and step-by-step guides. Free browser tools that run 100% locally — no upload, no account, 100% private.',
+    keywords: 'privateshift articles, privateshift blog, privateshift updates, privateshift changelog, privateshift guide',
+    canonical, robots: 'index, follow, max-snippet:-1, max-image-preview:large', ogType: 'website',
+    schema: {
+      '@context': 'https://schema.org', '@type': 'CollectionPage',
+      'name': 'Articles — PrivateShift Blog & Guides', 'description': 'Read the latest PrivateShift articles.',
+      'url': canonical, 'isPartOf': { '@type': 'WebSite', 'name': 'PrivateShift', 'url': DOMAIN + '/' }
     }
+  };
+}
 
-    html += '<section class="ps-a-all"><h2 class="ps-a-section-title">All Articles</h2><div class="ps-a-grid" id="ps-a-grid">';
-    sorted.forEach(function(a){
-      var sl = slugify(a.title);
-      var kws = String(a.keywords || '').split(',').slice(0, 2).map(function(k){ return k.trim(); }).filter(Boolean);
-      html += '<a href="' + LIST_URL + '&name=' + esc(sl) + '" class="ps-a-card" data-nav data-title="' + esc(a.title.toLowerCase()) + '" data-kw="' + esc(String(a.keywords || '').toLowerCase()) + '">';
-      html += '<h3>' + esc(a.title) + '</h3>';
-      if (kws.length) html += '<p>' + esc(kws.join(' · ')) + '</p>';
-      html += '<span class="ps-a-arrow">Read →</span>';
-      html += '</a>';
-    });
-    html += '</div>';
-    html += '<div class="ps-a-noresult" id="ps-a-noresult" hidden>No articles match your search.</div>';
-    html += '</section>';
-
-    injectContent(html);
-
-    var input = document.getElementById('ps-a-search-input');
-    var grid = document.getElementById('ps-a-grid');
-    var noRes = document.getElementById('ps-a-noresult');
-    if (input && grid){
-      input.addEventListener('input', function(){
-        var q = this.value.trim().toLowerCase();
-        var cards = grid.querySelectorAll('.ps-a-card');
-        var visible = 0;
-        for (var i = 0; i < cards.length; i++){
-          var card = cards[i];
-          var t = card.getAttribute('data-title') || '';
-          var k = card.getAttribute('data-kw') || '';
-          var match = !q || t.indexOf(q) !== -1 || k.indexOf(q) !== -1;
-          card.style.display = match ? '' : 'none';
-          if (match) visible++;
-        }
-        if (noRes) noRes.hidden = visible > 0;
-      });
+async function buildArticleDetailMeta(request, slug) {
+  let art = null;
+  try {
+    const res = await fetch(new URL('/articles.json', request.url));
+    if (res.ok) {
+      const arr = await res.json();
+      if (Array.isArray(arr)) art = arr.find(a => slugifyTitle(a.title) === slug);
     }
-  }).catch(function(e){
-    console.error('[PS Articles]', e);
-    showError('Could not load articles: ' + (e && e.message ? e.message : String(e)));
+  } catch (e) {}
+
+  const canonical = `${DOMAIN}/?=article&name=${encodeURIComponent(slug)}`;
+
+  if (!art) {
+    return {
+      articleFound: false, title: 'Article not found | PrivateShift',
+      description: 'The article you are looking for does not exist.',
+      keywords: 'privateshift article', robots: 'noindex,nofollow,noarchive', canonical, ogType: 'article'
+    };
+  }
+
+  const desc = String(art.article || '')
+    .replace(/\[[^\]]+\]/g, ' ').replace(/[*_]/g, '').replace(/\/n/g, ' ').replace(/\s+/g, ' ')
+    .trim().slice(0, 160);
+
+  return {
+    articleFound: true,
+    title: art.title + ' | PrivateShift',
+    description: desc || ('Read "' + art.title + '" on PrivateShift.'),
+    keywords: art.keywords || 'privateshift article',
+    canonical, robots: 'index, follow, max-snippet:-1, max-image-preview:large', ogType: 'article',
+    schema: {
+      '@context': 'https://schema.org', '@type': 'Article',
+      'headline': art.title, 'description': desc, 'keywords': art.keywords || '',
+      'url': canonical,
+      'author': { '@type': 'Organization', 'name': 'PrivateShift', 'url': DOMAIN + '/' },
+      'publisher': {
+        '@type': 'Organization', 'name': 'PrivateShift', 'url': DOMAIN + '/',
+        'logo': { '@type': 'ImageObject', 'url': DOMAIN + '/icon.png' }
+      }
+    }
+  };
+}
+
+function buildNotFoundMeta() {
+  return {
+    title: 'Page Not Found | PrivateShift',
+    description: 'The page you are looking for does not exist.',
+    robots: 'noindex,nofollow,noarchive', ogType: 'website'
+  };
+}
+
+function injectMeta(html, meta) {
+  if (meta.title) {
+    html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(meta.title)}</title>`);
+    if (/<meta property="og:title" content="[^"]*"/.test(html)) html = html.replace(/<meta property="og:title" content="[^"]*"/, `<meta property="og:title" content="${esc(meta.title)}"`);
+    if (/<meta name="twitter:title" content="[^"]*"/.test(html)) html = html.replace(/<meta name="twitter:title" content="[^"]*"/, `<meta name="twitter:title" content="${esc(meta.title)}"`);
+  }
+  if (meta.description) {
+    if (/<meta name="description" content="[^"]*"/.test(html)) html = html.replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="${esc(meta.description)}"`);
+    else html = html.replace('</head>', `<meta name="description" content="${esc(meta.description)}">\n</head>`);
+    if (/<meta property="og:description" content="[^"]*"/.test(html)) html = html.replace(/<meta property="og:description" content="[^"]*"/, `<meta property="og:description" content="${esc(meta.description)}"`);
+    if (/<meta name="twitter:description" content="[^"]*"/.test(html)) html = html.replace(/<meta name="twitter:description" content="[^"]*"/, `<meta name="twitter:description" content="${esc(meta.description)}"`);
+  }
+  if (meta.keywords && /<meta name="keywords" content="[^"]*"/.test(html)) html = html.replace(/<meta name="keywords" content="[^"]*"/, `<meta name="keywords" content="${esc(meta.keywords)}"`);
+  if (meta.robots) html = html.replace(/<meta name="robots" content="[^"]*"/, `<meta name="robots" content="${esc(meta.robots)}"`);
+  if (meta.canonical) {
+    html = html.replace(/<link rel="canonical" href="[^"]*"/, `<link rel="canonical" href="${esc(meta.canonical)}"`);
+    if (/<meta property="og:url" content="[^"]*"/.test(html)) html = html.replace(/<meta property="og:url" content="[^"]*"/, `<meta property="og:url" content="${esc(meta.canonical)}"`);
+  }
+  if (meta.ogType) html = html.replace(/<meta property="og:type" content="[^"]*"/, `<meta property="og:type" content="${esc(meta.ogType)}"`);
+  if (meta.schema) html = html.replace('</head>', `<script type="application/ld+json">${JSON.stringify(meta.schema)}</script>\n</head>`);
+  return html;
+}
+
+function normalizeHtml(html) {
+  html = html.replace(/lean328-tools\.app/g, 'privateshift.vercel.app');
+  html = html.replace(/lean328-tools\.vercel\.app/g, 'privateshift.vercel.app');
+  html = html.replace(/lean328\.vercel\.app/g, 'privateshift.vercel.app');
+  html = html.replace(/lean328\.pages\.dev/g, 'privateshift.vercel.app');
+  return html;
+}
+
+async function fetchIndex(request) {
+  try {
+    const res = await fetch(new URL('/index.html', request.url), { redirect: 'manual' });
+    if (res.status === 200) return await res.text();
+    return null;
+  } catch (e) { return null; }
+}
+
+async function fetchArticleIndex(request) {
+  try {
+    const res = await fetch(new URL('/article/index.html', request.url), { redirect: 'manual' });
+    if (res.status !== 200) return null;
+    const text = await res.text();
+    if (text.indexOf('article@privateshift.js') === -1) return null;
+    return text;
+  } catch (e) { return null; }
+}
+
+async function injectAndRespond(request, meta) {
+  const raw = await fetchIndex(request);
+  if (raw === null) return bypass();
+  let html = normalizeHtml(raw);
+  html = injectMeta(html, meta);
+  return new Response(html, {
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+      'X-Robots-Tag': meta.robots || 'index, follow'
+    }
   });
 }
 
-function renderDetail(slug, forceFresh){
-  showLoading('Loading article…');
-  fetchArticles(!!forceFresh).then(function(){
-    var art = findArticle(slug);
-    if (!art){
-      setMeta('Article not found | PrivateShift', 'The article you are looking for does not exist.', 'privateshift', LIST_URL + '&name=' + encodeURIComponent(slug));
-      injectContent('<div class="ps-a-empty"><h1>Article not found</h1><p>This article doesn\'t exist or has been removed.</p><a href="' + LIST_URL + '" class="ps-a-btn" data-nav>← All articles</a></div>');
-      return;
+async function injectAndRespondArticle(request, meta, status) {
+  const raw = await fetchArticleIndex(request);
+  if (raw === null) return bypass();
+  let html = raw;
+  html = injectMeta(html, meta);
+  return new Response(html, {
+    status: status || 200,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': status === 404 ? 'public, s-maxage=60, stale-while-revalidate=300' : 'public, s-maxage=3600, stale-while-revalidate=86400',
+      'X-Robots-Tag': meta.robots || 'index, follow'
     }
-    setMeta(
-      art.title + ' | PrivateShift',
-      previewText(art.article) || ('Read "' + art.title + '" on PrivateShift.'),
-      art.keywords || 'privateshift article',
-      LIST_URL + '&name=' + encodeURIComponent(slug)
-    );
-
-    var kws = String(art.keywords || '').split(',').map(function(k){ return k.trim(); }).filter(Boolean);
-    var kwHtml = kws.map(function(k){ return '<span class="ps-a-kw">' + esc(k) + '</span>'; }).join('');
-
-    var html = '';
-    html += '<a href="' + LIST_URL + '" class="ps-a-back" data-nav>← All articles</a>';
-    html += '<article class="ps-a-article">';
-    html += '<h1 class="ps-a-title">' + esc(art.title) + '</h1>';
-    if (kwHtml) html += '<div class="ps-a-kws">' + kwHtml + '</div>';
-    html += '<div class="ps-a-body">' + parseArticle(art.article) + '</div>';
-    html += '</article>';
-
-    injectContent(html);
-    window.scrollTo(0, 0);
-  }).catch(function(e){
-    console.error('[PS Articles]', e);
-    showError('Could not load article: ' + (e && e.message ? e.message : String(e)));
   });
 }
 
-function handleRoute(){
-  var pathname = window.location.pathname || '/';
-  var search = window.location.search || '';
-
-  console.log('[PS Articles] handleRoute path=' + pathname + ' search=' + search);
-
-  var params = null;
-  try { params = new URLSearchParams(search); } catch(e){ params = null; }
-
-  if (params){
-    // Canonical: ?=article
-    if (params.get('') === 'article'){
-      var nameVal = params.get('name') || '';
-      if (!nameVal){ renderIndex(false); return; }
-      try { nameVal = decodeURIComponent(nameVal); } catch(e){}
-      renderDetail(nameVal, false);
-      return;
+async function respond404(request) {
+  const raw = await fetchIndex(request);
+  if (raw === null) return bypass();
+  let html = normalizeHtml(raw);
+  html = injectMeta(html, buildNotFoundMeta());
+  return new Response(html, {
+    status: 404,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'X-Robots-Tag': 'noindex,nofollow,noarchive',
+      'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300'
     }
-    // Legacy/normalized: ?article or ?article=slug
-    if (params.has('article')){
-      var artVal = params.get('article') || '';
-      var nameVal2 = params.get('name') || '';
-      if (nameVal2){
-        try { nameVal2 = decodeURIComponent(nameVal2); } catch(e){}
-        renderDetail(nameVal2, false);
-        return;
+  });
+}
+
+function redirect301(request, path) {
+  return new Response(null, {
+    status: 301,
+    headers: { 'Location': new URL(path, request.url).toString() }
+  });
+}
+
+export default async function middleware(request) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return bypass();
+
+  const url = new URL(request.url);
+  const pathname = url.pathname;
+  const searchParams = url.searchParams;
+  const cleanPath = pathname.replace(/\/+$/, '') || '/';
+
+  if (cleanPath === '/article') {
+    return redirect301(request, '/?=article');
+  }
+
+  if (cleanPath.startsWith('/article/')) {
+    const rawSlug = cleanPath.slice('/article/'.length);
+    if (!rawSlug || rawSlug.includes('.')) return bypass();
+    return redirect301(request, '/?=article&name=' + encodeURIComponent(rawSlug));
+  }
+
+  if (pathname !== '/' && LEGACY_PATH_RE.test(pathname)) return bypass();
+  if (pathname !== '/') return respond404(request);
+
+  const articleInfo = detectArticle(searchParams, url.search);
+  if (articleInfo) {
+    try {
+      if (articleInfo.name) {
+        let slug = articleInfo.name;
+        try { slug = decodeURIComponent(slug); } catch (e) {}
+        const meta = await buildArticleDetailMeta(request, slug);
+        return injectAndRespondArticle(request, meta, meta.articleFound ? 200 : 404);
       }
-      if (artVal && artVal !== 'true' && artVal !== '1' && artVal !== 'yes'){
-        try { artVal = decodeURIComponent(artVal); } catch(e){}
-        renderDetail(artVal, false);
-        return;
-      }
-      renderIndex(false);
-      return;
+      return injectAndRespondArticle(request, buildArticleListMeta(), 200);
+    } catch (e) {
+      return bypass();
     }
   }
 
-  // Path-based fallback (should not normally be reached — middleware redirects)
-  var pathMatch = pathname.match(/^\/article\/([^/]+)\/?$/);
-  if (pathMatch && pathMatch[1] && pathMatch[1] !== 'index.html'){
-    var pathSlug = pathMatch[1];
-    try { pathSlug = decodeURIComponent(pathSlug); } catch(e){}
-    renderDetail(pathSlug, false);
-    return;
-  }
+  const route = parseQuery(searchParams);
+  if (route.view === 'home') return bypass();
+  if (route.view === '404') return respond404(request);
 
-  if (pathname === '/article' || pathname === '/article/' || pathname === '/article/index.html'){
-    renderIndex(false);
-    return;
-  }
+  const ua = (request.headers.get('user-agent') || '').toLowerCase();
+  const isCrawler = CRAWLER_RE.test(ua);
+  if (!isCrawler) return bypass();
 
-  renderIndex(false);
+  if (route.view === 'category') return injectAndRespond(request, buildCategoryMeta(route.catSlug));
+  if (route.view === 'tool') return injectAndRespond(request, buildToolMeta(route.catSlug, route.toolSlug));
+
+  return respond404(request);
 }
-
-function navigate(path){
-  var current = window.location.pathname + window.location.search;
-  if (current === path) return;
-  window.history.pushState({}, '', path);
-  handleRoute();
-  if (path !== LIST_URL) window.scrollTo({ top: 0, behavior: 'auto' });
-}
-
-document.addEventListener('click', function(e){
-  var a = e.target.closest('a[data-nav]');
-  if (!a) return;
-  if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
-  var href = a.getAttribute('href');
-  if (!href || href.indexOf(LIST_URL) !== 0) return;
-  e.preventDefault();
-  navigate(href);
-});
-
-window.addEventListener('popstate', handleRoute);
-
-function init(){
-  try { handleRoute(); }
-  catch(e){ console.error('[PS Articles]', e); showError('Unexpected error.'); }
-}
-
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-else init();
-
-window.PSArticles = {
-  refresh: function(){ cache = null; pending = null; handleRoute(); },
-  refreshHard: function(){ cache = null; pending = null; renderIndex(true); },
-  navigate: navigate,
-  slugify: slugify,
-  parseJSONLoose: parseJSONLoose,
-  openYouTube: openYouTubeModal,
-  closeYouTube: closeYouTubeModal
-};
-
-})();
