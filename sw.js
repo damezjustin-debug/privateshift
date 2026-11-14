@@ -1,4 +1,4 @@
-const APP_CACHE = 'privateshift-app-v1';
+const APP_CACHE = 'privateshift-app-v2';
 const CDN_CACHE = 'privateshift-cdn-v1';
 const LIB_CACHE = 'privateshift-libs-v1';
 const APP_SHELL = ['/', '/index.html', '/icon.png', '/manifest.json', '/path@privateshift.js'];
@@ -35,14 +35,14 @@ self.addEventListener('fetch', function(e) {
   if (e.request.mode === 'navigate') {
     e.respondWith(
       fetch(e.request).then(function(res) {
-        var clone = res.clone();
-        caches.open(APP_CACHE).then(function(c) { c.put(e.request, clone); }).catch(function(){});
+        if (res.ok) {
+          var clone = res.clone();
+          caches.open(APP_CACHE).then(function(c) { c.put('/index.html', clone); }).catch(function(){});
+        }
         return res;
       }).catch(function() {
-        return caches.match(e.request).then(function(r) {
-          return r || caches.match('/index.html').then(function(r2) {
-            return r2 || caches.match('/');
-          });
+        return caches.match('/index.html').then(function(r) {
+          return r || caches.match('/');
         });
       })
     );
