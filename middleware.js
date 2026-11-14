@@ -315,17 +315,17 @@ function normalizeHtml(html) {
 
 async function fetchIndex(request) {
   try {
-    const res = await fetch(new URL('/index.html', request.url));
-    if (!res.ok) return null;
-    return await res.text();
+    const res = await fetch(new URL('/index.html', request.url), { redirect: 'manual' });
+    if (res.status === 200) return await res.text();
+    return null;
   } catch (e) { return null; }
 }
 
 async function fetchArticleIndex(request) {
   try {
-    const res = await fetch(new URL('/article/index.html', request.url));
-    if (!res.ok) return null;
-    return await res.text();
+    const res = await fetch(new URL('/article/index.html', request.url), { redirect: 'manual' });
+    if (res.status === 200) return await res.text();
+    return null;
   } catch (e) { return null; }
 }
 
@@ -387,6 +387,14 @@ export default async function middleware(request) {
   if (route.view === 'home') return bypass();
   if (route.view === '404') return respond404(request);
 
+  if (route.view === 'articleList') {
+    return injectAndRespondArticle(request, buildArticleListMeta(), 200);
+  }
+  if (route.view === 'articleDetail') {
+    const meta = await buildArticleDetailMeta(request, route.slug);
+    return injectAndRespondArticle(request, meta, meta.articleFound ? 200 : 404);
+  }
+
   const ua = (request.headers.get('user-agent') || '').toLowerCase();
   const isCrawler = CRAWLER_RE.test(ua);
 
@@ -394,11 +402,6 @@ export default async function middleware(request) {
 
   if (route.view === 'category') return injectAndRespond(request, buildCategoryMeta(route.catSlug));
   if (route.view === 'tool') return injectAndRespond(request, buildToolMeta(route.catSlug, route.toolSlug));
-  if (route.view === 'articleList') return injectAndRespondArticle(request, buildArticleListMeta(), 200);
-  if (route.view === 'articleDetail') {
-    const meta = await buildArticleDetailMeta(request, route.slug);
-    return injectAndRespondArticle(request, meta, meta.articleFound ? 200 : 404);
-  }
 
   return respond404(request);
 }
