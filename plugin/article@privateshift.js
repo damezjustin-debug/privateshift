@@ -5,7 +5,7 @@ window.__PS_ARTICLES_INIT__ = true;
 
 var DATA_URL = '/articles.json';
 var ROOT_ID = 'ps-articles-root';
-var LIST_PATH = '/article';
+var LIST_URL = '/?article';
 var cache = null;
 var pending = null;
 var gtDebounceTimer = null;
@@ -220,8 +220,6 @@ function fetchArticles(forceFresh){
       cache = Array.isArray(result.data) ? result.data : [];
       if (result.repaired){
         console.warn('[PS Articles] articles.json had syntax issues and was auto-repaired at runtime. Fix the source file to prevent future breakage.');
-        console.log('[PS Articles] Repaired version (only for debugging):');
-        console.log(result.repairedSource);
       }
       return cache;
     });
@@ -363,18 +361,14 @@ function showError(msg, detail){
   if (btn) btn.addEventListener('click', function(){
     cache = null;
     pending = null;
-    var path = window.location.pathname.replace(/\/+$/, '');
-    if (path === LIST_PATH || path === ''){
-      renderIndex(true);
+    var params;
+    try { params = new URLSearchParams(window.location.search || ''); } catch(e){ params = null; }
+    if (params && params.has('article') && params.get('article')){
+      var s = params.get('article');
+      try { s = decodeURIComponent(s); } catch(e){}
+      renderDetail(s, true);
     } else {
-      var m = path.match(/^\/article\/([^/]+)$/);
-      if (m){
-        var slug = m[1];
-        try { slug = decodeURIComponent(slug); } catch(e){}
-        renderDetail(slug, true);
-      } else {
-        renderIndex(true);
-      }
+      renderIndex(true);
     }
   });
   gtRetranslateDebounced();
@@ -384,7 +378,7 @@ function renderIndex(forceFresh){
   showLoading('Loading articles…');
   fetchArticles(!!forceFresh).then(function(articles){
     if (!articles.length){
-      setMeta('Articles | PrivateShift', 'No articles yet.', 'privateshift articles', LIST_PATH);
+      setMeta('Articles | PrivateShift', 'No articles yet.', 'privateshift articles', LIST_URL);
       injectContent('<div class="ps-a-empty"><h1>No articles yet</h1><p>Check back soon for updates.</p><a href="/" class="ps-a-btn">Back to home</a></div>');
       return;
     }
@@ -392,7 +386,7 @@ function renderIndex(forceFresh){
       'Articles | PrivateShift',
       'Read about PrivateShift updates, easter eggs, changelog, and technology trends',
       'privateshift articles, privateshift blog, privateshift changelog, privateshift easter egg, privateshift technology trends',
-      LIST_PATH
+      LIST_URL
     );
 
     var sorted = sortArticles(articles);
@@ -414,7 +408,7 @@ function renderIndex(forceFresh){
       html += '<div class="ps-a-top-grid">';
       top3.forEach(function(a, i){
         var sl = slugify(a.title);
-        html += '<a href="' + LIST_PATH + '/' + esc(sl) + '" class="ps-a-top-card" data-nav>';
+        html += '<a href="' + LIST_URL + '=' + esc(sl) + '" class="ps-a-top-card" data-nav>';
         html += '<span class="ps-a-top-badge">#' + (i + 1) + '</span>';
         html += '<h3>' + esc(a.title) + '</h3>';
         html += '<p>' + esc(previewText(a.article).slice(0, 100)) + '…</p>';
@@ -430,7 +424,7 @@ function renderIndex(forceFresh){
     sorted.forEach(function(a){
       var sl = slugify(a.title);
       var kws = String(a.keywords || '').split(',').slice(0, 2).map(function(k){ return k.trim(); }).filter(Boolean);
-      html += '<a href="' + LIST_PATH + '/' + esc(sl) + '" class="ps-a-card" data-nav data-title="' + esc(a.title.toLowerCase()) + '" data-kw="' + esc(String(a.keywords || '').toLowerCase()) + '">';
+      html += '<a href="' + LIST_URL + '=' + esc(sl) + '" class="ps-a-card" data-nav data-title="' + esc(a.title.toLowerCase()) + '" data-kw="' + esc(String(a.keywords || '').toLowerCase()) + '">';
       html += '<h3>' + esc(a.title) + '</h3>';
       if (kws.length) html += '<p>' + esc(kws.join(' · ')) + '</p>';
       html += '<span class="ps-a-arrow">Read →</span>';
@@ -475,22 +469,22 @@ function renderDetail(slug, forceFresh){
   fetchArticles(!!forceFresh).then(function(){
     var art = findArticle(slug);
     if (!art){
-      setMeta('Article not found | PrivateShift', 'The article you are looking for does not exist.', 'privateshift', LIST_PATH);
-      injectContent('<div class="ps-a-empty"><h1>Article not found</h1><p>This article doesn\'t exist or has been removed.</p><a href="' + LIST_PATH + '" class="ps-a-btn" data-nav>← All articles</a></div>');
+      setMeta('Article not found | PrivateShift', 'The article you are looking for does not exist.', 'privateshift', LIST_URL + '=' + encodeURIComponent(slug));
+      injectContent('<div class="ps-a-empty"><h1>Article not found</h1><p>This article doesn\'t exist or has been removed.</p><a href="' + LIST_URL + '" class="ps-a-btn" data-nav>← All articles</a></div>');
       return;
     }
     setMeta(
       art.title + ' | PrivateShift',
       previewText(art.article) || ('Read "' + art.title + '" on PrivateShift.'),
       art.keywords || 'privateshift article',
-      LIST_PATH + '/' + slug
+      LIST_URL + '=' + encodeURIComponent(slug)
     );
 
     var kws = String(art.keywords || '').split(',').map(function(k){ return k.trim(); }).filter(Boolean);
     var kwHtml = kws.map(function(k){ return '<span class="ps-a-kw">' + esc(k) + '</span>'; }).join('');
 
     var html = '';
-    html += '<a href="' + LIST_PATH + '" class="ps-a-back" data-nav>← All articles</a>';
+    html += '<a href="' + LIST_URL + '" class="ps-a-back" data-nav>← All articles</a>';
     html += '<article class="ps-a-article">';
     html += '<h1 class="ps-a-title">' + esc(art.title) + '</h1>';
     if (kwHtml) html += '<div class="ps-a-kws">' + kwHtml + '</div>';
@@ -509,26 +503,27 @@ function renderDetail(slug, forceFresh){
 }
 
 function handleRoute(){
-  var path = window.location.pathname.replace(/\/+$/, '');
-  if (path === LIST_PATH || path === ''){
+  var params;
+  try { params = new URLSearchParams(window.location.search || ''); } catch(e){ params = null; }
+  if (!params || !params.has('article')){
     renderIndex(false);
     return;
   }
-  var m = path.match(/^\/article\/([^/]+)$/);
-  if (m){
-    var slug = m[1];
-    try { slug = decodeURIComponent(slug); } catch(e){}
-    renderDetail(slug, false);
+  var slug = params.get('article') || '';
+  if (!slug){
+    renderIndex(false);
     return;
   }
-  renderIndex(false);
+  try { slug = decodeURIComponent(slug); } catch(e){}
+  renderDetail(slug, false);
 }
 
 function navigate(path){
-  if (window.location.pathname === path) return;
+  var current = window.location.pathname + window.location.search;
+  if (current === path) return;
   window.history.pushState({}, '', path);
   handleRoute();
-  if (path !== LIST_PATH) window.scrollTo({ top: 0, behavior: 'auto' });
+  if (path !== LIST_URL) window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
 document.addEventListener('click', function(e){
@@ -536,7 +531,7 @@ document.addEventListener('click', function(e){
   if (!a) return;
   if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
   var href = a.getAttribute('href');
-  if (!href || href.indexOf('/article') !== 0) return;
+  if (!href || href.indexOf('/?article') !== 0) return;
   e.preventDefault();
   navigate(href);
 });
