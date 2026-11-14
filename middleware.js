@@ -4,18 +4,11 @@ export const config = {
 
 const DOMAIN = 'https://privateshift.vercel.app';
 const CRAWLER_RE = /bot|crawl|spider|facebookexternalhit|twitterbot|linkedinbot|slackbot|telegrambot|whatsapp|discordbot|embedly|pinterest|redditbot|skypeuripreview|googlebot|bingbot|yandexbot|duckduckbot|baiduspider|applebot/i;
-
 const LEGACY_PATH_RE = /^\/(pdf|image|document|create|spreadsheet|encoding|crypto|utilities)(\/|$)/;
 
 const CAT_SLUGS = {
-  'pdf': 'pdf',
-  'image': 'image',
-  'document': 'document',
-  'create': 'create',
-  'spreadsheet': 'spreadsheet',
-  'encoding': 'encoding',
-  'crypto': 'crypto',
-  'utilities': 'utilities'
+  'pdf': 'pdf', 'image': 'image', 'document': 'document', 'create': 'create',
+  'spreadsheet': 'spreadsheet', 'encoding': 'encoding', 'crypto': 'crypto', 'utilities': 'utilities'
 };
 
 const CATEGORIES = {
@@ -96,31 +89,36 @@ function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+function slugifyTitle(t) {
+  return String(t || '').trim()
+    .replace(/[^\w\s\u00C0-\u024F\u0600-\u06FF\u4E00-\u9FFF-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-');
+}
+
 function parseQuery(searchParams) {
   let foundCat = null;
   let foundTool = null;
+  let hasArticle = false;
+  let articleValue = '';
   let hasUnknown = false;
 
   for (const [key, value] of searchParams.entries()) {
     if (key === 'q') continue;
+    if (key === 'article') { hasArticle = true; articleValue = value; continue; }
     const cat = CAT_SLUGS[key];
-    if (!cat) {
-      hasUnknown = true;
-      continue;
-    }
-    if (!value) {
-      if (!foundCat) foundCat = { catSlug: key, cat };
-      continue;
-    }
+    if (!cat) { hasUnknown = true; continue; }
+    if (!value) { if (!foundCat) foundCat = { catSlug: key, cat }; continue; }
     if (foundTool) continue;
     const meta = TOOL_META[value];
-    if (meta && meta.c === cat) {
-      foundTool = { catSlug: key, cat, toolSlug: value };
-    } else {
-      hasUnknown = true;
-    }
+    if (meta && meta.c === cat) foundTool = { catSlug: key, cat, toolSlug: value };
+    else hasUnknown = true;
   }
 
+  if (hasArticle) {
+    if (articleValue) return { view: 'articleDetail', slug: articleValue };
+    return { view: 'articleList' };
+  }
   if (foundTool) return { view: 'tool', catSlug: foundTool.catSlug, cat: foundTool.cat, toolSlug: foundTool.toolSlug };
   if (foundCat) return { view: 'category', catSlug: foundCat.catSlug, cat: foundCat.cat };
   if (hasUnknown) return { view: '404' };
@@ -172,6 +170,86 @@ function buildCategoryMeta(catSlug) {
   };
 }
 
+function buildArticleListMeta() {
+  const canonical = `${DOMAIN}/?article`;
+  return {
+    title: 'Articles — PrivateShift Blog & Guides | PrivateShift',
+    description: 'Read the latest PrivateShift articles: product updates, easter eggs, changelog, and step-by-step guides. Free browser tools that run 100% locally — no upload, no account, 100% private.',
+    keywords: 'privateshift articles, privateshift blog, privateshift updates, privateshift changelog, privateshift guide',
+    canonical,
+    robots: 'index, follow, max-snippet:-1, max-image-preview:large',
+    ogType: 'website',
+    schema: {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      'name': 'Articles — PrivateShift Blog & Guides',
+      'description': 'Read the latest PrivateShift articles.',
+      'url': canonical,
+      'isPartOf': { '@type': 'WebSite', 'name': 'PrivateShift', 'url': DOMAIN + '/' }
+    }
+  };
+}
+
+async function buildArticleDetailMeta(request, slug) {
+  let art = null;
+  try {
+    const res = await fetch(new URL('/articles.json', request.url));
+    if (res.ok) {
+      const arr = await res.json();
+      if (Array.isArray(arr)) {
+        art = arr.find(a => slugifyTitle(a.title) === slug);
+      }
+    }
+  } catch (e) {}
+
+  const canonical = `${DOMAIN}/?article=${encodeURIComponent(slug)}`;
+
+  if (!art) {
+    return {
+      articleFound: false,
+      title: 'Article not found | PrivateShift',
+      description: 'The article you are looking for does not exist.',
+      keywords: 'privateshift article',
+      robots: 'noindex,nofollow,noarchive',
+      canonical,
+      ogType: 'article'
+    };
+  }
+
+  const desc = String(art.article || '')
+    .replace(/\[[^\]]+\]/g, ' ')
+    .replace(/[*_]/g, '')
+    .replace(/\/n/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 160);
+
+  return {
+    articleFound: true,
+    title: art.title + ' | PrivateShift',
+    description: desc || ('Read "' + art.title + '" on PrivateShift.'),
+    keywords: art.keywords || 'privateshift article',
+    canonical,
+    robots: 'index, follow, max-snippet:-1, max-image-preview:large',
+    ogType: 'article',
+    schema: {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      'headline': art.title,
+      'description': desc,
+      'keywords': art.keywords || '',
+      'url': canonical,
+      'author': { '@type': 'Organization', 'name': 'PrivateShift', 'url': DOMAIN + '/' },
+      'publisher': {
+        '@type': 'Organization',
+        'name': 'PrivateShift',
+        'url': DOMAIN + '/',
+        'logo': { '@type': 'ImageObject', 'url': DOMAIN + '/icon.png' }
+      }
+    }
+  };
+}
+
 function buildNotFoundMeta() {
   return {
     title: 'Page Not Found | PrivateShift',
@@ -205,7 +283,9 @@ function injectMeta(html, meta) {
     }
   }
   if (meta.keywords) {
-    html = html.replace(/<meta name="keywords" content="[^"]*"/, `<meta name="keywords" content="${esc(meta.keywords)}"`);
+    if (/<meta name="keywords" content="[^"]*"/.test(html)) {
+      html = html.replace(/<meta name="keywords" content="[^"]*"/, `<meta name="keywords" content="${esc(meta.keywords)}"`);
+    }
   }
   if (meta.robots) {
     html = html.replace(/<meta name="robots" content="[^"]*"/, `<meta name="robots" content="${esc(meta.robots)}"`);
@@ -238,9 +318,15 @@ async function fetchIndex(request) {
     const res = await fetch(new URL('/index.html', request.url));
     if (!res.ok) return null;
     return await res.text();
-  } catch (e) {
-    return null;
-  }
+  } catch (e) { return null; }
+}
+
+async function fetchArticleIndex(request) {
+  try {
+    const res = await fetch(new URL('/article/index.html', request.url));
+    if (!res.ok) return null;
+    return await res.text();
+  } catch (e) { return null; }
 }
 
 async function injectAndRespond(request, meta) {
@@ -252,6 +338,21 @@ async function injectAndRespond(request, meta) {
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+      'X-Robots-Tag': meta.robots || 'index, follow'
+    }
+  });
+}
+
+async function injectAndRespondArticle(request, meta, status) {
+  const raw = await fetchArticleIndex(request);
+  if (raw === null) return bypass();
+  let html = raw;
+  html = injectMeta(html, meta);
+  return new Response(html, {
+    status: status || 200,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': status === 404 ? 'public, s-maxage=60, stale-while-revalidate=300' : 'public, s-maxage=3600, stale-while-revalidate=86400',
       'X-Robots-Tag': meta.robots || 'index, follow'
     }
   });
@@ -279,16 +380,10 @@ export default async function middleware(request) {
   const pathname = url.pathname;
   const searchParams = url.searchParams;
 
-  if (pathname !== '/' && LEGACY_PATH_RE.test(pathname)) {
-    return bypass();
-  }
-
-  if (pathname !== '/') {
-    return respond404(request);
-  }
+  if (pathname !== '/' && LEGACY_PATH_RE.test(pathname)) return bypass();
+  if (pathname !== '/') return respond404(request);
 
   const route = parseQuery(searchParams);
-
   if (route.view === 'home') return bypass();
   if (route.view === '404') return respond404(request);
 
@@ -299,6 +394,11 @@ export default async function middleware(request) {
 
   if (route.view === 'category') return injectAndRespond(request, buildCategoryMeta(route.catSlug));
   if (route.view === 'tool') return injectAndRespond(request, buildToolMeta(route.catSlug, route.toolSlug));
+  if (route.view === 'articleList') return injectAndRespondArticle(request, buildArticleListMeta(), 200);
+  if (route.view === 'articleDetail') {
+    const meta = await buildArticleDetailMeta(request, route.slug);
+    return injectAndRespondArticle(request, meta, meta.articleFound ? 200 : 404);
+  }
 
   return respond404(request);
 }
