@@ -1,5 +1,5 @@
 export const config = {
-  matcher: ['/((?!api|plugin|article|articles\\.json|js-noizesly\\.js|sitemap\\.xml|sitemap\\.txt|robots\\.txt|sw\\.js|manifest\\.json|icon\\.png|path@|index\\.html).*)']
+  matcher: ['/((?!api|plugin|articles\\.json|js-noizesly\\.js|sitemap\\.xml|sitemap\\.txt|robots\\.txt|sw\\.js|manifest\\.json|icon\\.png|path@|index\\.html|article/index\\.html).*)']
 };
 
 const DOMAIN = 'https://privateshift.vercel.app';
@@ -373,12 +373,33 @@ async function respond404(request) {
   });
 }
 
+function redirect301(request, path) {
+  return new Response(null, {
+    status: 301,
+    headers: { 'Location': new URL(path, request.url).toString() }
+  });
+}
+
 export default async function middleware(request) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return bypass();
 
   const url = new URL(request.url);
   const pathname = url.pathname;
   const searchParams = url.searchParams;
+
+  const cleanPath = pathname.replace(/\/+$/, '') || '/';
+
+  if (cleanPath === '/article') {
+    return redirect301(request, '/?article');
+  }
+
+  if (cleanPath.startsWith('/article/')) {
+    const rawSlug = cleanPath.slice('/article/'.length);
+    if (!rawSlug || rawSlug.includes('.')) {
+      return bypass();
+    }
+    return redirect301(request, '/?article=' + encodeURIComponent(rawSlug));
+  }
 
   if (pathname !== '/' && LEGACY_PATH_RE.test(pathname)) return bypass();
   if (pathname !== '/') return respond404(request);
