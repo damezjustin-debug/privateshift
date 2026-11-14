@@ -1,9 +1,49 @@
-const APP_CACHE = 'privateshift-app-v2';
+const APP_CACHE = 'privateshift-app-v5';
 const CDN_CACHE = 'privateshift-cdn-v1';
 const LIB_CACHE = 'privateshift-libs-v1';
-const APP_SHELL = ['/', '/index.html', '/icon.png', '/manifest.json', '/path@privateshift.js'];
+
+const APP_SHELL = [
+  '/',
+  '/index.html',
+  '/icon.png',
+  '/manifest.json',
+  '/path@privateshift.js',
+  '/plugin/retsae@gge.privateshift.js',
+  '/plugin/bg-cook.js',
+  '/plugin/js-vectoria.js',
+  '/plugin/js-vidtoaudio-lib.js',
+  '/plugin/js-noizesly.js'
+];
+
+const CDN_PRECACHE = [
+  'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js',
+  'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+  'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
+  'https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js',
+  'https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js',
+  'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
+  'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',
+  'https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js',
+  'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',
+  'https://cdn.jsdelivr.net/npm/html-docx-js@0.3.1/dist/html-docx.js',
+  'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js',
+  'https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js',
+  'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
+  'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css'
+];
+
 const NO_CACHE_HOSTS = /googletagmanager\.com|google-analytics\.com|doubleclick\.net|googlesyndication\.com|googleadservices\.com|quarrelsomebitter\.com/i;
 const CDN_HOSTS = /cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|gstatic\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|unpkg\.com/i;
+
+function isArticleRequest(url) {
+  if (url.searchParams.has('article')) return true;
+  if (url.pathname === '/article') return true;
+  if (url.pathname.indexOf('/article/') === 0) return true;
+  if (url.pathname === '/articles.json') return true;
+  return false;
+}
 
 self.addEventListener('install', function(e) {
   e.waitUntil(
@@ -13,6 +53,12 @@ self.addEventListener('install', function(e) {
       }));
     }).then(function() { return self.skipWaiting(); })
   );
+
+  caches.open(CDN_CACHE).then(function(c) {
+    Promise.all(CDN_PRECACHE.map(function(url) {
+      return c.add(url).catch(function(){});
+    }));
+  });
 });
 
 self.addEventListener('activate', function(e) {
@@ -31,6 +77,10 @@ self.addEventListener('fetch', function(e) {
   try { url = new URL(e.request.url); } catch(err) { return; }
 
   if (NO_CACHE_HOSTS.test(url.hostname)) return;
+
+  if (isArticleRequest(url)) {
+    return;
+  }
 
   if (e.request.mode === 'navigate') {
     e.respondWith(
