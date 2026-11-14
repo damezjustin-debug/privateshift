@@ -390,8 +390,8 @@ function renderIndex(forceFresh){
     }
     setMeta(
       'Articles | PrivateShift',
-      'Read about PrivateShift updates, easter eggs, changelog, and guides.',
-      'privateshift articles, privateshift blog, privateshift changelog, privateshift easter egg, privateshift guide',
+      'Read about PrivateShift updates, easter eggs, changelog, and technology trends',
+      'privateshift articles, privateshift blog, privateshift changelog, privateshift easter egg, privateshift technology trends',
       LIST_PATH
     );
 
@@ -401,7 +401,7 @@ function renderIndex(forceFresh){
     var html = '';
     html += '<div class="ps-a-head">';
     html += '<h1>Articles</h1>';
-    html += '<p>Read about PrivateShift updates, easter eggs, changelog, and guides.</p>';
+    html += '<p>Read about PrivateShift updates, easter eggs, changelog, and technology trends.</p>';
     html += '</div>';
 
     html += '<div class="ps-a-search">';
