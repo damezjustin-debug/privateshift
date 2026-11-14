@@ -1,18 +1,11 @@
-const APP_CACHE = 'privateshift-app-v5';
+const APP_CACHE = 'privateshift-app-v6';
 const CDN_CACHE = 'privateshift-cdn-v1';
 const LIB_CACHE = 'privateshift-libs-v1';
 
 const APP_SHELL = [
-  '/',
-  '/index.html',
-  '/icon.png',
-  '/manifest.json',
-  '/path@privateshift.js',
-  '/plugin/retsae@gge.privateshift.js',
-  '/plugin/bg-cook.js',
-  '/plugin/js-vectoria.js',
-  '/plugin/js-vidtoaudio-lib.js',
-  '/plugin/js-noizesly.js'
+  '/', '/index.html', '/icon.png', '/manifest.json', '/path@privateshift.js',
+  '/plugin/retsae@gge.privateshift.js', '/plugin/bg-cook.js',
+  '/plugin/js-vectoria.js', '/plugin/js-vidtoaudio-lib.js', '/plugin/js-noizesly.js'
 ];
 
 const CDN_PRECACHE = [
@@ -38,6 +31,7 @@ const NO_CACHE_HOSTS = /googletagmanager\.com|google-analytics\.com|doubleclick\
 const CDN_HOSTS = /cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|gstatic\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|unpkg\.com/i;
 
 function isArticleRequest(url) {
+  if (url.searchParams.get('') === 'article') return true;
   if (url.searchParams.has('article')) return true;
   if (url.pathname === '/article') return true;
   if (url.pathname.indexOf('/article/') === 0) return true;
@@ -53,11 +47,8 @@ self.addEventListener('install', function(e) {
       }));
     }).then(function() { return self.skipWaiting(); })
   );
-
   caches.open(CDN_CACHE).then(function(c) {
-    Promise.all(CDN_PRECACHE.map(function(url) {
-      return c.add(url).catch(function(){});
-    }));
+    Promise.all(CDN_PRECACHE.map(function(url) { return c.add(url).catch(function(){}); }));
   });
 });
 
@@ -77,10 +68,7 @@ self.addEventListener('fetch', function(e) {
   try { url = new URL(e.request.url); } catch(err) { return; }
 
   if (NO_CACHE_HOSTS.test(url.hostname)) return;
-
-  if (isArticleRequest(url)) {
-    return;
-  }
+  if (isArticleRequest(url)) return;
 
   if (e.request.mode === 'navigate') {
     e.respondWith(
@@ -91,9 +79,7 @@ self.addEventListener('fetch', function(e) {
         }
         return res;
       }).catch(function() {
-        return caches.match('/index.html').then(function(r) {
-          return r || caches.match('/');
-        });
+        return caches.match('/index.html').then(function(r) { return r || caches.match('/'); });
       })
     );
     return;
