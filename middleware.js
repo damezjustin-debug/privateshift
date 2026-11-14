@@ -96,24 +96,29 @@ function slugifyTitle(t) {
     .replace(/-+/g, '-');
 }
 
-function parseQuery(searchParams) {
-  const emptyVal = searchParams.get('');
-  if (emptyVal === 'article') {
-    const nameVal = searchParams.get('name') || '';
-    if (nameVal) {
-      let slug = nameVal;
-      try { slug = decodeURIComponent(nameVal); } catch (e) {}
-      return { view: 'articleDetail', slug };
-    }
-    return { view: 'articleList' };
+function detectArticle(searchParams) {
+  // Canonical: ?=article  (empty key, value "article")
+  if (searchParams.get('') === 'article') {
+    return { name: searchParams.get('name') || '' };
   }
+  // Legacy/normalized: ?article  or  ?article=slug
+  if (searchParams.has('article')) {
+    const val = searchParams.get('article') || '';
+    const nameFromParam = searchParams.get('name') || '';
+    if (nameFromParam) return { name: nameFromParam };
+    if (val && val !== 'true' && val !== '1' && val !== 'yes') return { name: val };
+    return { name: '' };
+  }
+  return null;
+}
 
+function parseQuery(searchParams) {
   let foundCat = null;
   let foundTool = null;
   let hasUnknown = false;
 
   for (const [key, value] of searchParams.entries()) {
-    if (key === 'q' || key === 'name' || key === '') continue;
+    if (key === 'q' || key === 'name' || key === '' || key === 'article') continue;
     const cat = CAT_SLUGS[key];
     if (!cat) { hasUnknown = true; continue; }
     if (!value) { if (!foundCat) foundCat = { catSlug: key, cat }; continue; }
@@ -328,7 +333,11 @@ async function fetchIndex(request) {
 async function fetchArticleIndex(request) {
   try {
     const res = await fetch(new URL('/article/index.html', request.url), { redirect: 'manual' });
-    if (res.status === 200) return await res.text();
+    if (res.status === 200) {
+      const text = await res.text();
+      if (text.indexOf('article@privateshift.js') !== -1) return text;
+      return null;
+    }
     return null;
   } catch (e) { return null; }
 }
@@ -393,6 +402,7 @@ export default async function middleware(request) {
 
   const cleanPath = pathname.replace(/\/+$/, '') || '/';
 
+  // ---- Path-based article redirects (SAFE - no loop risk) ----
   if (cleanPath === '/article') {
     return redirect301(request, '/?=article');
   }
@@ -405,28 +415,28 @@ export default async function middleware(request) {
     return redirect301(request, '/?=article&name=' + encodeURIComponent(rawSlug));
   }
 
-  if (searchParams.has('article')) {
-    const oldVal = searchParams.get('article') || '';
-    const target = oldVal
-      ? '/?=article&name=' + encodeURIComponent(oldVal)
-      : '/?=article';
-    return redirect301(request, target);
-  }
-
   if (pathname !== '/' && LEGACY_PATH_RE.test(pathname)) return bypass();
   if (pathname !== '/') return respond404(request);
+
+  // ---- Query-based article detection (NO REDIRECT - serve directly) ----
+  const articleInfo = detectArticle(searchParams);
+  if (articleInfo) {
+    try {
+      if (articleInfo.name) {
+        let slug = articleInfo.name;
+        try { slug = decodeURIComponent(slug); } catch (e) {}
+        const meta = await buildArticleDetailMeta(request, slug);
+        return injectAndRespondArticle(request, meta, meta.articleFound ? 200 : 404);
+      }
+      return injectAndRespondArticle(request, buildArticleListMeta(), 200);
+    } catch (e) {
+      return bypass();
+    }
+  }
 
   const route = parseQuery(searchParams);
   if (route.view === 'home') return bypass();
   if (route.view === '404') return respond404(request);
-
-  if (route.view === 'articleList') {
-    return injectAndRespondArticle(request, buildArticleListMeta(), 200);
-  }
-  if (route.view === 'articleDetail') {
-    const meta = await buildArticleDetailMeta(request, route.slug);
-    return injectAndRespondArticle(request, meta, meta.articleFound ? 200 : 404);
-  }
 
   const ua = (request.headers.get('user-agent') || '').toLowerCase();
   const isCrawler = CRAWLER_RE.test(ua);
