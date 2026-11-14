@@ -10,10 +10,16 @@ var cache = null;
 var pending = null;
 var gtDebounceTimer = null;
 
+console.log('[PS Articles] init:', window.location.pathname + window.location.search);
+
 function esc(s){
   return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
     return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
   });
+}
+
+function unesc(s){
+  return String(s).replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 }
 
 function slugify(title){
@@ -80,18 +86,11 @@ function extractErrorInfo(err, source){
     } else if (/^\s*[a-zA-Z]/.test(after) && /[:{]\s*$|[{,]\s*$/.test(before)){
       hint = 'Property names and string values must be wrapped in double quotes ("key": "value").';
     } else if (/'/.test(after) || /'\s*$/.test(before)){
-      hint = 'Single quotes (\') are not allowed. Use double quotes (").';
+      hint = "Single quotes (') are not allowed. Use double quotes (\").";
     }
   }
 
-  return {
-    message: msg,
-    position: pos,
-    line: line,
-    column: col,
-    snippet: snippet,
-    hint: hint
-  };
+  return { message: msg, position: pos, line: line, column: col, snippet: snippet, hint: hint };
 }
 
 function parseJSONLoose(raw){
@@ -137,6 +136,23 @@ function parseJSONLoose(raw){
   return { ok: false, error: origError, info: info, repairedSource: s };
 }
 
+var YT_RE = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+
+function extractYouTubeId(url){
+  var s = unesc(String(url || '').trim());
+  var m = s.match(YT_RE);
+  return m ? m[1] : null;
+}
+
+function buildYouTubeThumb(videoId){
+  return '<div class="ps-a-yt" data-yt="' + esc(videoId) + '" role="button" tabindex="0" aria-label="Play YouTube video">'
+    + '<img src="https://i.ytimg.com/vi/' + esc(videoId) + '/hqdefault.jpg" alt="" loading="lazy" decoding="async">'
+    + '<span class="ps-a-yt-play" aria-hidden="true">'
+    + '<svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>'
+    + '</span>'
+    + '</div>';
+}
+
 function parseArticle(text){
   if (!text) return '';
   var s = String(text)
@@ -155,6 +171,10 @@ function parseArticle(text){
   s = s.replace(/\u0000M(\d+)\u0000/g, function(_, idx){
     var c = media[parseInt(idx, 10)];
     var lo = String(c).toLowerCase();
+
+    var ytId = extractYouTubeId(c);
+    if (ytId) return buildYouTubeThumb(ytId);
+
     if (/\.(jpe?g|png|gif|webp|svg|bmp)$/i.test(lo)){
       var src = safeSrc(c);
       if (!src) return esc(c);
@@ -172,7 +192,7 @@ function parseArticle(text){
   for (var i = 0; i < lines.length; i++){
     var ln = lines[i].trim();
     if (!ln) continue;
-    if (/^\s*<(img|video)/i.test(ln)) out.push(ln);
+    if (/^\s*<(img|video|div)/i.test(ln)) out.push(ln);
     else out.push('<p>' + ln + '</p>');
   }
   return out.join('');
@@ -219,7 +239,7 @@ function fetchArticles(forceFresh){
       }
       cache = Array.isArray(result.data) ? result.data : [];
       if (result.repaired){
-        console.warn('[PS Articles] articles.json had syntax issues and was auto-repaired at runtime. Fix the source file to prevent future breakage.');
+        console.warn('[PS Articles] articles.json had syntax issues and was auto-repaired at runtime.');
       }
       return cache;
     });
@@ -266,6 +286,90 @@ function getRoot(){
   return r;
 }
 
+function ensureEmbedStyles(){
+  if (document.getElementById('ps-a-embed-style')) return;
+  var style = document.createElement('style');
+  style.id = 'ps-a-embed-style';
+  style.textContent = [
+    '.ps-a-yt{position:relative;display:block;width:100%;max-width:720px;margin:20px auto;border:2px solid #111;border-radius:10px;overflow:hidden;background:#000;cursor:pointer;aspect-ratio:16/9;transition:transform .2s,box-shadow .2s}',
+    '.ps-a-yt:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 #111}',
+    '.ps-a-yt:focus-visible{outline:3px solid #0a7bd6;outline-offset:2px}',
+    '.ps-a-yt img{width:100%;height:100%;object-fit:cover;display:block}',
+    '.ps-a-yt-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.75);border:3px solid #fff;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;pointer-events:none;transition:all .2s}',
+    '.ps-a-yt:hover .ps-a-yt-play{background:#e5484d;transform:translate(-50%,-50%) scale(1.1)}',
+    '.ps-a-yt-play svg{margin-left:4px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}',
+    '.ps-a-yt-modal{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:20px}',
+    '.ps-a-yt-modal.active{display:flex}',
+    '.ps-a-yt-modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.92);cursor:pointer}',
+    '.ps-a-yt-modal-inner{position:relative;width:100%;max-width:960px;background:#000;border-radius:12px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6);z-index:1}',
+    '.ps-a-yt-modal-frame{position:relative;width:100%;aspect-ratio:16/9;background:#000}',
+    '.ps-a-yt-modal-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:none;display:block}',
+    '.ps-a-yt-modal-close{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.95);color:#111;border:2px solid #111;font-size:22px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2;line-height:1;padding:0;font-family:inherit}',
+    '.ps-a-yt-modal-close:hover{background:#e6f956}',
+    '@media(max-width:768px){.ps-a-yt-play{width:48px;height:48px;border-width:2px}.ps-a-yt-modal{padding:10px}}'
+  ].join('\n');
+  document.head.appendChild(style);
+}
+
+function ensureYouTubeModal(){
+  var modal = document.getElementById('ps-a-yt-modal');
+  if (modal) return modal;
+  ensureEmbedStyles();
+  modal = document.createElement('div');
+  modal.id = 'ps-a-yt-modal';
+  modal.className = 'ps-a-yt-modal';
+  modal.innerHTML = '<div class="ps-a-yt-modal-backdrop"></div>'
+    + '<div class="ps-a-yt-modal-inner">'
+    + '<button class="ps-a-yt-modal-close" type="button" aria-label="Close video">×</button>'
+    + '<div class="ps-a-yt-modal-frame"></div>'
+    + '</div>';
+  document.body.appendChild(modal);
+  modal.querySelector('.ps-a-yt-modal-backdrop').addEventListener('click', closeYouTubeModal);
+  modal.querySelector('.ps-a-yt-modal-close').addEventListener('click', closeYouTubeModal);
+  return modal;
+}
+
+function openYouTubeModal(videoId){
+  if (!videoId) return;
+  var modal = ensureYouTubeModal();
+  var frame = modal.querySelector('.ps-a-yt-modal-frame');
+  frame.innerHTML = '<iframe src="https://www.youtube.com/embed/' + encodeURIComponent(videoId)
+    + '?autoplay=1&rel=0" frameborder="0" '
+    + 'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" '
+    + 'allowfullscreen></iframe>';
+  document.body.style.overflow = 'hidden';
+  modal.classList.add('active');
+}
+
+function closeYouTubeModal(){
+  var modal = document.getElementById('ps-a-yt-modal');
+  if (!modal) return;
+  modal.classList.remove('active');
+  var frame = modal.querySelector('.ps-a-yt-modal-frame');
+  if (frame) frame.innerHTML = '';
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('click', function(e){
+  var yt = e.target.closest('.ps-a-yt');
+  if (yt){
+    e.preventDefault();
+    openYouTubeModal(yt.getAttribute('data-yt'));
+    return;
+  }
+});
+
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape') closeYouTubeModal();
+  if ((e.key === 'Enter' || e.key === ' ')){
+    var active = document.activeElement;
+    if (active && active.classList && active.classList.contains('ps-a-yt')){
+      e.preventDefault();
+      openYouTubeModal(active.getAttribute('data-yt'));
+    }
+  }
+});
+
 function gtActive(){
   try { return document.cookie.indexOf('googtrans=') !== -1; } catch(e){ return false; }
 }
@@ -301,6 +405,7 @@ function gtRetranslateDebounced(){
 }
 
 function injectContent(html){
+  ensureEmbedStyles();
   var root = getRoot();
   root.innerHTML = html;
   gtRetranslateDebounced();
@@ -315,11 +420,10 @@ function ensureErrorCSS(){
   style.textContent = [
     '.ps-a-error-detail{margin:20px 0;padding:16px;background:#fff;border:2px solid #e5484d;border-radius:8px;text-align:left}',
     '.ps-a-error-detail>p{margin:0 0 10px;font-size:13px;color:#111;line-height:1.6}',
-    '.ps-a-error-detail>p:last-child{margin-bottom:0}',
     '.ps-a-error-detail strong{color:#e5484d;font-weight:900}',
-    '.ps-a-error-detail pre{margin:10px 0;padding:12px;background:#111;color:#e6f956;border-radius:6px;font-family:ui-monospace,"SF Mono",Menlo,Monaco,monospace;font-size:12px;line-height:1.5;overflow-x:auto;white-space:pre-wrap;word-break:break-all}',
+    '.ps-a-error-detail pre{margin:10px 0;padding:12px;background:#111;color:#e6f956;border-radius:6px;font-family:ui-monospace,monospace;font-size:12px;line-height:1.5;overflow-x:auto;white-space:pre-wrap;word-break:break-all}',
     '.ps-a-error-hint{margin-top:12px;padding:10px 12px;background:#e6f956;border:1px solid #111;border-radius:6px;font-size:12.5px;font-weight:700;color:#111;line-height:1.5}',
-    '.ps-a-error-msg{font-family:ui-monospace,"SF Mono",Menlo,Monaco,monospace;font-size:11.5px;color:#666;margin-top:6px;padding:8px 10px;background:#f5f6f5;border-radius:4px;word-break:break-word;text-align:left}'
+    '.ps-a-error-msg{font-family:ui-monospace,monospace;font-size:11.5px;color:#666;margin-top:6px;padding:8px 10px;background:#f5f6f5;border-radius:4px;word-break:break-word;text-align:left}'
   ].join('\n');
   document.head.appendChild(style);
 }
@@ -334,47 +438,31 @@ function showError(msg, detail){
   var html = '<div class="ps-a-empty">';
   html += '<h1>Failed to load articles</h1>';
   html += '<p>' + esc(msg) + '</p>';
-
   if (detail){
     html += '<div class="ps-a-error-detail">';
     if (detail.line > 0 && detail.column > 0){
       html += '<p><strong>Error at line ' + detail.line + ', column ' + detail.column + '</strong></p>';
     }
-    if (detail.snippet){
-      html += '<pre>' + esc(detail.snippet) + '</pre>';
-    }
-    if (detail.hint){
-      html += '<div class="ps-a-error-hint">💡 ' + esc(detail.hint) + '</div>';
-    }
-    if (detail.message){
-      html += '<div class="ps-a-error-msg">' + esc(detail.message) + '</div>';
-    }
+    if (detail.snippet) html += '<pre>' + esc(detail.snippet) + '</pre>';
+    if (detail.hint) html += '<div class="ps-a-error-hint">💡 ' + esc(detail.hint) + '</div>';
+    if (detail.message) html += '<div class="ps-a-error-msg">' + esc(detail.message) + '</div>';
     html += '</div>';
   }
-
   html += '<button class="ps-a-btn" id="ps-a-retry" type="button">Retry</button>';
   html += '<a href="/" class="ps-a-btn ps-a-btn-ghost">Home</a>';
   html += '</div>';
-
   getRoot().innerHTML = html;
   var btn = document.getElementById('ps-a-retry');
   if (btn) btn.addEventListener('click', function(){
     cache = null;
     pending = null;
-    var params;
-    try { params = new URLSearchParams(window.location.search || ''); } catch(e){ params = null; }
-    if (params && params.has('article') && params.get('article')){
-      var s = params.get('article');
-      try { s = decodeURIComponent(s); } catch(e){}
-      renderDetail(s, true);
-    } else {
-      renderIndex(true);
-    }
+    handleRoute();
   });
   gtRetranslateDebounced();
 }
 
 function renderIndex(forceFresh){
+  console.log('[PS Articles] renderIndex forceFresh=' + !!forceFresh);
   showLoading('Loading articles…');
   fetchArticles(!!forceFresh).then(function(articles){
     if (!articles.length){
@@ -385,7 +473,7 @@ function renderIndex(forceFresh){
     setMeta(
       'Articles | PrivateShift',
       'Read about PrivateShift updates, easter eggs, changelog, and technology trends',
-      'privateshift articles, privateshift blog, privateshift changelog, privateshift easter egg, privateshift technology trends',
+      'privateshift articles, privateshift blog, privateshift changelog, privateshift easter egg',
       LIST_URL
     );
 
@@ -397,7 +485,6 @@ function renderIndex(forceFresh){
     html += '<h1>Articles</h1>';
     html += '<p>Read about PrivateShift updates, easter eggs, changelog, and technology trends.</p>';
     html += '</div>';
-
     html += '<div class="ps-a-search">';
     html += '<input type="search" id="ps-a-search-input" placeholder="Search articles…" autocomplete="off" aria-label="Search articles">';
     html += '</div>';
@@ -414,8 +501,7 @@ function renderIndex(forceFresh){
         html += '<p>' + esc(previewText(a.article).slice(0, 100)) + '…</p>';
         html += '</a>';
       });
-      html += '</div>';
-      html += '</section>';
+      html += '</div></section>';
     }
 
     html += '<section class="ps-a-all">';
@@ -456,6 +542,7 @@ function renderIndex(forceFresh){
       });
     }
   }).catch(function(e){
+    console.error('[PS Articles] fetch error', e);
     if (e && e.detail){
       showError('articles.json contains invalid JSON that could not be auto-repaired.', e.detail);
     } else {
@@ -465,6 +552,7 @@ function renderIndex(forceFresh){
 }
 
 function renderDetail(slug, forceFresh){
+  console.log('[PS Articles] renderDetail slug=' + slug);
   showLoading('Loading article…');
   fetchArticles(!!forceFresh).then(function(){
     var art = findArticle(slug);
@@ -494,6 +582,7 @@ function renderDetail(slug, forceFresh){
     injectContent(html);
     window.scrollTo(0, 0);
   }).catch(function(e){
+    console.error('[PS Articles] fetch error', e);
     if (e && e.detail){
       showError('articles.json contains invalid JSON that could not be auto-repaired.', e.detail);
     } else {
@@ -503,19 +592,43 @@ function renderDetail(slug, forceFresh){
 }
 
 function handleRoute(){
-  var params;
-  try { params = new URLSearchParams(window.location.search || ''); } catch(e){ params = null; }
-  if (!params || !params.has('article')){
+  var pathname = window.location.pathname || '/';
+  var search = window.location.search || '';
+
+  console.log('[PS Articles] handleRoute path=' + pathname + ' search=' + search);
+
+  var params = null;
+  try { params = new URLSearchParams(search); } catch(e){ params = null; }
+
+  if (params && params.has('article')){
+    var slug = params.get('article') || '';
+    if (!slug){
+      renderIndex(false);
+      return;
+    }
+    try { slug = decodeURIComponent(slug); } catch(e){}
+    renderDetail(slug, false);
+    return;
+  }
+
+  var pathMatch = pathname.match(/^\/article\/([^/]+)\/?$/);
+  if (pathMatch && pathMatch[1] && pathMatch[1] !== 'index.html'){
+    var pathSlug = pathMatch[1];
+    try { pathSlug = decodeURIComponent(pathSlug); } catch(e){}
+    try {
+      window.history.replaceState({}, '', '/?article=' + encodeURIComponent(pathSlug));
+    } catch(e){}
+    renderDetail(pathSlug, false);
+    return;
+  }
+
+  if (pathname === '/article' || pathname === '/article/' || pathname === '/article/index.html'){
+    try { window.history.replaceState({}, '', '/?article'); } catch(e){}
     renderIndex(false);
     return;
   }
-  var slug = params.get('article') || '';
-  if (!slug){
-    renderIndex(false);
-    return;
-  }
-  try { slug = decodeURIComponent(slug); } catch(e){}
-  renderDetail(slug, false);
+
+  renderIndex(false);
 }
 
 function navigate(path){
@@ -538,7 +651,14 @@ document.addEventListener('click', function(e){
 
 window.addEventListener('popstate', handleRoute);
 
-function init(){ handleRoute(); }
+function init(){
+  try {
+    handleRoute();
+  } catch(e){
+    console.error('[PS Articles] init failed', e);
+    showError('Unexpected error: ' + (e && e.message ? e.message : String(e)));
+  }
+}
 
 if (document.readyState === 'loading'){
   document.addEventListener('DOMContentLoaded', init);
@@ -551,7 +671,9 @@ window.PSArticles = {
   refreshHard: function(){ cache = null; pending = null; renderIndex(true); },
   navigate: navigate,
   slugify: slugify,
-  parseJSONLoose: parseJSONLoose
+  parseJSONLoose: parseJSONLoose,
+  openYouTube: openYouTubeModal,
+  closeYouTube: closeYouTubeModal
 };
 
 })();
