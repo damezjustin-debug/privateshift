@@ -6,10 +6,10 @@ const FALLBACK_DATE = '2026-11-13';
 const TOOLS = {
   pdf: ['merge-pdf','split-pdf','rotate-pdf','images-to-pdf','pdf-to-images','pdf-to-text','pdf-to-docx','compress-pdf','watermark-pdf','add-page-numbers'],
   image: ['image-format-converter','svg-converter','image-to-svg','compress-image','image-resize','watermark-image','remove-bg'],
-  document: ['docx-to-pdf','text-to-pdf','markdown-to-pdf','markdown-to-html','docx-to-csv','csv-to-docx','docx-to-txt','docx-to-image','image-to-docx'],
+  document: ['docx-to-pdf','text-to-pdf','markdown-to-pdf','markdown-to-html','docx-to-csv','csv-to-docx','docx-to-txt','docx-to-image','image-to-docx','pptx-to-pdf','pdf-to-pptx','pptx-to-images','images-to-pptx'],
   create: ['doc-editor'],
   spreadsheet: ['xlsx-to-csv','csv-to-xlsx','csv-to-json'],
-  encoding: ['base64-tool','base32-tool','text-to-binary','text-to-unicode','text-to-hex'],
+  encoding: ['base64-tool','base32-tool','text-to-binary','text-to-unicode','text-to-hex','js-compress','html-compress','css-compress','html-mixed-compress'],
   crypto: ['sha256-tool','jwt-tool'],
   utilities: ['uuid-generator','text-to-speech','password-generator','qr-code-generator','barcode-generator','random-picker','pomodoro-timer','screen-calculator','unit-converter','mp4-to-mp3','audio-noise-remover']
 };
@@ -69,12 +69,12 @@ export default async function handler(request) {
   urls.push({ loc: DOMAIN + '/article', lastmod: baseDate, changefreq: 'weekly', priority: 0.8 });
 
   Object.keys(TOOLS).forEach(cat => {
-    urls.push({ loc: DOMAIN + '/' + cat, lastmod: baseDate, changefreq: 'weekly', priority: 0.8 });
+    urls.push({ loc: DOMAIN + '/?' + cat, lastmod: baseDate, changefreq: 'weekly', priority: 0.8 });
   });
 
   Object.entries(TOOLS).forEach(([cat, list]) => {
     list.forEach(slug => {
-      urls.push({ loc: DOMAIN + '/' + cat + '/' + slug, lastmod: baseDate, changefreq: 'monthly', priority: 0.7 });
+      urls.push({ loc: DOMAIN + '/?' + cat + '=' + slug, lastmod: baseDate, changefreq: 'monthly', priority: 0.7 });
     });
   });
 
