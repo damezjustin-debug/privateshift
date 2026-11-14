@@ -5,13 +5,26 @@ export const config = {
 const DOMAIN = 'https://privateshift.vercel.app';
 const CRAWLER_RE = /bot|crawl|spider|facebookexternalhit|twitterbot|linkedinbot|slackbot|telegrambot|whatsapp|discordbot|embedly|pinterest|redditbot|skypeuripreview|googlebot|bingbot|yandexbot|duckduckbot|baiduspider|applebot/i;
 
+const LEGACY_PATH_RE = /^\/(pdf|image|document|create|spreadsheet|encoding|crypto|utilities)(\/|$)/;
+
+const CAT_SLUGS = {
+  'pdf': 'pdf',
+  'image': 'image',
+  'document': 'document',
+  'create': 'create',
+  'spreadsheet': 'spreadsheet',
+  'encoding': 'encoding',
+  'crypto': 'crypto',
+  'utilities': 'utilities'
+};
+
 const CATEGORIES = {
   pdf: { n: 'PDF Tools', d: 'Merge, split, rotate, compress, watermark, and convert PDF files. 100% browser-based, free, and private.' },
   image: { n: 'Image Tools', d: 'HEIC converter, SVG converter, image to SVG vectorizer, compress, resize, watermark, and remove background. All processing in your browser.' },
-  document: { n: 'Document Tools', d: 'Convert DOCX, TXT, and Markdown to PDF or HTML. Word ↔ CSV, Word → Text/Image, Image → Word. No uploads, 100% private.' },
+  document: { n: 'Document Tools', d: 'Convert DOCX, TXT, and Markdown to PDF or HTML. Word ↔ CSV, Word → Text/Image, Image → Word, PPTX ↔ PDF/Images. No uploads, 100% private.' },
   create: { n: 'Create Tools', d: 'Word-like document editor with PDF, DOCX, PNG export. Runs fully in your browser.' },
   spreadsheet: { n: 'Spreadsheet Tools', d: 'Convert Excel to CSV, CSV to Excel, and CSV to JSON. Free and private.' },
-  encoding: { n: 'Encoding Tools', d: 'Base64, Base32, Binary, Unicode, and Hex codecs. Encode and decode in your browser.' },
+  encoding: { n: 'Encoding Tools', d: 'Base64, Base32, Binary, Unicode, Hex codecs. Plus JS/HTML/CSS minifiers. Encode, decode, compress in your browser.' },
   crypto: { n: 'Crypto Tools', d: 'SHA-256 hash generator and JWT decoder/encoder. Free, private, no server.' },
   utilities: { n: 'Utility Tools', d: 'UUID, password, QR, barcode, MP4 to MP3, text-to-speech, Pomodoro, screen calculator, unit converter, random picker, audio noise remover.' }
 };
@@ -43,6 +56,10 @@ const TOOL_META = {
   'docx-to-txt': { c: 'document', n: 'Word to Text', t: 'DOCX to TXT Free — Extract Plain Text | PrivateShift', d: 'Extract plain text from DOCX free. Word to TXT converter, no upload, 100% private.', k: 'docx to txt, word to text, extract text from word' },
   'docx-to-image': { c: 'document', n: 'Word to Image', t: 'DOCX to Image Free — Render Word as PNG JPG | PrivateShift', d: 'Render DOCX as PNG/JPG image free. Word to image converter, no upload, 100% private.', k: 'docx to image, word to png, word to jpg' },
   'image-to-docx': { c: 'document', n: 'Image to Word', t: 'Image to DOCX Free — Insert Images into Word | PrivateShift', d: 'Insert images into DOCX free. Image to Word converter, multi-file, no upload, 100% private.', k: 'image to docx, jpg to word, png to word, photo to word' },
+  'pptx-to-pdf': { c: 'document', n: 'PPTX to PDF', t: 'PPTX to PDF Free — Convert PowerPoint to PDF | PrivateShift', d: 'Convert PPTX to PDF free. Extract slide text into PDF pages. No upload, 100% private.', k: 'pptx to pdf, powerpoint to pdf, ppt to pdf' },
+  'pdf-to-pptx': { c: 'document', n: 'PDF to PPTX', t: 'PDF to PPTX Free — Convert PDF to PowerPoint | PrivateShift', d: 'Convert PDF to PPTX free. Extract PDF text into PowerPoint slides. No upload, 100% private.', k: 'pdf to pptx, pdf to powerpoint, pdf to ppt' },
+  'pptx-to-images': { c: 'document', n: 'PPTX to Images', t: 'PPTX to Images Free — PowerPoint to PNG JPG | PrivateShift', d: 'Convert PPTX to images free. Export slides as PNG/JPG. No upload, 100% private.', k: 'pptx to images, ppt to png, ppt to jpg, powerpoint to image' },
+  'images-to-pptx': { c: 'document', n: 'Images to PPTX', t: 'Images to PPTX Free — Create PowerPoint from Images | PrivateShift', d: 'Create PPTX from images free. Each image on one slide. No upload, 100% private.', k: 'images to pptx, images to powerpoint, jpg to pptx' },
   'doc-editor': { c: 'create', n: 'Document Editor', t: 'Document Editor Free — Word-like Online | PrivateShift', d: 'Free online document editor. Export PDF, DOCX, PNG. No upload.', k: 'document editor, online word editor' },
   'xlsx-to-csv': { c: 'spreadsheet', n: 'Excel to CSV', t: 'Excel to CSV Free — Convert XLSX | PrivateShift', d: 'Convert Excel to CSV free. No upload.', k: 'excel to csv, xlsx to csv' },
   'csv-to-xlsx': { c: 'spreadsheet', n: 'CSV to Excel', t: 'CSV to Excel Free — Convert XLSX | PrivateShift', d: 'Convert CSV to Excel free. No upload.', k: 'csv to excel, csv to xlsx' },
@@ -52,10 +69,14 @@ const TOOL_META = {
   'text-to-binary': { c: 'encoding', n: 'Text to Binary', t: 'Text to Binary — Binary to Text Free | PrivateShift', d: 'Convert text to binary free. UTF-8 aware.', k: 'text to binary, binary to text' },
   'text-to-unicode': { c: 'encoding', n: 'Text to Unicode', t: 'Text to Unicode Free | PrivateShift', d: 'Convert text to Unicode escapes free.', k: 'text to unicode' },
   'text-to-hex': { c: 'encoding', n: 'Text to Hex', t: 'Text to Hex Free — Hex to Text | PrivateShift', d: 'Convert text to hex free.', k: 'text to hex, hex to text' },
+  'js-compress': { c: 'encoding', n: 'JavaScript Compressor', t: 'JavaScript Compressor Free — Minify JS | PrivateShift', d: 'Compress and minify JavaScript code free online. Remove comments and useless whitespace. No upload, 100% private.', k: 'javascript compress, js minify, minify javascript' },
+  'html-compress': { c: 'encoding', n: 'HTML Compressor', t: 'HTML Compressor Free — Minify HTML | PrivateShift', d: 'Compress and minify HTML code free. Remove comments and whitespace. No upload, 100% private.', k: 'html compress, html minify, minify html' },
+  'css-compress': { c: 'encoding', n: 'CSS Compressor', t: 'CSS Compressor Free — Minify CSS | PrivateShift', d: 'Compress and minify CSS code free. Remove comments and whitespace. No upload, 100% private.', k: 'css compress, css minify, minify css' },
+  'html-mixed-compress': { c: 'encoding', n: 'HTML Mixed Compressor', t: 'HTML Mixed Compressor Free — Minify HTML+CSS+JS | PrivateShift', d: 'Compress HTML with inline CSS and JS free. Remove all comments and whitespace. No upload, 100% private.', k: 'html mixed compress, html css js minify' },
   'sha256-tool': { c: 'crypto', n: 'SHA-256 Hash', t: 'SHA-256 Hash Generator Free | PrivateShift', d: 'Generate SHA-256 hash from text free.', k: 'sha256 hash, sha256 generator' },
   'jwt-tool': { c: 'crypto', n: 'JWT Decoder/Encoder', t: 'JWT Decoder Encoder Free | PrivateShift', d: 'Decode and encode JWT tokens free. HS256.', k: 'jwt decoder, jwt encoder' },
   'uuid-generator': { c: 'utilities', n: 'UUID Generator', t: 'UUID Generator Free — UUID v4 Bulk | PrivateShift', d: 'Generate UUID v4 online free. Bulk up to 100.', k: 'uuid generator, uuid v4' },
-  'text-to-speech': { c: 'utilities', n: 'Text to Speech', t: 'Text to Speech Free — Read Aloud | PrivateShift', d: 'Convert text to speech free. Browser-based TTS.', k: 'text to speech, tts' },
+  'text-to-speech': { c: 'utilities', n: 'Text to Speech', t: 'Text to Speech Free — Read Aloud | PrivateShift', d: 'Convert text to speech free. Browser-based TTS with gender and pitch controls.', k: 'text to speech, tts, read aloud' },
   'password-generator': { c: 'utilities', n: 'Password Generator', t: 'Password Generator Free — Strong Random | PrivateShift', d: 'Generate strong random passwords free.', k: 'password generator, strong password' },
   'qr-code-generator': { c: 'utilities', n: 'QR Code', t: 'QR Code Generator Free | PrivateShift', d: 'Generate QR codes free online.', k: 'qr code generator' },
   'barcode-generator': { c: 'utilities', n: 'Barcode Generator', t: 'Barcode Generator Free — CODE128 EAN UPC | PrivateShift', d: 'Generate barcodes free. CODE128, EAN, UPC, CODE39.', k: 'barcode generator, code128' },
@@ -67,17 +88,6 @@ const TOOL_META = {
   'audio-noise-remover': { c: 'utilities', n: 'Audio Noise Remover', t: 'Audio Noise Remover Free — Remove Background Noise | PrivateShift', d: 'Remove background noise from audio free in your browser. MP3, WAV, M4A, OGG support, no upload, 100% private.', k: 'audio noise remover, remove background noise, denoise audio, noise reduction, audio cleaner' }
 };
 
-const CAT_SLUGS = {
-  'pdf': 'pdf',
-  'image': 'image',
-  'document': 'document',
-  'create': 'create',
-  'spreadsheet': 'spreadsheet',
-  'encoding': 'encoding',
-  'crypto': 'crypto',
-  'utilities': 'utilities'
-};
-
 function bypass() {
   return new Response(null, { headers: { 'x-middleware-next': '1' } });
 }
@@ -86,27 +96,40 @@ function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-function parsePath(pathname) {
-  const p = String(pathname || '/').replace(/\/+$/g, '').replace(/^\/+/g, '');
-  if (!p) return { view: 'home' };
-  const parts = p.split('/').filter(Boolean);
-  if (parts.length === 1) {
-    if (CAT_SLUGS[parts[0]]) return { view: 'category', catSlug: parts[0], cat: CAT_SLUGS[parts[0]] };
-    return { view: '404' };
-  }
-  if (parts.length === 2) {
-    const meta = TOOL_META[parts[1]];
-    if (meta && meta.c === parts[0]) {
-      return { view: 'tool', catSlug: parts[0], cat: parts[0], toolSlug: parts[1] };
+function parseQuery(searchParams) {
+  let foundCat = null;
+  let foundTool = null;
+  let hasUnknown = false;
+
+  for (const [key, value] of searchParams.entries()) {
+    if (key === 'q') continue;
+    const cat = CAT_SLUGS[key];
+    if (!cat) {
+      hasUnknown = true;
+      continue;
     }
-    return { view: '404' };
+    if (!value) {
+      if (!foundCat) foundCat = { catSlug: key, cat };
+      continue;
+    }
+    if (foundTool) continue;
+    const meta = TOOL_META[value];
+    if (meta && meta.c === cat) {
+      foundTool = { catSlug: key, cat, toolSlug: value };
+    } else {
+      hasUnknown = true;
+    }
   }
-  return { view: '404' };
+
+  if (foundTool) return { view: 'tool', catSlug: foundTool.catSlug, cat: foundTool.cat, toolSlug: foundTool.toolSlug };
+  if (foundCat) return { view: 'category', catSlug: foundCat.catSlug, cat: foundCat.cat };
+  if (hasUnknown) return { view: '404' };
+  return { view: 'home' };
 }
 
 function buildToolMeta(catSlug, toolSlug) {
   const tool = TOOL_META[toolSlug];
-  const canonical = `${DOMAIN}/${catSlug}/${toolSlug}`;
+  const canonical = `${DOMAIN}/?${catSlug}=${toolSlug}`;
   return {
     title: tool.t,
     description: tool.d,
@@ -130,7 +153,7 @@ function buildToolMeta(catSlug, toolSlug) {
 
 function buildCategoryMeta(catSlug) {
   const cat = CATEGORIES[catSlug];
-  const canonical = `${DOMAIN}/${catSlug}`;
+  const canonical = `${DOMAIN}/?${catSlug}`;
   return {
     title: `${cat.n} — Free Online, No Upload | PrivateShift`,
     description: cat.d,
@@ -202,82 +225,80 @@ function injectMeta(html, meta) {
   return html;
 }
 
+function normalizeHtml(html) {
+  html = html.replace(/lean328-tools\.app/g, 'privateshift.vercel.app');
+  html = html.replace(/lean328-tools\.vercel\.app/g, 'privateshift.vercel.app');
+  html = html.replace(/lean328\.vercel\.app/g, 'privateshift.vercel.app');
+  html = html.replace(/lean328\.pages\.dev/g, 'privateshift.vercel.app');
+  return html;
+}
+
+async function fetchIndex(request) {
+  try {
+    const res = await fetch(new URL('/index.html', request.url));
+    if (!res.ok) return null;
+    return await res.text();
+  } catch (e) {
+    return null;
+  }
+}
+
+async function injectAndRespond(request, meta) {
+  const raw = await fetchIndex(request);
+  if (raw === null) return bypass();
+  let html = normalizeHtml(raw);
+  html = injectMeta(html, meta);
+  return new Response(html, {
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+      'X-Robots-Tag': meta.robots || 'index, follow'
+    }
+  });
+}
+
+async function respond404(request) {
+  const raw = await fetchIndex(request);
+  if (raw === null) return bypass();
+  let html = normalizeHtml(raw);
+  html = injectMeta(html, buildNotFoundMeta());
+  return new Response(html, {
+    status: 404,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'X-Robots-Tag': 'noindex,nofollow,noarchive',
+      'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300'
+    }
+  });
+}
+
 export default async function middleware(request) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return bypass();
+
   const url = new URL(request.url);
   const pathname = url.pathname;
   const searchParams = url.searchParams;
 
-  const pages = searchParams.get('pages');
-  const tool = searchParams.get('tool');
-
-  if (pages) {
-    let target = '/' + pages;
-    if (tool) target += '/' + tool;
-    searchParams.delete('pages');
-    searchParams.delete('tool');
-    const extra = searchParams.toString();
-    if (extra) target += '?' + extra;
-    return Response.redirect(new URL(target, url.origin), 301);
-  }
-
-  const route = parsePath(pathname);
-
-  if (route.view === 'home') return bypass();
-  if (route.view === '404') {
-    const ua404 = (request.headers.get('user-agent') || '').toLowerCase();
-    if (!CRAWLER_RE.test(ua404)) return bypass();
-    try {
-      const res404 = await fetch(new URL('/index.html', request.url));
-      if (!res404.ok) return bypass();
-      let html404 = await res404.text();
-      html404 = html404.replace(/lean328-tools\.app/g, 'privateshift.vercel.app');
-      html404 = html404.replace(/lean328-tools\.vercel\.app/g, 'privateshift.vercel.app');
-      html404 = html404.replace(/lean328\.vercel\.app/g, 'privateshift.vercel.app');
-      html404 = html404.replace(/lean328\.pages\.dev/g, 'privateshift.vercel.app');
-      html404 = html404.replace(/(<title>[\s\S]*?<\/title>)/, '');
-      html404 = injectMeta(html404, buildNotFoundMeta());
-      return new Response(html404, {
-        status: 404,
-        headers: {
-          'Content-Type': 'text/html; charset=utf-8',
-          'X-Robots-Tag': 'noindex,nofollow,noarchive'
-        }
-      });
-    } catch (e) { return bypass(); }
-  }
-
-  const ua = (request.headers.get('user-agent') || '').toLowerCase();
-  if (!CRAWLER_RE.test(ua)) return bypass();
-
-  try {
-    const res = await fetch(new URL('/index.html', request.url));
-    if (!res.ok) return bypass();
-    let html = await res.text();
-
-    html = html.replace(/lean328-tools\.app/g, 'privateshift.vercel.app');
-    html = html.replace(/lean328-tools\.vercel\.app/g, 'privateshift.vercel.app');
-    html = html.replace(/lean328\.vercel\.app/g, 'privateshift.vercel.app');
-    html = html.replace(/lean328\.pages\.dev/g, 'privateshift.vercel.app');
-
-    let meta;
-    if (route.view === 'tool') {
-      meta = buildToolMeta(route.catSlug, route.toolSlug);
-    } else if (route.view === 'category') {
-      meta = buildCategoryMeta(route.catSlug);
-    } else {
-      meta = buildNotFoundMeta();
-    }
-
-    html = injectMeta(html, meta);
-
-    return new Response(html, {
-      headers: {
-        'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
-        'X-Robots-Tag': meta.robots || 'index, follow'
-      }
-    });
-  } catch (err) {
+  if (pathname !== '/' && LEGACY_PATH_RE.test(pathname)) {
     return bypass();
   }
+
+  if (pathname !== '/') {
+    return respond404(request);
+  }
+
+  const route = parseQuery(searchParams);
+
+  if (route.view === 'home') return bypass();
+  if (route.view === '404') return respond404(request);
+
+  const ua = (request.headers.get('user-agent') || '').toLowerCase();
+  const isCrawler = CRAWLER_RE.test(ua);
+
+  if (!isCrawler) return bypass();
+
+  if (route.view === 'category') return injectAndRespond(request, buildCategoryMeta(route.catSlug));
+  if (route.view === 'tool') return injectAndRespond(request, buildToolMeta(route.catSlug, route.toolSlug));
+
+  return respond404(request);
 }
