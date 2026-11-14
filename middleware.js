@@ -97,15 +97,23 @@ function slugifyTitle(t) {
 }
 
 function parseQuery(searchParams) {
+  const emptyVal = searchParams.get('');
+  if (emptyVal === 'article') {
+    const nameVal = searchParams.get('name') || '';
+    if (nameVal) {
+      let slug = nameVal;
+      try { slug = decodeURIComponent(nameVal); } catch (e) {}
+      return { view: 'articleDetail', slug };
+    }
+    return { view: 'articleList' };
+  }
+
   let foundCat = null;
   let foundTool = null;
-  let hasArticle = false;
-  let articleValue = '';
   let hasUnknown = false;
 
   for (const [key, value] of searchParams.entries()) {
-    if (key === 'q') continue;
-    if (key === 'article') { hasArticle = true; articleValue = value; continue; }
+    if (key === 'q' || key === 'name' || key === '') continue;
     const cat = CAT_SLUGS[key];
     if (!cat) { hasUnknown = true; continue; }
     if (!value) { if (!foundCat) foundCat = { catSlug: key, cat }; continue; }
@@ -115,10 +123,6 @@ function parseQuery(searchParams) {
     else hasUnknown = true;
   }
 
-  if (hasArticle) {
-    if (articleValue) return { view: 'articleDetail', slug: articleValue };
-    return { view: 'articleList' };
-  }
   if (foundTool) return { view: 'tool', catSlug: foundTool.catSlug, cat: foundTool.cat, toolSlug: foundTool.toolSlug };
   if (foundCat) return { view: 'category', catSlug: foundCat.catSlug, cat: foundCat.cat };
   if (hasUnknown) return { view: '404' };
@@ -171,7 +175,7 @@ function buildCategoryMeta(catSlug) {
 }
 
 function buildArticleListMeta() {
-  const canonical = `${DOMAIN}/?article`;
+  const canonical = `${DOMAIN}/?=article`;
   return {
     title: 'Articles — PrivateShift Blog & Guides | PrivateShift',
     description: 'Read the latest PrivateShift articles: product updates, easter eggs, changelog, and step-by-step guides. Free browser tools that run 100% locally — no upload, no account, 100% private.',
@@ -202,7 +206,7 @@ async function buildArticleDetailMeta(request, slug) {
     }
   } catch (e) {}
 
-  const canonical = `${DOMAIN}/?article=${encodeURIComponent(slug)}`;
+  const canonical = `${DOMAIN}/?=article&name=${encodeURIComponent(slug)}`;
 
   if (!art) {
     return {
@@ -390,7 +394,7 @@ export default async function middleware(request) {
   const cleanPath = pathname.replace(/\/+$/, '') || '/';
 
   if (cleanPath === '/article') {
-    return redirect301(request, '/?article');
+    return redirect301(request, '/?=article');
   }
 
   if (cleanPath.startsWith('/article/')) {
@@ -398,7 +402,15 @@ export default async function middleware(request) {
     if (!rawSlug || rawSlug.includes('.')) {
       return bypass();
     }
-    return redirect301(request, '/?article=' + encodeURIComponent(rawSlug));
+    return redirect301(request, '/?=article&name=' + encodeURIComponent(rawSlug));
+  }
+
+  if (searchParams.has('article')) {
+    const oldVal = searchParams.get('article') || '';
+    const target = oldVal
+      ? '/?=article&name=' + encodeURIComponent(oldVal)
+      : '/?=article';
+    return redirect301(request, target);
   }
 
   if (pathname !== '/' && LEGACY_PATH_RE.test(pathname)) return bypass();
