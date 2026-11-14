@@ -1,5 +1,8 @@
 {
   "redirects": [
+    { "source": "/article/index.html", "destination": "/?article", "permanent": true },
+    { "source": "/article/:slug([^.]+)", "destination": "/?article=:slug", "permanent": true },
+    { "source": "/article", "destination": "/?article", "permanent": true },
     { "source": "/pdf/:tool", "destination": "/?pdf=:tool", "permanent": true },
     { "source": "/pdf", "destination": "/?pdf", "permanent": true },
     { "source": "/image/:tool", "destination": "/?image=:tool", "permanent": true },
@@ -20,8 +23,11 @@
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/sitemap?format=xml" },
     { "source": "/sitemap.txt", "destination": "/api/sitemap?format=txt" },
-    { "source": "/article", "destination": "/article/index.html" },
-    { "source": "/article/:slug", "destination": "/article/index.html" },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "article" }],
+      "destination": "/article/index.html"
+    },
     {
       "source": "/((?!api|plugin|article|articles\\.json|sitemap\\.xml|sitemap\\.txt|robots\\.txt|sw\\.js|manifest\\.json|icon\\.png|path@|index\\.html).*)",
       "destination": "/index.html"
@@ -30,15 +36,11 @@
   "headers": [
     {
       "source": "/plugin/(.*)",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
-      ]
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
     {
       "source": "/path@privateshift.js",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
-      ]
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
     {
       "source": "/sw.js",
@@ -49,21 +51,15 @@
     },
     {
       "source": "/manifest.json",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=3600" }
-      ]
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }]
     },
     {
       "source": "/icon.png",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
-      ]
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
     {
       "source": "/articles.json",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=600, stale-while-revalidate=3600" }
-      ]
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=600, stale-while-revalidate=3600" }]
     }
   ]
 }
