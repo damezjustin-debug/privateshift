@@ -153,116 +153,7 @@
         return { r: 255, g: 255, b: 255 };
     }
 
-    function _0xremoveArtifacts(_0ximageData, _0xbgColor, _0xtolerance) {
-        var _0xdata = _0ximageData.data;
-        var _0xwidth = _0ximageData.width;
-        var _0xheight = _0ximageData.height;
-        var _0xresult = new ImageData(new Uint8ClampedArray(_0xdata), _0xwidth, _0xheight);
-        
-        for (var _0xy = 0; _0xy < _0xheight; _0xy++) {
-            for (var _0xx = 0; _0xx < _0xwidth; _0xx++) {
-                var _0xidx = (_0xy * _0xwidth + _0xx) * 4;
-                var _0xr = _0xdata[_0xidx];
-                var _0xg = _0xdata[_0xidx + 1];
-                var _0xb = _0xdata[_0xidx + 2];
-                var _0xa = _0xdata[_0xidx + 3];
-                
-                if (_0xa < 10) continue;
-                
-                var _0xcolorDist = Math.sqrt(
-                    Math.pow(_0xr - _0xbgColor.r, 2) +
-                    Math.pow(_0xg - _0xbgColor.g, 2) +
-                    Math.pow(_0xb - _0xbgColor.b, 2)
-                );
-                
-                if (_0xcolorDist < _0xtolerance && _0xa < 200) {
-                    var _0xfadeFactor = _0xcolorDist / _0xtolerance;
-                    _0xresult.data[_0xidx + 3] = Math.round(_0xa * _0xfadeFactor);
-                }
-            }
-        }
-        
-        return _0xresult;
-    }
-
-    function _0xsmoothEdges(_0ximageData, _0xradius, _0xblend) {
-        var _0xdata = _0ximageData.data;
-        var _0xwidth = _0ximageData.width;
-        var _0xheight = _0ximageData.height;
-        var _0xresult = new ImageData(new Uint8ClampedArray(_0xdata), _0xwidth, _0xheight);
-        
-        for (var _0xy = _0xradius; _0xy < _0xheight - _0xradius; _0xy++) {
-            for (var _0xx = _0xradius; _0xx < _0xwidth - _0xradius; _0xx++) {
-                var _0xidx = (_0xy * _0xwidth + _0xx) * 4;
-                var _0xalpha = _0xdata[_0xidx + 3];
-                
-                if (_0xalpha > 10 && _0xalpha < 245) {
-                    var _0xsum = 0;
-                    var _0xcount = 0;
-                    
-                    for (var _0xdy = -_0xradius; _0xdy <= _0xradius; _0xdy++) {
-                        for (var _0xdx = -_0xradius; _0xdx <= _0xradius; _0xdx++) {
-                            var _0xnIdx = ((_0xy + _0xdy) * _0xwidth + (_0xx + _0xdx)) * 4;
-                            _0xsum += _0xdata[_0xnIdx + 3];
-                            _0xcount++;
-                        }
-                    }
-                    
-                    var _0xsmoothed = Math.round(_0xsum / _0xcount);
-                    _0xresult.data[_0xidx + 3] = Math.round(_0xalpha * (1 - _0xblend) + _0xsmoothed * _0xblend);
-                }
-            }
-        }
-        
-        return _0xresult;
-    }
-
-    function _0xpreserveObjects(_0xoriginalImage, _0xmaskImage) {
-        var _0xorigData = _0xoriginalImage.data;
-        var _0xmaskData = _0xmaskImage.data;
-        var _0xwidth = _0xoriginalImage.width;
-        var _0xheight = _0xoriginalImage.height;
-        var _0xresult = new ImageData(new Uint8ClampedArray(_0xmaskData), _0xwidth, _0xheight);
-        
-        var _0xobjectThreshold = 50;
-        var _0xwindowSize = 5;
-        
-        for (var _0xy = _0xwindowSize; _0xy < _0xheight - _0xwindowSize; _0xy++) {
-            for (var _0xx = _0xwindowSize; _0xx < _0xwidth - _0xwindowSize; _0xx++) {
-                var _0xidx = (_0xy * _0xwidth + _0xx) * 4;
-                var _0xmaskAlpha = _0xmaskData[_0xidx + 3];
-                
-                if (_0xmaskAlpha < 100) {
-                    var _0xhasObject = false;
-                    var _0xobjectPixels = 0;
-                    
-                    for (var _0xdy = -_0xwindowSize; _0xdy <= _0xwindowSize; _0xdy++) {
-                        for (var _0xdx = -_0xwindowSize; _0xdx <= _0xwindowSize; _0xdx++) {
-                            var _0xnIdx = ((_0xy + _0xdy) * _0xwidth + (_0xx + _0xdx)) * 4;
-                            var _0xorigAlpha = _0xorigData[_0xnIdx + 3];
-                            
-                            if (_0xorigAlpha > 200) {
-                                _0xobjectPixels++;
-                            }
-                        }
-                    }
-                    
-                    if (_0xobjectPixels > _0xobjectThreshold) {
-                        _0xhasObject = true;
-                    }
-                    
-                    if (_0xhasObject) {
-                        var _0xrestoreFactor = _0xobjectPixels / ((_0xwindowSize * 2 + 1) * (_0xwindowSize * 2 + 1));
-                        _0xresult.data[_0xidx + 3] = Math.round(_0xmaskAlpha + (255 - _0xmaskAlpha) * _0xrestoreFactor * 0.5);
-                    }
-                }
-            }
-        }
-        
-        return _0xresult;
-    }
-
-    function _0xprocessInWorker(_0ximageData, _0xoriginalWidth, _0xoriginalHeight, _0xformat, _0xdeviceCapability, _0xedgeConfig, _0xartifactConfig) {
+    function _0xprocessInWorker(_0xresultImageData, _0xoriginalImageData, _0xoriginalWidth, _0xoriginalHeight, _0xformat, _0xdeviceCapability, _0xedgeConfig, _0xartifactConfig, _0xprogressCallback) {
         return new Promise(function(_0xresolve, _0xreject) {
             if (_0xgetEnv() === 'browser') {
                 var _0xworkerCode = [
@@ -273,7 +164,7 @@
                     '            self.postMessage({ type: "progress", stage: "artifact", message: "Removing artifacts..." });',
                     '            var processed = data.imageData;',
                     '            if (data.artifactConfig.enabled) {',
-                    '                processed = removeArtifacts(processed, data.bgColor, data.artifactConfig.colorTolerance);',
+                    '                processed = removeArtifacts(processed, data.artifactConfig.bgColor, data.artifactConfig.colorTolerance);',
                     '            }',
                     '            self.postMessage({ type: "progress", stage: "edge", message: "Smoothing edges..." });',
                     '            processed = smoothEdges(processed, data.edgeConfig.radius, data.edgeConfig.blend);',
@@ -446,14 +337,14 @@
                 
                 _0xworker.postMessage({
                     type: 'process',
-                    imageData: _0ximageData,
+                    imageData: _0xresultImageData,
+                    originalImageData: _0xoriginalImageData,
                     originalWidth: _0xoriginalWidth,
                     originalHeight: _0xoriginalHeight,
                     format: _0xformat,
                     deviceCapability: _0xdeviceCapability,
                     edgeConfig: _0xedgeConfig,
-                    artifactConfig: _0xartifactConfig,
-                    bgColor: _0xartifactConfig.bgColor || { r: 255, g: 255, b: 255 }
+                    artifactConfig: _0xartifactConfig
                 });
             } else {
                 try {
@@ -481,14 +372,14 @@
                     
                     _0xworker.postMessage({
                         type: 'process',
-                        imageData: _0ximageData,
+                        imageData: _0xresultImageData,
+                        originalImageData: _0xoriginalImageData,
                         originalWidth: _0xoriginalWidth,
                         originalHeight: _0xoriginalHeight,
                         format: _0xformat,
                         deviceCapability: _0xdeviceCapability,
                         edgeConfig: _0xedgeConfig,
-                        artifactConfig: _0xartifactConfig,
-                        bgColor: _0xartifactConfig.bgColor || { r: 255, g: 255, b: 255 }
+                        artifactConfig: _0xartifactConfig
                     });
                 } catch (_0xe) {
                     _0xresolve(null);
@@ -600,12 +491,16 @@
             
             var _0xfinalBlob = await _0xprocessInWorker(
                 _0xresultImageData,
+                _0xorigImageData,
                 _0xorigWidth,
                 _0xorigHeight,
                 this.options.format,
                 this.options.deviceCapability,
                 _0xedgeConfig,
-                this.options.artifactRemoval
+                this.options.artifactRemoval,
+                function(_0xstage, _0xmessage) {
+                    this._0xreportProgress(_0xstage, _0xmessage);
+                }.bind(this)
             );
             
             this._0xreportProgress('complete', 'Done!');
@@ -640,7 +535,7 @@
         }
 
         static get version() {
-            return '2.0.0';
+            return '2.0.1';
         }
 
         static get environment() {
