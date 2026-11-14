@@ -1,11 +1,29 @@
 {
+  "redirects": [
+    { "source": "/pdf/:tool", "destination": "/?pdf=:tool", "permanent": true },
+    { "source": "/pdf", "destination": "/?pdf", "permanent": true },
+    { "source": "/image/:tool", "destination": "/?image=:tool", "permanent": true },
+    { "source": "/image", "destination": "/?image", "permanent": true },
+    { "source": "/document/:tool", "destination": "/?document=:tool", "permanent": true },
+    { "source": "/document", "destination": "/?document", "permanent": true },
+    { "source": "/create/:tool", "destination": "/?create=:tool", "permanent": true },
+    { "source": "/create", "destination": "/?create", "permanent": true },
+    { "source": "/spreadsheet/:tool", "destination": "/?spreadsheet=:tool", "permanent": true },
+    { "source": "/spreadsheet", "destination": "/?spreadsheet", "permanent": true },
+    { "source": "/encoding/:tool", "destination": "/?encoding=:tool", "permanent": true },
+    { "source": "/encoding", "destination": "/?encoding", "permanent": true },
+    { "source": "/crypto/:tool", "destination": "/?crypto=:tool", "permanent": true },
+    { "source": "/crypto", "destination": "/?crypto", "permanent": true },
+    { "source": "/utilities/:tool", "destination": "/?utilities=:tool", "permanent": true },
+    { "source": "/utilities", "destination": "/?utilities", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/sitemap?format=xml" },
     { "source": "/sitemap.txt", "destination": "/api/sitemap?format=txt" },
     { "source": "/article", "destination": "/article/index.html" },
     { "source": "/article/:slug", "destination": "/article/index.html" },
     {
-      "source": "/((?!api|plugin|article|articles\\.json|js-noizesly\\.js|sitemap\\.xml|sitemap\\.txt|robots\\.txt|sw\\.js|manifest\\.json|icon\\.png|path@|index\\.html).*)",
+      "source": "/((?!api|plugin|article|articles\\.json|sitemap\\.xml|sitemap\\.txt|robots\\.txt|sw\\.js|manifest\\.json|icon\\.png|path@|index\\.html).*)",
       "destination": "/index.html"
     }
   ],
