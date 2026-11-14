@@ -295,4 +295,196 @@ function renderIndex(forceFresh){
     var top3 = sorted.slice(0, 3);
 
     var html = '';
-    html += '<div class="ps-a-head"><h1>Articles</h1><p>Read about PrivateShift updates, easter eggs,
+    html += '<div class="ps-a-head"><h1>Articles</h1><p>Read about PrivateShift updates, easter eggs, changelog, and technology trends.</p></div>';
+    html += '<div class="ps-a-search"><input type="search" id="ps-a-search-input" placeholder="Search articles…" autocomplete="off" aria-label="Search articles"></div>';
+
+    if (top3.length){
+      html += '<section class="ps-a-top"><h2 class="ps-a-section-title">Top 3 Recent</h2><div class="ps-a-top-grid">';
+      top3.forEach(function(a, i){
+        var sl = slugify(a.title);
+        html += '<a href="' + LIST_URL + '&name=' + esc(sl) + '" class="ps-a-top-card" data-nav>';
+        html += '<span class="ps-a-top-badge">#' + (i + 1) + '</span>';
+        html += '<h3>' + esc(a.title) + '</h3>';
+        html += '<p>' + esc(previewText(a.article).slice(0, 100)) + '…</p></a>';
+      });
+      html += '</div></section>';
+    }
+
+    html += '<section class="ps-a-all"><h2 class="ps-a-section-title">All Articles</h2><div class="ps-a-grid" id="ps-a-grid">';
+    sorted.forEach(function(a){
+      var sl = slugify(a.title);
+      var kws = String(a.keywords || '').split(',').slice(0, 2).map(function(k){ return k.trim(); }).filter(Boolean);
+      html += '<a href="' + LIST_URL + '&name=' + esc(sl) + '" class="ps-a-card" data-nav data-title="' + esc(a.title.toLowerCase()) + '" data-kw="' + esc(String(a.keywords || '').toLowerCase()) + '">';
+      html += '<h3>' + esc(a.title) + '</h3>';
+      if (kws.length) html += '<p>' + esc(kws.join(' · ')) + '</p>';
+      html += '<span class="ps-a-arrow">Read →</span></a>';
+    });
+    html += '</div>';
+    html += '<div class="ps-a-noresult" id="ps-a-noresult" hidden>No articles match your search.</div></section>';
+
+    injectContent(html);
+
+    var input = document.getElementById('ps-a-search-input');
+    var grid = document.getElementById('ps-a-grid');
+    var noRes = document.getElementById('ps-a-noresult');
+    if (input && grid){
+      input.addEventListener('input', function(){
+        var q = this.value.trim().toLowerCase();
+        var cards = grid.querySelectorAll('.ps-a-card');
+        var visible = 0;
+        for (var i = 0; i < cards.length; i++){
+          var card = cards[i];
+          var t = card.getAttribute('data-title') || '';
+          var k = card.getAttribute('data-kw') || '';
+          var match = !q || t.indexOf(q) !== -1 || k.indexOf(q) !== -1;
+          card.style.display = match ? '' : 'none';
+          if (match) visible++;
+        }
+        if (noRes) noRes.hidden = visible > 0;
+      });
+    }
+  }).catch(function(e){
+    console.error('[PS Articles]', e);
+    injectContent('<div class="ps-a-empty"><h1>Failed to load articles</h1><p>' + esc(e && e.message ? e.message : String(e)) + '</p><button class="ps-a-btn" id="ps-a-retry" type="button">Retry</button></div>');
+    var btn = document.getElementById('ps-a-retry');
+    if (btn) btn.addEventListener('click', function(){ cache = null; pending = null; handleRoute(); });
+  });
+}
+
+function renderDetail(slug, forceFresh){
+  fetchArticles(!!forceFresh).then(function(){
+    var art = findArticle(slug);
+    if (!art){
+      setMeta('Article not found | PrivateShift', 'The article you are looking for does not exist.', 'privateshift', LIST_URL + '&name=' + encodeURIComponent(slug));
+      injectContent('<div class="ps-a-empty"><h1>Article not found</h1><p>This article doesn\'t exist or has been removed.</p><a href="' + LIST_URL + '" class="ps-a-btn" data-nav>← All articles</a></div>');
+      return;
+    }
+    setMeta(
+      art.title + ' | PrivateShift',
+      previewText(art.article) || ('Read "' + art.title + '" on PrivateShift.'),
+      art.keywords || 'privateshift article',
+      LIST_URL + '&name=' + encodeURIComponent(slug)
+    );
+
+    var kws = String(art.keywords || '').split(',').map(function(k){ return k.trim(); }).filter(Boolean);
+    var kwHtml = kws.map(function(k){ return '<span class="ps-a-kw">' + esc(k) + '</span>'; }).join('');
+
+    var html = '';
+    html += '<a href="' + LIST_URL + '" class="ps-a-back" data-nav>← All articles</a>';
+    html += '<article class="ps-a-article">';
+    html += '<h1 class="ps-a-title">' + esc(art.title) + '</h1>';
+    if (kwHtml) html += '<div class="ps-a-kws">' + kwHtml + '</div>';
+    html += '<div class="ps-a-body">' + parseArticle(art.article) + '</div>';
+    html += '</article>';
+
+    injectContent(html);
+    window.scrollTo(0, 0);
+  }).catch(function(e){
+    console.error('[PS Articles]', e);
+    injectContent('<div class="ps-a-empty"><h1>Failed to load article</h1><p>' + esc(e && e.message ? e.message : String(e)) + '</p><button class="ps-a-btn" id="ps-a-retry" type="button">Retry</button></div>');
+    var btn = document.getElementById('ps-a-retry');
+    if (btn) btn.addEventListener('click', function(){ cache = null; pending = null; handleRoute(); });
+  });
+}
+
+function detectArticleFromUrl(){
+  var search = window.location.search || '';
+  var pathname = window.location.pathname || '/';
+  var raw = search.replace(/^\?/, '');
+  var parts = raw ? raw.split('&') : [];
+  var hasArticleFlag = false;
+  var nameVal = '';
+
+  for (var i = 0; i < parts.length; i++){
+    var p = parts[i];
+    if (!p) continue;
+    var eqIdx = p.indexOf('=');
+    var k, v;
+    if (eqIdx === -1){ k = p; v = ''; }
+    else { k = p.slice(0, eqIdx); v = p.slice(eqIdx + 1); }
+    try { k = decodeURIComponent(k); v = decodeURIComponent(v); } catch(e){}
+    if (k === '' && v === 'article'){ hasArticleFlag = true; continue; }
+    if (k === 'article' && (v === '' || v === 'true' || v === '1' || v === 'yes')){ hasArticleFlag = true; continue; }
+    if (k === 'article' && v){ hasArticleFlag = true; nameVal = v; continue; }
+    if (k === 'name' && v){ nameVal = v; }
+  }
+
+  if (hasArticleFlag) return { isArticle: true, name: nameVal, fromPath: false };
+
+  if (pathname === '/article' || pathname === '/article/' || pathname === '/article/index.html'){
+    return { isArticle: true, name: '', fromPath: true };
+  }
+
+  var pm = pathname.match(/^\/article\/([^/]+)\/?$/);
+  if (pm && pm[1] && pm[1] !== 'index.html'){
+    var s = pm[1];
+    try { s = decodeURIComponent(s); } catch(e){}
+    return { isArticle: true, name: s, fromPath: true };
+  }
+
+  return { isArticle: false };
+}
+
+function handleRoute(){
+  var info = detectArticleFromUrl();
+  console.log('[PS Articles] route:', JSON.stringify(info));
+
+  if (!info.isArticle){
+    renderIndex(false);
+    return;
+  }
+
+  if (info.fromPath){
+    var target = LIST_URL + (info.name ? '&name=' + encodeURIComponent(info.name) : '');
+    try { window.history.replaceState({}, '', target); } catch(e){}
+  }
+
+  if (info.name){
+    renderDetail(info.name, false);
+  } else {
+    renderIndex(false);
+  }
+}
+
+function navigate(path){
+  var current = window.location.pathname + window.location.search;
+  if (current === path) return;
+  window.history.pushState({}, '', path);
+  handleRoute();
+  if (path !== LIST_URL) window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+document.addEventListener('click', function(e){
+  var a = e.target.closest('a[data-nav]');
+  if (!a) return;
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+  var href = a.getAttribute('href');
+  if (!href) return;
+  if (href.indexOf('/?=article') !== 0 && href.indexOf('/article') !== 0) return;
+  e.preventDefault();
+  var m = href.match(/^\/article\/([^/?]+)/);
+  if (m) href = LIST_URL + '&name=' + encodeURIComponent(decodeURIComponent(m[1]));
+  navigate(href);
+});
+
+window.addEventListener('popstate', handleRoute);
+
+function init(){
+  try { handleRoute(); }
+  catch(e){ console.error('[PS Articles]', e); }
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+window.PSArticles = {
+  refresh: function(){ cache = null; pending = null; handleRoute(); },
+  refreshHard: function(){ cache = null; pending = null; renderIndex(true); },
+  navigate: navigate,
+  slugify: slugify,
+  parseJSONLoose: parseJSONLoose,
+  openYouTube: openYouTubeModal,
+  closeYouTube: closeYouTubeModal
+};
+
+})();
