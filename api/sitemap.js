@@ -66,7 +66,7 @@ export default async function handler(request) {
   const urls = [];
 
   urls.push({ loc: DOMAIN + '/', lastmod: baseDate, changefreq: 'weekly', priority: 1.0 });
-  urls.push({ loc: DOMAIN + '/article', lastmod: baseDate, changefreq: 'weekly', priority: 0.8 });
+  urls.push({ loc: DOMAIN + '/?article', lastmod: baseDate, changefreq: 'weekly', priority: 0.8 });
 
   Object.keys(TOOLS).forEach(cat => {
     urls.push({ loc: DOMAIN + '/?' + cat, lastmod: baseDate, changefreq: 'weekly', priority: 0.8 });
@@ -82,7 +82,7 @@ export default async function handler(request) {
     const slug = slugify(a.title);
     if (!slug) return;
     const mod = toISODate(a.date) || baseDate;
-    urls.push({ loc: DOMAIN + '/article/' + slug, lastmod: mod, changefreq: 'monthly', priority: 0.7 });
+    urls.push({ loc: DOMAIN + '/?article=' + slug, lastmod: mod, changefreq: 'monthly', priority: 0.7 });
   });
 
   if (format === 'txt') {
