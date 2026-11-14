@@ -1,4 +1,3 @@
-//Copyright ©2026, PRIVATESHIFT FASTING
 (function(_0xroot) {
     'use strict';
 
