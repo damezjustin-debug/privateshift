@@ -564,7 +564,9 @@ docxToCsv:'fa-file-csv',
 csvToDocx:'fa-file-word',
 docxToTxt:'fa-file-lines',
 docxToImage:'fa-file-image',
-imageToDocx:'fa-file-word'
+imageToDocx:'fa-file-word',
+jsCompress:'fa-code',htmlCompress:'fa-code',cssCompress:'fa-code',htmlMixedCompress:'fa-code',
+pptxToPdf:'fa-file-powerpoint',pdfToPptx:'fa-file-powerpoint',pptxToImages:'fa-file-image',imagesToPptx:'fa-file-powerpoint'
 };
 
 var I18N={
@@ -585,8 +587,8 @@ errGeneric:'Something went wrong',errLib:'Library failed to load',errFile:'File 
 pwaTitle:'Install PrivateShift',pwaDesc:'Run offline — all tools cached on your device.',pwaDismiss:'Not now',
 copy:'Copy',copied:'Copied',clear:'Clear',generate:'Generate',start:'Start',pause:'Pause',reset:'Reset',pick:'Pick',calculate:'Calculate',convert:'Convert',encode:'Encode',decode:'Decode',hash:'Hash',render:'Render',play:'Play',stop:'Stop',
 categories:{pdf:'PDF',image:'Image',document:'Document',create:'Create',spreadsheet:'Spreadsheet',encoding:'Encoding',crypto:'Crypto',utilities:'Utilities'},
-catDesc:{pdf:'Merge, split, rotate, compress, watermark, and convert PDF files.',image:'HEIC, SVG, image to SVG, compress, resize, watermark, remove background.',document:'DOCX, TXT, Markdown → PDF or HTML. Word ↔ CSV, Word → Text/Image, Image → Word.',create:'Word-like document editor. Export PDF, DOCX, PNG.',spreadsheet:'Excel ↔ CSV ↔ JSON conversion.',encoding:'Base64, Base32, Binary, Unicode, Hex codecs.',crypto:'SHA-256 hash and JWT tokens.',utilities:'UUID, password, QR, barcode, MP4 to MP3, TTS, Pomodoro, calculator, converter, audio noise remover.'},
-tools:{mergePdf:['Merge PDFs','Combine multiple PDFs'],splitPdf:['Split PDF','Extract or reorder pages'],rotatePdf:['Rotate PDF','90/180/270°'],imagesToPdf:['Images to PDF','Stack into one PDF'],pdfToImages:['PDF to Images','Each page as PNG/JPG'],pdfToText:['PDF to Text','Extract all text'],pdfToDocx:['PDF to DOCX','Text to editable doc'],compressPdf:['Compress PDF','Reduce file size'],watermarkPdf:['Watermark PDF','Text on every page'],addPageNumbers:['Add Page Numbers','Number every page'],imageFormatConverter:['HEIC & Image Converter','HEIC, JPEG, PNG, WebP → JPEG/PNG/WebP'],svgConverter:['SVG Converter','SVG ↔ PNG/JPG/WebP'],imageToSvg:['Image to SVG','Vectorize JPG/PNG/WebP'],compressImage:['Compress Image','Shrink JPEG/PNG/WebP'],imageResize:['Resize Image','Change dimensions'],watermarkImage:['Watermark Image','Text overlay'],removeBg:['Remove Background','AI background remover'],docxToPdf:['DOCX to PDF','Basic conversion'],textToPdf:['Text to PDF','Plain text → PDF'],markdownToPdf:['Markdown to PDF','Render as PDF'],markdownToHtml:['Markdown to HTML','Markdown → web page'],docEditor:['Document Editor','Word-like editor'],xlsxToCsv:['Excel to CSV','Each sheet as CSV'],csvToXlsx:['CSV to Excel','CSV → XLSX'],csvToJson:['CSV to JSON','JSON array'],base64Tool:['Base64 Codec','Encode/decode'],base32Tool:['Base32 Codec','Encode/decode'],textToBinary:['Text ↔ Binary','Text ↔ bits'],textToUnicode:['Text ↔ Unicode','Text ↔ escapes'],textToHex:['Text ↔ Hex','Text ↔ bytes'],sha256Tool:['SHA-256 Hash','Generate hash'],jwtTool:['JWT Decoder/Encoder','Decode/encode JWT'],textToSpeech:['Text to Speech','Read aloud'],passwordGenerator:['Password Generator','Strong passwords'],qrCodeGenerator:['QR Code','Links → QR'],barcodeGenerator:['Barcode Generator','CODE128, EAN, UPC'],randomPicker:['Random Picker','Pick random name'],pomodoroTimer:['Pomodoro Timer','25min focus, 5min break'],uuidGenerator:['UUID Generator','Bulk UUID v4'],screenCalculator:['Screen Calculator','Resolution & aspect'],unitConverter:['Unit Converter','Length, speed, weight, data'],mp4ToMp3:['MP4 to MP3','Extract audio from video'],docxToCsv:['Word to CSV','Extract tables from DOCX'],csvToDocx:['CSV to Word','Create DOCX table from CSV'],docxToTxt:['Word to Text','Extract plain text from DOCX'],docxToImage:['Word to Image','Render DOCX as image'],imageToDocx:['Image to Word','Embed images in DOCX'],audioNoiseRemover:['Audio Noise Remover','Remove background noise from audio']}
+catDesc:{pdf:'Merge, split, rotate, compress, watermark, and convert PDF files.',image:'HEIC, SVG, image to SVG, compress, resize, watermark, remove background.',document:'DOCX, TXT, Markdown → PDF or HTML. Word ↔ CSV, Word → Text/Image, Image → Word, PPTX ↔ PDF/Images.',create:'Word-like document editor. Export PDF, DOCX, PNG.',spreadsheet:'Excel ↔ CSV ↔ JSON conversion.',encoding:'Base64, Base32, Binary, Unicode, Hex codecs. JS/HTML/CSS minifier.',crypto:'SHA-256 hash and JWT tokens.',utilities:'UUID, password, QR, barcode, MP4 to MP3, TTS, Pomodoro, calculator, converter, audio noise remover.'},
+tools:{mergePdf:['Merge PDFs','Combine multiple PDFs'],splitPdf:['Split PDF','Extract or reorder pages'],rotatePdf:['Rotate PDF','90/180/270°'],imagesToPdf:['Images to PDF','Stack into one PDF'],pdfToImages:['PDF to Images','Each page as PNG/JPG'],pdfToText:['PDF to Text','Extract all text'],pdfToDocx:['PDF to DOCX','Text to editable doc'],compressPdf:['Compress PDF','Reduce file size'],watermarkPdf:['Watermark PDF','Text on every page'],addPageNumbers:['Add Page Numbers','Number every page'],imageFormatConverter:['HEIC & Image Converter','HEIC, JPEG, PNG, WebP → JPEG/PNG/WebP'],svgConverter:['SVG Converter','SVG ↔ PNG/JPG/WebP'],imageToSvg:['Image to SVG','Vectorize JPG/PNG/WebP'],compressImage:['Compress Image','Shrink JPEG/PNG/WebP'],imageResize:['Resize Image','Change dimensions'],watermarkImage:['Watermark Image','Text overlay'],removeBg:['Remove Background','AI background remover'],docxToPdf:['DOCX to PDF','Basic conversion'],textToPdf:['Text to PDF','Plain text → PDF'],markdownToPdf:['Markdown to PDF','Render as PDF'],markdownToHtml:['Markdown to HTML','Markdown → web page'],docEditor:['Document Editor','Word-like editor'],xlsxToCsv:['Excel to CSV','Each sheet as CSV'],csvToXlsx:['CSV to Excel','CSV → XLSX'],csvToJson:['CSV to JSON','JSON array'],base64Tool:['Base64 Codec','Encode/decode'],base32Tool:['Base32 Codec','Encode/decode'],textToBinary:['Text ↔ Binary','Text ↔ bits'],textToUnicode:['Text ↔ Unicode','Text ↔ escapes'],textToHex:['Text ↔ Hex','Text ↔ bytes'],sha256Tool:['SHA-256 Hash','Generate hash'],jwtTool:['JWT Decoder/Encoder','Decode/encode JWT'],textToSpeech:['Text to Speech','Read aloud with Google voices'],passwordGenerator:['Password Generator','Strong passwords'],qrCodeGenerator:['QR Code','Links → QR'],barcodeGenerator:['Barcode Generator','CODE128, EAN, UPC'],randomPicker:['Random Picker','Pick random name'],pomodoroTimer:['Pomodoro Timer','25min focus, 5min break'],uuidGenerator:['UUID Generator','Bulk UUID v4'],screenCalculator:['Screen Calculator','Resolution & aspect'],unitConverter:['Unit Converter','Length, speed, weight, data'],mp4ToMp3:['MP4 to MP3','Extract audio from video'],docxToCsv:['Word to CSV','Extract tables from DOCX'],csvToDocx:['CSV to Word','Create DOCX table from CSV'],docxToTxt:['Word to Text','Extract plain text from DOCX'],docxToImage:['Word to Image','Render DOCX as image'],imageToDocx:['Image to Word','Embed images in DOCX'],audioNoiseRemover:['Audio Noise Remover','Remove background noise from audio'],jsCompress:['JavaScript Compressor','Minify JS code'],htmlCompress:['HTML Compressor','Minify HTML code'],cssCompress:['CSS Compressor','Minify CSS code'],htmlMixedCompress:['HTML Mixed Compressor','Minify HTML+CSS+JS'],pptxToPdf:['PPTX to PDF','Convert PowerPoint to PDF'],pdfToPptx:['PDF to PPTX','Convert PDF to PowerPoint'],pptxToImages:['PPTX to Images','Render PowerPoint slides as PNG/JPG'],imagesToPptx:['Images to PPTX','Create PowerPoint from images']}
 },
 id:{
 homeTagline:'Alat browser privat gratis. <strong>48 alat.</strong>',
@@ -605,8 +607,8 @@ errGeneric:'Ada yang salah',errLib:'Gagal memuat library',errFile:'Tipe file tid
 pwaTitle:'Install PrivateShift',pwaDesc:'Bisa offline — semua alat di-cache di perangkatmu.',pwaDismiss:'Nanti',
 copy:'Salin',copied:'Tersalin',clear:'Hapus',generate:'Buat',start:'Mulai',pause:'Jeda',reset:'Reset',pick:'Pilih',calculate:'Hitung',convert:'Konversi',encode:'Encode',decode:'Decode',hash:'Hash',render:'Render',play:'Putar',stop:'Stop',
 categories:{pdf:'PDF',image:'Gambar',document:'Dokumen',create:'Buat',spreadsheet:'Spreadsheet',encoding:'Encoding',crypto:'Kripto',utilities:'Utilitas'},
-catDesc:{pdf:'Gabung, pisah, putar, kompres, watermark, dan konversi PDF.',image:'HEIC, SVG, gambar ke SVG, kompres, resize, watermark, hapus background.',document:'DOCX, TXT, Markdown → PDF atau HTML. Word ↔ CSV, Word → Teks/Gambar, Gambar → Word.',create:'Editor dokumen mirip Word. Ekspor PDF, DOCX, PNG.',spreadsheet:'Konversi Excel ↔ CSV ↔ JSON.',encoding:'Base64, Base32, Biner, Unicode, Hex.',crypto:'Hash SHA-256 dan token JWT.',utilities:'UUID, password, QR, barcode, MP4 ke MP3, TTS, Pomodoro, kalkulator, konverter, hapus noise audio.'},
-tools:{mergePdf:['Gabung PDF','Satukan beberapa PDF'],splitPdf:['Pisah PDF','Ambil atau urut ulang'],rotatePdf:['Rotasi PDF','90/180/270°'],imagesToPdf:['Gambar ke PDF','Jadikan satu PDF'],pdfToImages:['PDF ke Gambar','Tiap halaman PNG/JPG'],pdfToText:['PDF ke Teks','Ambil semua teks'],pdfToDocx:['PDF ke DOCX','Teks ke docx'],compressPdf:['Kompres PDF','Perkecil ukuran'],watermarkPdf:['Watermark PDF','Teks di tiap halaman'],addPageNumbers:['Nomor Halaman','Beri nomor'],imageFormatConverter:['HEIC & Konverter Gambar','HEIC, JPEG, PNG, WebP → JPEG/PNG/WebP'],svgConverter:['Konverter SVG','SVG ↔ PNG/JPG/WebP'],imageToSvg:['Gambar ke SVG','Vektorkan JPG/PNG/WebP'],compressImage:['Kompres Gambar','Perkecil JPEG/PNG/WebP'],imageResize:['Ubah Ukuran','Ganti dimensi'],watermarkImage:['Watermark Gambar','Teks di atas gambar'],removeBg:['Hapus Background','AI hapus background'],docxToPdf:['DOCX ke PDF','Konversi dasar'],textToPdf:['Teks ke PDF','Teks polos → PDF'],markdownToPdf:['Markdown ke PDF','Render sebagai PDF'],markdownToHtml:['Markdown ke HTML','Markdown → web'],docEditor:['Editor Dokumen','Editor mirip Word'],xlsxToCsv:['Excel ke CSV','Tiap sheet jadi CSV'],csvToXlsx:['CSV ke Excel','CSV → XLSX'],csvToJson:['CSV ke JSON','Array JSON'],base64Tool:['Base64 Codec','Encode/decode'],base32Tool:['Base32 Codec','Encode/decode'],textToBinary:['Teks ↔ Biner','Teks ↔ bit'],textToUnicode:['Teks ↔ Unicode','Teks ↔ escape'],textToHex:['Teks ↔ Hex','Teks ↔ byte'],sha256Tool:['Hash SHA-256','Buat hash'],jwtTool:['JWT Decoder/Encoder','Decode/encode JWT'],textToSpeech:['Teks ke Suara','Bacakan teks'],passwordGenerator:['Buat Password','Password kuat'],qrCodeGenerator:['QR Code','Link → QR'],barcodeGenerator:['Barcode Generator','CODE128, EAN, UPC'],randomPicker:['Pilih Acak','Pilih nama acak'],pomodoroTimer:['Pomodoro Timer','25m fokus, 5m istirahat'],uuidGenerator:['Generator UUID','UUID v4 massal'],screenCalculator:['Kalkulator Layar','Resolusi & aspek'],unitConverter:['Konverter Satuan','Panjang, kecepatan, berat, data'],mp4ToMp3:['MP4 ke MP3','Ekstrak audio video'],docxToCsv:['Word ke CSV','Ekstrak tabel dari DOCX'],csvToDocx:['CSV ke Word','Buat tabel DOCX dari CSV'],docxToTxt:['Word ke Teks','Ambil teks polos dari DOCX'],docxToImage:['Word ke Gambar','Render DOCX sebagai gambar'],imageToDocx:['Gambar ke Word','Sisipkan gambar ke DOCX'],audioNoiseRemover:['Hapus Noise Audio','Hilangkan noise latar audio']}
+catDesc:{pdf:'Gabung, pisah, putar, kompres, watermark, dan konversi PDF.',image:'HEIC, SVG, gambar ke SVG, kompres, resize, watermark, hapus background.',document:'DOCX, TXT, Markdown → PDF atau HTML. Word ↔ CSV, Word → Teks/Gambar, Gambar → Word, PPTX ↔ PDF/Gambar.',create:'Editor dokumen mirip Word. Ekspor PDF, DOCX, PNG.',spreadsheet:'Konversi Excel ↔ CSV ↔ JSON.',encoding:'Base64, Base32, Biner, Unicode, Hex. Minifier JS/HTML/CSS.',crypto:'Hash SHA-256 dan token JWT.',utilities:'UUID, password, QR, barcode, MP4 ke MP3, TTS, Pomodoro, kalkulator, konverter, hapus noise audio.'},
+tools:{mergePdf:['Gabung PDF','Satukan beberapa PDF'],splitPdf:['Pisah PDF','Ambil atau urut ulang'],rotatePdf:['Rotasi PDF','90/180/270°'],imagesToPdf:['Gambar ke PDF','Jadikan satu PDF'],pdfToImages:['PDF ke Gambar','Tiap halaman PNG/JPG'],pdfToText:['PDF ke Teks','Ambil semua teks'],pdfToDocx:['PDF ke DOCX','Teks ke docx'],compressPdf:['Kompres PDF','Perkecil ukuran'],watermarkPdf:['Watermark PDF','Teks di tiap halaman'],addPageNumbers:['Nomor Halaman','Beri nomor'],imageFormatConverter:['HEIC & Konverter Gambar','HEIC, JPEG, PNG, WebP → JPEG/PNG/WebP'],svgConverter:['Konverter SVG','SVG ↔ PNG/JPG/WebP'],imageToSvg:['Gambar ke SVG','Vektorkan JPG/PNG/WebP'],compressImage:['Kompres Gambar','Perkecil JPEG/PNG/WebP'],imageResize:['Ubah Ukuran','Ganti dimensi'],watermarkImage:['Watermark Gambar','Teks di atas gambar'],removeBg:['Hapus Background','AI hapus background'],docxToPdf:['DOCX ke PDF','Konversi dasar'],textToPdf:['Teks ke PDF','Teks polos → PDF'],markdownToPdf:['Markdown ke PDF','Render sebagai PDF'],markdownToHtml:['Markdown ke HTML','Markdown → web'],docEditor:['Editor Dokumen','Editor mirip Word'],xlsxToCsv:['Excel ke CSV','Tiap sheet jadi CSV'],csvToXlsx:['CSV ke Excel','CSV → XLSX'],csvToJson:['CSV ke JSON','Array JSON'],base64Tool:['Base64 Codec','Encode/decode'],base32Tool:['Base32 Codec','Encode/decode'],textToBinary:['Teks ↔ Biner','Teks ↔ bit'],textToUnicode:['Teks ↔ Unicode','Teks ↔ escape'],textToHex:['Teks ↔ Hex','Teks ↔ byte'],sha256Tool:['Hash SHA-256','Buat hash'],jwtTool:['JWT Decoder/Encoder','Decode/encode JWT'],textToSpeech:['Teks ke Suara','Bacakan dengan suara Google'],passwordGenerator:['Buat Password','Password kuat'],qrCodeGenerator:['QR Code','Link → QR'],barcodeGenerator:['Barcode Generator','CODE128, EAN, UPC'],randomPicker:['Pilih Acak','Pilih nama acak'],pomodoroTimer:['Pomodoro Timer','25m fokus, 5m istirahat'],uuidGenerator:['Generator UUID','UUID v4 massal'],screenCalculator:['Kalkulator Layar','Resolusi & aspek'],unitConverter:['Konverter Satuan','Panjang, kecepatan, berat, data'],mp4ToMp3:['MP4 ke MP3','Ekstrak audio video'],docxToCsv:['Word ke CSV','Ekstrak tabel dari DOCX'],csvToDocx:['CSV ke Word','Buat tabel DOCX dari CSV'],docxToTxt:['Word ke Teks','Ambil teks polos dari DOCX'],docxToImage:['Word ke Gambar','Render DOCX sebagai gambar'],imageToDocx:['Gambar ke Word','Sisipkan gambar ke DOCX'],audioNoiseRemover:['Hapus Noise Audio','Hilangkan noise latar audio'],jsCompress:['Kompresor JavaScript','Perkecil kode JS'],htmlCompress:['Kompresor HTML','Perkecil kode HTML'],cssCompress:['Kompresor CSS','Perkecil kode CSS'],htmlMixedCompress:['Kompresor HTML Mixed','Perkecil HTML+CSS+JS'],pptxToPdf:['PPTX ke PDF','Konversi PowerPoint ke PDF'],pdfToPptx:['PDF ke PPTX','Konversi PDF ke PowerPoint'],pptxToImages:['PPTX ke Gambar','Render slide sebagai PNG/JPG'],imagesToPptx:['Gambar ke PPTX','Buat PowerPoint dari gambar']}
 },
 ru:{
 homeTagline:'Бесплатные приватные инструменты. <strong>48 инструментов.</strong>',
@@ -625,8 +627,8 @@ errGeneric:'Что-то пошло не так',errLib:'Не удалось за
 pwaTitle:'Установить PrivateShift',pwaDesc:'Работает офлайн — все инструменты в кэше.',pwaDismiss:'Не сейчас',
 copy:'Копировать',copied:'Скопировано',clear:'Очистить',generate:'Сгенерировать',start:'Старт',pause:'Пауза',reset:'Сброс',pick:'Выбрать',calculate:'Вычислить',convert:'Конвертировать',encode:'Кодировать',decode:'Декодировать',hash:'Хешировать',render:'Отрисовать',play:'Играть',stop:'Стоп',
 categories:{pdf:'PDF',image:'Изображения',document:'Документы',create:'Создать',spreadsheet:'Таблицы',encoding:'Кодирование',crypto:'Крипто',utilities:'Утилиты'},
-catDesc:{pdf:'Объединение, разделение, поворот, сжатие PDF.',image:'HEIC, SVG, изображение в SVG, сжатие, resize, watermark, удаление фона.',document:'DOCX, TXT, Markdown → PDF или HTML. Word ↔ CSV, Word → Текст/Изображение, Изображение → Word.',create:'Редактор документов. Экспорт PDF, DOCX, PNG.',spreadsheet:'Excel ↔ CSV ↔ JSON.',encoding:'Base64, Base32, Binary, Unicode, Hex.',crypto:'SHA-256 и JWT.',utilities:'UUID, пароль, QR, штрих-код, MP4 в MP3, TTS, Pomodoro, аудио-шумоподавление.'},
-tools:{mergePdf:['Объединить PDF','Несколько PDF в один'],splitPdf:['Разделить PDF','Извлечь страницы'],rotatePdf:['Повернуть PDF','90/180/270°'],imagesToPdf:['Изображения в PDF','В один PDF'],pdfToImages:['PDF в изображения','Страницы как PNG/JPG'],pdfToText:['PDF в текст','Весь текст'],pdfToDocx:['PDF в DOCX','Текст в docx'],compressPdf:['Сжать PDF','Меньше размер'],watermarkPdf:['Watermark PDF','Текст на страницах'],addPageNumbers:['Номера страниц','Нумерация'],imageFormatConverter:['Конвертер HEIC','HEIC, JPEG, PNG, WebP'],svgConverter:['Конвертер SVG','SVG ↔ PNG/JPG/WebP'],imageToSvg:['Изображение в SVG','Векторизация'],compressImage:['Сжать изображение','JPEG/PNG/WebP'],imageResize:['Изменить размер','Размеры'],watermarkImage:['Watermark на фото','Текст поверх'],removeBg:['Удалить фон','AI удаление'],docxToPdf:['DOCX в PDF','Базово'],textToPdf:['Текст в PDF','TXT → PDF'],markdownToPdf:['Markdown в PDF','Рендер как PDF'],markdownToHtml:['Markdown в HTML','Markdown → HTML'],docEditor:['Редактор','Редактор в стиле Word'],xlsxToCsv:['Excel в CSV','Каждый лист'],csvToXlsx:['CSV в Excel','CSV → XLSX'],csvToJson:['CSV в JSON','JSON массив'],base64Tool:['Base64 Codec','Код/декод'],base32Tool:['Base32 Codec','Код/декод'],textToBinary:['Текст ↔ Binary','Текст ↔ биты'],textToUnicode:['Текст ↔ Unicode','Экранирование'],textToHex:['Текст ↔ Hex','Байты'],sha256Tool:['SHA-256','Хеш'],jwtTool:['JWT Decoder','JWT код/декод'],textToSpeech:['Текст в речь','Чтение вслух'],passwordGenerator:['Генератор паролей','Сильные'],qrCodeGenerator:['QR-код','Ссылки → QR'],barcodeGenerator:['Штрих-код','CODE128, EAN, UPC'],randomPicker:['Случайный выбор','Случайное имя'],pomodoroTimer:['Pomodoro','25м фокус, 5м отдых'],uuidGenerator:['UUID Generator','UUID v4 массово'],screenCalculator:['Калькулятор экрана','Разрешение'],unitConverter:['Конвертер','Длина, скорость, вес'],mp4ToMp3:['MP4 в MP3','Извлечь аудио'],docxToCsv:['Word в CSV','Извлечь таблицы из DOCX'],csvToDocx:['CSV в Word','Создать таблицу DOCX из CSV'],docxToTxt:['Word в текст','Извлечь текст из DOCX'],docxToImage:['Word в изображение','Рендер DOCX как изображение'],imageToDocx:['Изображение в Word','Вставить изображение в DOCX'],audioNoiseRemover:['Удаление шума','Убрать фоновый шум']}
+catDesc:{pdf:'Объединение, разделение, поворот, сжатие PDF.',image:'HEIC, SVG, изображение в SVG, сжатие, resize, watermark, удаление фона.',document:'DOCX, TXT, Markdown → PDF или HTML. Word ↔ CSV, Word → Текст/Изображение, Изображение → Word, PPTX ↔ PDF/Изображения.',create:'Редактор документов. Экспорт PDF, DOCX, PNG.',spreadsheet:'Excel ↔ CSV ↔ JSON.',encoding:'Base64, Base32, Binary, Unicode, Hex. Минификатор JS/HTML/CSS.',crypto:'SHA-256 и JWT.',utilities:'UUID, пароль, QR, штрих-код, MP4 в MP3, TTS, Pomodoro, аудио-шумоподавление.'},
+tools:{mergePdf:['Объединить PDF','Несколько PDF в один'],splitPdf:['Разделить PDF','Извлечь страницы'],rotatePdf:['Повернуть PDF','90/180/270°'],imagesToPdf:['Изображения в PDF','В один PDF'],pdfToImages:['PDF в изображения','Страницы как PNG/JPG'],pdfToText:['PDF в текст','Весь текст'],pdfToDocx:['PDF в DOCX','Текст в docx'],compressPdf:['Сжать PDF','Меньше размер'],watermarkPdf:['Watermark PDF','Текст на страницах'],addPageNumbers:['Номера страниц','Нумерация'],imageFormatConverter:['Конвертер HEIC','HEIC, JPEG, PNG, WebP'],svgConverter:['Конвертер SVG','SVG ↔ PNG/JPG/WebP'],imageToSvg:['Изображение в SVG','Векторизация'],compressImage:['Сжать изображение','JPEG/PNG/WebP'],imageResize:['Изменить размер','Размеры'],watermarkImage:['Watermark на фото','Текст поверх'],removeBg:['Удалить фон','AI удаление'],docxToPdf:['DOCX в PDF','Базово'],textToPdf:['Текст в PDF','TXT → PDF'],markdownToPdf:['Markdown в PDF','Рендер как PDF'],markdownToHtml:['Markdown в HTML','Markdown → HTML'],docEditor:['Редактор','Редактор в стиле Word'],xlsxToCsv:['Excel в CSV','Каждый лист'],csvToXlsx:['CSV в Excel','CSV → XLSX'],csvToJson:['CSV в JSON','JSON массив'],base64Tool:['Base64 Codec','Код/декод'],base32Tool:['Base32 Codec','Код/декод'],textToBinary:['Текст ↔ Binary','Текст ↔ биты'],textToUnicode:['Текст ↔ Unicode','Экранирование'],textToHex:['Текст ↔ Hex','Байты'],sha256Tool:['SHA-256','Хеш'],jwtTool:['JWT Decoder','JWT код/декод'],textToSpeech:['Текст в речь','Чтение с голосами Google'],passwordGenerator:['Генератор паролей','Сильные'],qrCodeGenerator:['QR-код','Ссылки → QR'],barcodeGenerator:['Штрих-код','CODE128, EAN, UPC'],randomPicker:['Случайный выбор','Случайное имя'],pomodoroTimer:['Pomodoro','25м фокус, 5м отдых'],uuidGenerator:['UUID Generator','UUID v4 массово'],screenCalculator:['Калькулятор экрана','Разрешение'],unitConverter:['Конвертер','Длина, скорость, вес'],mp4ToMp3:['MP4 в MP3','Извлечь аудио'],docxToCsv:['Word в CSV','Извлечь таблицы из DOCX'],csvToDocx:['CSV в Word','Создать таблицу DOCX из CSV'],docxToTxt:['Word в текст','Извлечь текст из DOCX'],docxToImage:['Word в изображение','Рендер DOCX как изображение'],imageToDocx:['Изображение в Word','Вставить изображение в DOCX'],audioNoiseRemover:['Удаление шума','Убрать фоновый шум'],jsCompress:['Сжатие JavaScript','Минификация JS-кода'],htmlCompress:['Сжатие HTML','Минификация HTML-кода'],cssCompress:['Сжатие CSS','Минификация CSS-кода'],htmlMixedCompress:['Смешанное сжатие HTML','HTML+CSS+JS вместе'],pptxToPdf:['PPTX в PDF','PowerPoint в PDF'],pdfToPptx:['PDF в PPTX','PDF в PowerPoint'],pptxToImages:['PPTX в изображения','Слайды как PNG/JPG'],imagesToPptx:['Изображения в PPTX','PowerPoint из изображений']}
 },
 de:{
 homeTagline:'Kostenlose private Browser-Tools. <strong>48 Tools.</strong>',
@@ -645,8 +647,8 @@ errGeneric:'Etwas ist schiefgelaufen',errLib:'Bibliothek konnte nicht geladen we
 pwaTitle:'PrivateShift installieren',pwaDesc:'Offline — alle Tools im Cache.',pwaDismiss:'Nicht jetzt',
 copy:'Kopieren',copied:'Kopiert',clear:'Löschen',generate:'Generieren',start:'Start',pause:'Pause',reset:'Zurücksetzen',pick:'Auswählen',calculate:'Berechnen',convert:'Konvertieren',encode:'Kodieren',decode:'Dekodieren',hash:'Hashen',render:'Rendern',play:'Abspielen',stop:'Stopp',
 categories:{pdf:'PDF',image:'Bild',document:'Dokument',create:'Erstellen',spreadsheet:'Tabelle',encoding:'Codierung',crypto:'Krypto',utilities:'Werkzeuge'},
-catDesc:{pdf:'Zusammenführen, teilen, drehen, komprimieren, Wasserzeichen.',image:'HEIC, SVG, Bild zu SVG, komprimieren, skalieren, Wasserzeichen, Hintergrund entfernen.',document:'DOCX, TXT, Markdown → PDF oder HTML. Word ↔ CSV, Word → Text/Bild, Bild → Word.',create:'Dokumenteneditor. Export PDF, DOCX, PNG.',spreadsheet:'Excel ↔ CSV ↔ JSON.',encoding:'Base64, Base32, Binary, Unicode, Hex.',crypto:'SHA-256 und JWT.',utilities:'UUID, Passwort, QR, Barcode, MP4 zu MP3, TTS, Pomodoro, Audio-Rauschentferner.'},
-tools:{mergePdf:['PDFs zusammenführen','Mehrere PDFs'],splitPdf:['PDF teilen','Seiten extrahieren'],rotatePdf:['PDF drehen','90/180/270°'],imagesToPdf:['Bilder zu PDF','Ein PDF'],pdfToImages:['PDF zu Bildern','Seiten als PNG/JPG'],pdfToText:['PDF zu Text','Text extrahieren'],pdfToDocx:['PDF zu DOCX','Text als docx'],compressPdf:['PDF komprimieren','Kleiner'],watermarkPdf:['PDF-Wasserzeichen','Auf jeder Seite'],addPageNumbers:['Seitenzahlen','Nummerieren'],imageFormatConverter:['HEIC-Konverter','HEIC, JPEG, PNG, WebP'],svgConverter:['SVG-Konverter','SVG ↔ PNG/JPG/WebP'],imageToSvg:['Bild zu SVG','Vektorisieren'],compressImage:['Bild komprimieren','JPEG/PNG/WebP'],imageResize:['Bildgröße ändern','Abmessungen'],watermarkImage:['Bild-Wasserzeichen','Text über Bild'],removeBg:['Hintergrund entfernen','KI'],docxToPdf:['DOCX zu PDF','Basis'],textToPdf:['Text zu PDF','TXT → PDF'],markdownToPdf:['Markdown zu PDF','Rendern'],markdownToHtml:['Markdown zu HTML','HTML'],docEditor:['Dokumenteneditor','Word-ähnlich'],xlsxToCsv:['Excel zu CSV','Jedes Blatt'],csvToXlsx:['CSV zu Excel','CSV → XLSX'],csvToJson:['CSV zu JSON','JSON-Array'],base64Tool:['Base64 Codec','Kod/Dekod'],base32Tool:['Base32 Codec','Kod/Dekod'],textToBinary:['Text ↔ Binär','Text ↔ Bits'],textToUnicode:['Text ↔ Unicode','Escapes'],textToHex:['Text ↔ Hex','Bytes'],sha256Tool:['SHA-256','Hash'],jwtTool:['JWT Decoder','JWT kod/dekod'],textToSpeech:['Text zu Sprache','Vorlesen'],passwordGenerator:['Passwortgenerator','Stark'],qrCodeGenerator:['QR-Code','Link → QR'],barcodeGenerator:['Barcode','CODE128, EAN, UPC'],randomPicker:['Zufall','Zufälliger Name'],pomodoroTimer:['Pomodoro','25m Fokus'],uuidGenerator:['UUID Generator','UUID v4'],screenCalculator:['Bildschirmrechner','Auflösung'],unitConverter:['Einheitenumrechner','Länge, Tempo, Gewicht'],mp4ToMp3:['MP4 zu MP3','Audio extrahieren'],docxToCsv:['Word zu CSV','Tabellen aus DOCX extrahieren'],csvToDocx:['CSV zu Word','DOCX-Tabelle aus CSV'],docxToTxt:['Word zu Text','Klartext aus DOCX'],docxToImage:['Word zu Bild','DOCX als Bild rendern'],imageToDocx:['Bild zu Word','Bilder in DOCX einbetten'],audioNoiseRemover:['Audio-Rauschentferner','Hintergrundrauschen entfernen']}
+catDesc:{pdf:'Zusammenführen, teilen, drehen, komprimieren, Wasserzeichen.',image:'HEIC, SVG, Bild zu SVG, komprimieren, skalieren, Wasserzeichen, Hintergrund entfernen.',document:'DOCX, TXT, Markdown → PDF oder HTML. Word ↔ CSV, Word → Text/Bild, Bild → Word, PPTX ↔ PDF/Bilder.',create:'Dokumenteneditor. Export PDF, DOCX, PNG.',spreadsheet:'Excel ↔ CSV ↔ JSON.',encoding:'Base64, Base32, Binary, Unicode, Hex. JS/HTML/CSS-Minifier.',crypto:'SHA-256 und JWT.',utilities:'UUID, Passwort, QR, Barcode, MP4 zu MP3, TTS, Pomodoro, Audio-Rauschentferner.'},
+tools:{mergePdf:['PDFs zusammenführen','Mehrere PDFs'],splitPdf:['PDF teilen','Seiten extrahieren'],rotatePdf:['PDF drehen','90/180/270°'],imagesToPdf:['Bilder zu PDF','Ein PDF'],pdfToImages:['PDF zu Bildern','Seiten als PNG/JPG'],pdfToText:['PDF zu Text','Text extrahieren'],pdfToDocx:['PDF zu DOCX','Text als docx'],compressPdf:['PDF komprimieren','Kleiner'],watermarkPdf:['PDF-Wasserzeichen','Auf jeder Seite'],addPageNumbers:['Seitenzahlen','Nummerieren'],imageFormatConverter:['HEIC-Konverter','HEIC, JPEG, PNG, WebP'],svgConverter:['SVG-Konverter','SVG ↔ PNG/JPG/WebP'],imageToSvg:['Bild zu SVG','Vektorisieren'],compressImage:['Bild komprimieren','JPEG/PNG/WebP'],imageResize:['Bildgröße ändern','Abmessungen'],watermarkImage:['Bild-Wasserzeichen','Text über Bild'],removeBg:['Hintergrund entfernen','KI'],docxToPdf:['DOCX zu PDF','Basis'],textToPdf:['Text zu PDF','TXT → PDF'],markdownToPdf:['Markdown zu PDF','Rendern'],markdownToHtml:['Markdown zu HTML','HTML'],docEditor:['Dokumenteneditor','Word-ähnlich'],xlsxToCsv:['Excel zu CSV','Jedes Blatt'],csvToXlsx:['CSV zu Excel','CSV → XLSX'],csvToJson:['CSV zu JSON','JSON-Array'],base64Tool:['Base64 Codec','Kod/Dekod'],base32Tool:['Base32 Codec','Kod/Dekod'],textToBinary:['Text ↔ Binär','Text ↔ Bits'],textToUnicode:['Text ↔ Unicode','Escapes'],textToHex:['Text ↔ Hex','Bytes'],sha256Tool:['SHA-256','Hash'],jwtTool:['JWT Decoder','JWT kod/dekod'],textToSpeech:['Text zu Sprache','Vorlesen mit Google-Stimmen'],passwordGenerator:['Passwortgenerator','Stark'],qrCodeGenerator:['QR-Code','Link → QR'],barcodeGenerator:['Barcode','CODE128, EAN, UPC'],randomPicker:['Zufall','Zufälliger Name'],pomodoroTimer:['Pomodoro','25m Fokus'],uuidGenerator:['UUID Generator','UUID v4'],screenCalculator:['Bildschirmrechner','Auflösung'],unitConverter:['Einheitenumrechner','Länge, Tempo, Gewicht'],mp4ToMp3:['MP4 zu MP3','Audio extrahieren'],docxToCsv:['Word zu CSV','Tabellen aus DOCX extrahieren'],csvToDocx:['CSV zu Word','DOCX-Tabelle aus CSV'],docxToTxt:['Word zu Text','Klartext aus DOCX'],docxToImage:['Word zu Bild','DOCX als Bild rendern'],imageToDocx:['Bild zu Word','Bilder in DOCX einbetten'],audioNoiseRemover:['Audio-Rauschentferner','Hintergrundrauschen entfernen'],jsCompress:['JavaScript-Kompressor','JS-Code verkleinern'],htmlCompress:['HTML-Kompressor','HTML-Code verkleinern'],cssCompress:['CSS-Kompressor','CSS-Code verkleinern'],htmlMixedCompress:['HTML-Mixed-Kompressor','HTML+CSS+JS verkleinern'],pptxToPdf:['PPTX zu PDF','PowerPoint zu PDF'],pdfToPptx:['PDF zu PPTX','PDF zu PowerPoint'],pptxToImages:['PPTX zu Bildern','Folien als PNG/JPG'],imagesToPptx:['Bilder zu PPTX','PowerPoint aus Bildern']}
 },
 pt:{
 homeTagline:'Ferramentas de navegador privadas gratuitas. <strong>48 ferramentas.</strong>',
@@ -665,8 +667,8 @@ errGeneric:'Algo deu errado',errLib:'Falha ao carregar biblioteca',errFile:'Tipo
 pwaTitle:'Instalar PrivateShift',pwaDesc:'Funciona offline — todas as ferramentas em cache.',pwaDismiss:'Agora não',
 copy:'Copiar',copied:'Copiado',clear:'Limpar',generate:'Gerar',start:'Iniciar',pause:'Pausar',reset:'Redefinir',pick:'Escolher',calculate:'Calcular',convert:'Converter',encode:'Codificar',decode:'Decodificar',hash:'Hash',render:'Renderizar',play:'Reproduzir',stop:'Parar',
 categories:{pdf:'PDF',image:'Imagem',document:'Documento',create:'Criar',spreadsheet:'Planilha',encoding:'Codificação',crypto:'Cripto',utilities:'Utilitários'},
-catDesc:{pdf:'Unir, dividir, girar, comprimir, marca d\'água.',image:'HEIC, SVG, imagem para SVG, comprimir, redimensionar, marca d\'água, remover fundo.',document:'DOCX, TXT, Markdown → PDF ou HTML. Word ↔ CSV, Word → Texto/Imagem, Imagem → Word.',create:'Editor de documentos. Export PDF, DOCX, PNG.',spreadsheet:'Excel ↔ CSV ↔ JSON.',encoding:'Base64, Base32, Binário, Unicode, Hex.',crypto:'SHA-256 e JWT.',utilities:'UUID, senha, QR, código de barras, MP4 para MP3, TTS, Pomodoro, remover ruído de áudio.'},
-tools:{mergePdf:['Unir PDFs','Vários PDFs'],splitPdf:['Dividir PDF','Extrair páginas'],rotatePdf:['Girar PDF','90/180/270°'],imagesToPdf:['Imagens para PDF','Um PDF'],pdfToImages:['PDF para Imagens','Páginas PNG/JPG'],pdfToText:['PDF para Texto','Todo o texto'],pdfToDocx:['PDF para DOCX','Texto em docx'],compressPdf:['Comprimir PDF','Menor tamanho'],watermarkPdf:['Marca d\'água PDF','Em cada página'],addPageNumbers:['Números de Página','Numerar'],imageFormatConverter:['Conversor HEIC','HEIC, JPEG, PNG, WebP'],svgConverter:['Conversor SVG','SVG ↔ PNG/JPG/WebP'],imageToSvg:['Imagem para SVG','Vetorizar'],compressImage:['Comprimir Imagem','JPEG/PNG/WebP'],imageResize:['Redimensionar','Dimensões'],watermarkImage:['Marca d\'água em Imagem','Texto'],removeBg:['Remover Fundo','IA'],docxToPdf:['DOCX para PDF','Básico'],textToPdf:['Texto para PDF','TXT → PDF'],markdownToPdf:['Markdown para PDF','Renderizar'],markdownToHtml:['Markdown para HTML','HTML'],docEditor:['Editor de Documentos','Tipo Word'],xlsxToCsv:['Excel para CSV','Cada planilha'],csvToXlsx:['CSV para Excel','CSV → XLSX'],csvToJson:['CSV para JSON','Array JSON'],base64Tool:['Base64 Codec','Cod/decod'],base32Tool:['Base32 Codec','Cod/decod'],textToBinary:['Texto ↔ Binário','Texto ↔ bits'],textToUnicode:['Texto ↔ Unicode','Escapes'],textToHex:['Texto ↔ Hex','Bytes'],sha256Tool:['SHA-256','Hash'],jwtTool:['JWT Decoder','JWT cod/decod'],textToSpeech:['Texto para Fala','Ler em voz alta'],passwordGenerator:['Gerador de Senhas','Fortes'],qrCodeGenerator:['QR Code','Links → QR'],barcodeGenerator:['Código de Barras','CODE128, EAN, UPC'],randomPicker:['Aleatório','Nome aleatório'],pomodoroTimer:['Pomodoro','25min foco, 5min pausa'],uuidGenerator:['UUID Generator','UUID v4 em massa'],screenCalculator:['Calculadora de Tela','Resolução'],unitConverter:['Conversor de Unidades','Comprimento, velocidade, peso'],mp4ToMp3:['MP4 para MP3','Extrair áudio'],docxToCsv:['Word para CSV','Extrair tabelas de DOCX'],csvToDocx:['CSV para Word','Criar tabela DOCX de CSV'],docxToTxt:['Word para Texto','Extrair texto de DOCX'],docxToImage:['Word para Imagem','Renderizar DOCX como imagem'],imageToDocx:['Imagem para Word','Inserir imagens em DOCX'],audioNoiseRemover:['Remover Ruído','Remover ruído de fundo']}
+catDesc:{pdf:'Unir, dividir, girar, comprimir, marca d\'água.',image:'HEIC, SVG, imagem para SVG, comprimir, redimensionar, marca d\'água, remover fundo.',document:'DOCX, TXT, Markdown → PDF ou HTML. Word ↔ CSV, Word → Texto/Imagem, Imagem → Word, PPTX ↔ PDF/Imagens.',create:'Editor de documentos. Export PDF, DOCX, PNG.',spreadsheet:'Excel ↔ CSV ↔ JSON.',encoding:'Base64, Base32, Binário, Unicode, Hex. Minificador JS/HTML/CSS.',crypto:'SHA-256 e JWT.',utilities:'UUID, senha, QR, código de barras, MP4 para MP3, TTS, Pomodoro, remover ruído de áudio.'},
+tools:{mergePdf:['Unir PDFs','Vários PDFs'],splitPdf:['Dividir PDF','Extrair páginas'],rotatePdf:['Girar PDF','90/180/270°'],imagesToPdf:['Imagens para PDF','Um PDF'],pdfToImages:['PDF para Imagens','Páginas PNG/JPG'],pdfToText:['PDF para Texto','Todo o texto'],pdfToDocx:['PDF para DOCX','Texto em docx'],compressPdf:['Comprimir PDF','Menor tamanho'],watermarkPdf:['Marca d\'água PDF','Em cada página'],addPageNumbers:['Números de Página','Numerar'],imageFormatConverter:['Conversor HEIC','HEIC, JPEG, PNG, WebP'],svgConverter:['Conversor SVG','SVG ↔ PNG/JPG/WebP'],imageToSvg:['Imagem para SVG','Vetorizar'],compressImage:['Comprimir Imagem','JPEG/PNG/WebP'],imageResize:['Redimensionar','Dimensões'],watermarkImage:['Marca d\'água em Imagem','Texto'],removeBg:['Remover Fundo','IA'],docxToPdf:['DOCX para PDF','Básico'],textToPdf:['Texto para PDF','TXT → PDF'],markdownToPdf:['Markdown para PDF','Renderizar'],markdownToHtml:['Markdown para HTML','HTML'],docEditor:['Editor de Documentos','Tipo Word'],xlsxToCsv:['Excel para CSV','Cada planilha'],csvToXlsx:['CSV para Excel','CSV → XLSX'],csvToJson:['CSV para JSON','Array JSON'],base64Tool:['Base64 Codec','Cod/decod'],base32Tool:['Base32 Codec','Cod/decod'],textToBinary:['Texto ↔ Binário','Texto ↔ bits'],textToUnicode:['Texto ↔ Unicode','Escapes'],textToHex:['Texto ↔ Hex','Bytes'],sha256Tool:['SHA-256','Hash'],jwtTool:['JWT Decoder','JWT cod/decod'],textToSpeech:['Texto para Fala','Ler em voz alta com vozes Google'],passwordGenerator:['Gerador de Senhas','Fortes'],qrCodeGenerator:['QR Code','Links → QR'],barcodeGenerator:['Código de Barras','CODE128, EAN, UPC'],randomPicker:['Aleatório','Nome aleatório'],pomodoroTimer:['Pomodoro','25min foco, 5min pausa'],uuidGenerator:['UUID Generator','UUID v4 em massa'],screenCalculator:['Calculadora de Tela','Resolução'],unitConverter:['Conversor de Unidades','Comprimento, velocidade, peso'],mp4ToMp3:['MP4 para MP3','Extrair áudio'],docxToCsv:['Word para CSV','Extrair tabelas de DOCX'],csvToDocx:['CSV para Word','Criar tabela DOCX de CSV'],docxToTxt:['Word para Texto','Extrair texto de DOCX'],docxToImage:['Word para Imagem','Renderizar DOCX como imagem'],imageToDocx:['Imagem para Word','Inserir imagens em DOCX'],audioNoiseRemover:['Remover Ruído','Remover ruído de fundo'],jsCompress:['Compressor JavaScript','Minificar código JS'],htmlCompress:['Compressor HTML','Minificar código HTML'],cssCompress:['Compressor CSS','Minificar código CSS'],htmlMixedCompress:['Compressor HTML Misto','HTML+CSS+JS juntos'],pptxToPdf:['PPTX para PDF','PowerPoint para PDF'],pdfToPptx:['PDF para PPTX','PDF para PowerPoint'],pptxToImages:['PPTX para Imagens','Slides como PNG/JPG'],imagesToPptx:['Imagens para PPTX','PowerPoint a partir de imagens']}
 },
 es:{
 homeTagline:'Herramientas de navegador privadas gratuitas. <strong>48 herramientas.</strong>',
@@ -685,8 +687,8 @@ errGeneric:'Algo salió mal',errLib:'Error al cargar biblioteca',errFile:'Tipo d
 pwaTitle:'Instalar PrivateShift',pwaDesc:'Funciona offline — todas las herramientas en caché.',pwaDismiss:'Ahora no',
 copy:'Copiar',copied:'Copiado',clear:'Limpiar',generate:'Generar',start:'Iniciar',pause:'Pausar',reset:'Reiniciar',pick:'Elegir',calculate:'Calcular',convert:'Convertir',encode:'Codificar',decode:'Decodificar',hash:'Hash',render:'Renderizar',play:'Reproducir',stop:'Parar',
 categories:{pdf:'PDF',image:'Imagen',document:'Documento',create:'Crear',spreadsheet:'Hoja',encoding:'Codificación',crypto:'Cripto',utilities:'Utilidades'},
-catDesc:{pdf:'Unir, dividir, rotar, comprimir, marca de agua.',image:'HEIC, SVG, imagen a SVG, comprimir, redimensionar, marca de agua, eliminar fondo.',document:'DOCX, TXT, Markdown → PDF o HTML. Word ↔ CSV, Word → Texto/Imagen, Imagen → Word.',create:'Editor de documentos. Export PDF, DOCX, PNG.',spreadsheet:'Excel ↔ CSV ↔ JSON.',encoding:'Base64, Base32, Binario, Unicode, Hex.',crypto:'SHA-256 y JWT.',utilities:'UUID, contraseña, QR, código de barras, MP4 a MP3, TTS, Pomodoro, eliminar ruido de audio.'},
-tools:{mergePdf:['Unir PDFs','Varios PDFs'],splitPdf:['Dividir PDF','Extraer páginas'],rotatePdf:['Rotar PDF','90/180/270°'],imagesToPdf:['Imágenes a PDF','Un solo PDF'],pdfToImages:['PDF a Imágenes','Páginas PNG/JPG'],pdfToText:['PDF a Texto','Todo el texto'],pdfToDocx:['PDF a DOCX','Texto en docx'],compressPdf:['Comprimir PDF','Menor tamaño'],watermarkPdf:['Marca de agua PDF','Cada página'],addPageNumbers:['Números de Página','Numerar'],imageFormatConverter:['Conversor HEIC','HEIC, JPEG, PNG, WebP'],svgConverter:['Conversor SVG','SVG ↔ PNG/JPG/WebP'],imageToSvg:['Imagen a SVG','Vectorizar'],compressImage:['Comprimir Imagen','JPEG/PNG/WebP'],imageResize:['Redimensionar','Dimensiones'],watermarkImage:['Marca de agua Imagen','Texto'],removeBg:['Eliminar Fondo','IA'],docxToPdf:['DOCX a PDF','Básico'],textToPdf:['Texto a PDF','TXT → PDF'],markdownToPdf:['Markdown a PDF','Renderizar'],markdownToHtml:['Markdown a HTML','HTML'],docEditor:['Editor de Documentos','Tipo Word'],xlsxToCsv:['Excel a CSV','Cada hoja'],csvToXlsx:['CSV a Excel','CSV → XLSX'],csvToJson:['CSV a JSON','Array JSON'],base64Tool:['Base64 Codec','Cod/decod'],base32Tool:['Base32 Codec','Cod/decod'],textToBinary:['Texto ↔ Binario','Texto ↔ bits'],textToUnicode:['Texto ↔ Unicode','Escapes'],textToHex:['Texto ↔ Hex','Bytes'],sha256Tool:['SHA-256','Hash'],jwtTool:['JWT Decoder','JWT cod/decod'],textToSpeech:['Texto a Voz','Leer en voz alta'],passwordGenerator:['Generador de Contraseñas','Fuertes'],qrCodeGenerator:['Código QR','Enlaces → QR'],barcodeGenerator:['Código de Barras','CODE128, EAN, UPC'],randomPicker:['Aleatorio','Nombre aleatorio'],pomodoroTimer:['Pomodoro','25min enfoque, 5min descanso'],uuidGenerator:['UUID Generator','UUID v4 masivo'],screenCalculator:['Calculadora de Pantalla','Resolución'],unitConverter:['Convertidor de Unidades','Longitud, velocidad, peso'],mp4ToMp3:['MP4 a MP3','Extraer audio'],docxToCsv:['Word a CSV','Extraer tablas de DOCX'],csvToDocx:['CSV a Word','Crear tabla DOCX desde CSV'],docxToTxt:['Word a Texto','Extraer texto de DOCX'],docxToImage:['Word a Imagen','Renderizar DOCX como imagen'],imageToDocx:['Imagen a Word','Insertar imágenes en DOCX'],audioNoiseRemover:['Eliminar Ruido','Quitar ruido de fondo']}
+catDesc:{pdf:'Unir, dividir, rotar, comprimir, marca de agua.',image:'HEIC, SVG, imagen a SVG, comprimir, redimensionar, marca de agua, eliminar fondo.',document:'DOCX, TXT, Markdown → PDF o HTML. Word ↔ CSV, Word → Texto/Imagen, Imagen → Word, PPTX ↔ PDF/Imágenes.',create:'Editor de documentos. Export PDF, DOCX, PNG.',spreadsheet:'Excel ↔ CSV ↔ JSON.',encoding:'Base64, Base32, Binario, Unicode, Hex. Minificador JS/HTML/CSS.',crypto:'SHA-256 y JWT.',utilities:'UUID, contraseña, QR, código de barras, MP4 a MP3, TTS, Pomodoro, eliminar ruido de audio.'},
+tools:{mergePdf:['Unir PDFs','Varios PDFs'],splitPdf:['Dividir PDF','Extraer páginas'],rotatePdf:['Rotar PDF','90/180/270°'],imagesToPdf:['Imágenes a PDF','Un solo PDF'],pdfToImages:['PDF a Imágenes','Páginas PNG/JPG'],pdfToText:['PDF a Texto','Todo el texto'],pdfToDocx:['PDF a DOCX','Texto en docx'],compressPdf:['Comprimir PDF','Menor tamaño'],watermarkPdf:['Marca de agua PDF','Cada página'],addPageNumbers:['Números de Página','Numerar'],imageFormatConverter:['Conversor HEIC','HEIC, JPEG, PNG, WebP'],svgConverter:['Conversor SVG','SVG ↔ PNG/JPG/WebP'],imageToSvg:['Imagen a SVG','Vectorizar'],compressImage:['Comprimir Imagen','JPEG/PNG/WebP'],imageResize:['Redimensionar','Dimensiones'],watermarkImage:['Marca de agua Imagen','Texto'],removeBg:['Eliminar Fondo','IA'],docxToPdf:['DOCX a PDF','Básico'],textToPdf:['Texto a PDF','TXT → PDF'],markdownToPdf:['Markdown a PDF','Renderizar'],markdownToHtml:['Markdown a HTML','HTML'],docEditor:['Editor de Documentos','Tipo Word'],xlsxToCsv:['Excel a CSV','Cada hoja'],csvToXlsx:['CSV a Excel','CSV → XLSX'],csvToJson:['CSV a JSON','Array JSON'],base64Tool:['Base64 Codec','Cod/decod'],base32Tool:['Base32 Codec','Cod/decod'],textToBinary:['Texto ↔ Binario','Texto ↔ bits'],textToUnicode:['Texto ↔ Unicode','Escapes'],textToHex:['Texto ↔ Hex','Bytes'],sha256Tool:['SHA-256','Hash'],jwtTool:['JWT Decoder','JWT cod/decod'],textToSpeech:['Texto a Voz','Leer en voz alta con voces Google'],passwordGenerator:['Generador de Contraseñas','Fuertes'],qrCodeGenerator:['Código QR','Enlaces → QR'],barcodeGenerator:['Código de Barras','CODE128, EAN, UPC'],randomPicker:['Aleatorio','Nombre aleatorio'],pomodoroTimer:['Pomodoro','25min enfoque, 5min descanso'],uuidGenerator:['UUID Generator','UUID v4 masivo'],screenCalculator:['Calculadora de Pantalla','Resolución'],unitConverter:['Convertidor de Unidades','Longitud, velocidad, peso'],mp4ToMp3:['MP4 a MP3','Extraer audio'],docxToCsv:['Word a CSV','Extraer tablas de DOCX'],csvToDocx:['CSV a Word','Crear tabla DOCX desde CSV'],docxToTxt:['Word a Texto','Extraer texto de DOCX'],docxToImage:['Word a Imagen','Renderizar DOCX como imagen'],imageToDocx:['Imagen a Word','Insertar imágenes en DOCX'],audioNoiseRemover:['Eliminar Ruido','Quitar ruido de fondo'],jsCompress:['Compresor JavaScript','Minificar código JS'],htmlCompress:['Compresor HTML','Minificar código HTML'],cssCompress:['Compresor CSS','Minificar código CSS'],htmlMixedCompress:['Compresor HTML Mixto','HTML+CSS+JS juntos'],pptxToPdf:['PPTX a PDF','PowerPoint a PDF'],pdfToPptx:['PDF a PPTX','PDF a PowerPoint'],pptxToImages:['PPTX a Imágenes','Diapositivas como PNG/JPG'],imagesToPptx:['Imágenes a PPTX','PowerPoint desde imágenes']}
 }
 };
 
@@ -713,7 +715,8 @@ qrcodejs:'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',
 htmlDocx:'https://cdn.jsdelivr.net/npm/html-docx-js@0.3.1/dist/html-docx.js',
 heic2any:'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js',
 jsbarcode:'https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js',
-jsZip:'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'
+jsZip:'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
+pptxgen:'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js'
 };
 var libCache={};
 
@@ -846,25 +849,193 @@ async function pImageToDocx(files,opts,cb){await ensureLib('docx');var dx=window
 
 async function pAudioNoiseRemover(files,opts,cb){await ensureLib('noizesly');if(!window.NoizeslyEngine)throw new Error('Noizesly');var results=[];var totalFiles=files.length;for(var i=0;i<totalFiles;i++){var f=files[i];var fi=i;var r=await new Promise(function(resolve,reject){var e=new window.NoizeslyEngine({chunkSeconds:30,maxWorkers:2});var done=false;e.on('progress',function(p){if(done)return;cb((fi+(p.percent||0)/100)/totalFiles);});e.on('complete',function(r){if(done)return;done=true;var name=(r.info&&r.info.outputName)||outName(f.name,'wav');resolve({blob:r.wavBlob,filename:name});});e.on('error',function(err){if(done)return;done=true;reject(new Error((err&&err.message)||'Noize error'));});try{e.process(f);}catch(err){if(!done){done=true;reject(err);}}});results.push(r);}cb(1);return results;}
 
+function minifyJSCode(code){
+var out='',i=0,len=code.length,inStr=null,lineC=false,blockC=false;
+while(i<len){
+var c=code[i],n=code[i+1];
+if(lineC){if(c==='\n'){lineC=false;out+='\n';}i++;continue;}
+if(blockC){if(c==='*'&&n==='/'){blockC=false;i+=2;continue;}i++;continue;}
+if(inStr){if(c==='\\'){out+=c+(n||'');i+=2;continue;}if(c===inStr)inStr=null;out+=c;i++;continue;}
+if(c==='/'&&n==='/'){lineC=true;i+=2;continue;}
+if(c==='/'&&n==='*'){blockC=true;i+=2;continue;}
+if(c==='"'||c==="'"||c==='`'){inStr=c;out+=c;i++;continue;}
+out+=c;i++;
+}
+return out.split('\n').map(function(l){return l.replace(/[ \t]+/g,' ').trim();}).filter(function(l){return l.length>0;}).join('\n');
+}
+
+function minifyHTMLCode(code){
+return code.replace(/<!--[\s\S]*?-->/g,'').replace(/>\s+</g,'><').split('\n').map(function(l){return l.trim();}).filter(function(l){return l.length>0;}).join('');
+}
+
+function minifyCSSCode(code){
+return code.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\s+/g,' ').replace(/\s*([{}:;,>~+])\s*/g,'$1').replace(/;}/g,'}').trim();
+}
+
+function minifyMixedCode(code){
+code=code.replace(/(<script[^>]*>)([\s\S]*?)(<\/script>)/gi,function(m,o,b,cl){return o+minifyJSCode(b)+cl;});
+code=code.replace(/(<style[^>]*>)([\s\S]*?)(<\/style>)/gi,function(m,o,b,cl){return o+minifyCSSCode(b)+cl;});
+return minifyHTMLCode(code);
+}
+
+function renderCodeCompressor(c,type){
+var config={
+js:{ext:'js',ph:'Paste JavaScript code here…',accept:'.js,.mjs,text/javascript',fn:minifyJSCode},
+html:{ext:'html',ph:'Paste HTML code here…',accept:'.html,.htm,text/html',fn:minifyHTMLCode},
+css:{ext:'css',ph:'Paste CSS code here…',accept:'.css,text/css',fn:minifyCSSCode},
+mixed:{ext:'html',ph:'Paste HTML with inline CSS/JS…',accept:'.html,.htm,text/html',fn:minifyMixedCode}
+}[type];
+c.innerHTML='<div class="ps-field" style="max-width:220px"><label>Source</label><select id="cc-src"><option value="paste">Paste text</option><option value="file">Upload file</option></select></div>'
++'<textarea class="ps-ta" id="cc-in" placeholder="'+esc(config.ph)+'" style="margin-top:10px;min-height:180px"></textarea>'
++'<div id="cc-file-wrap" style="margin-top:10px" hidden><input type="file" id="cc-file" accept="'+config.accept+'" style="width:100%;font-size:13px"></div>'
++'<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">'
++'<button class="ps-icb" id="cc-run"><i class="fa-solid fa-compress"></i> Compress</button>'
++'<button class="ps-bs" id="cc-copy">'+esc(L().copy)+'</button>'
++'<button class="ps-bs" id="cc-download"><i class="fa-solid fa-download"></i> Download</button>'
++'<button class="ps-bs" id="cc-clear">'+esc(L().clear)+'</button>'
++'</div>'
++'<div class="ps-out" id="cc-out" style="margin-top:14px;min-height:180px"></div>';
+var srcSel=$('cc-src'),inp=$('cc-in'),fileWrap=$('cc-file-wrap'),fileInp=$('cc-file'),run=$('cc-run'),copy=$('cc-copy'),dl=$('cc-download'),clear=$('cc-clear'),out=$('cc-out');
+srcSel.addEventListener('change',function(){
+if(this.value==='file'){fileWrap.hidden=false;inp.style.display='none';}
+else{fileWrap.hidden=true;inp.style.display='';}
+});
+fileInp.addEventListener('change',function(){
+var f=this.files[0];if(!f)return;
+if(f.size>20e6){showToast(L().errBig,'err');this.value='';return;}
+var r=new FileReader();r.onload=function(){inp.value=r.result;};r.readAsText(f);this.value='';
+});
+run.addEventListener('click',function(){
+var t=inp.value;
+if(!t){showToast(L().errNoText,'err');return;}
+try{
+var before=t.length,result=config.fn(t),after=result.length;
+out.textContent=result;
+var saved=before>0?Math.round((1-after/before)*100):0;
+showToast('Compressed: '+before+' → '+after+' bytes ('+saved+'% smaller)','ok');
+}catch(e){out.textContent='';showToast(L().errGeneric+': '+(e.message||''),'err');}
+});
+copy.addEventListener('click',function(){if(!out.textContent){showToast(L().errNoText,'err');return;}copyText(out.textContent,this);});
+dl.addEventListener('click',function(){if(!out.textContent){showToast(L().errNoText,'err');return;}dlBlob(new Blob([out.textContent],{type:'text/plain'}),'compressed.'+config.ext);});
+clear.addEventListener('click',function(){inp.value='';out.textContent='';});
+}
+
+async function pPptxToPdf(files,opts,cb){
+var f=files[0];
+await ensureLib('jsZip');
+var JSZip=window.JSZip;if(!JSZip)throw new Error('JSZip');
+cb(0.1);
+var zip=await JSZip.loadAsync(f);cb(0.2);
+var slideEntries=[];
+zip.forEach(function(path,entry){
+var m=path.match(/^ppt\/slides\/slide(\d+)\.xml$/);
+if(m)slideEntries.push({num:parseInt(m[1],10),entry:entry});
+});
+slideEntries.sort(function(a,b){return a.num-b.num;});
+if(!slideEntries.length)throw new Error('No slides');
+var A_NS='http://schemas.openxmlformats.org/drawingml/2006/main';
+var slides=[];
+for(var i=0;i<slideEntries.length;i++){
+var xml=await slideEntries[i].entry.async('text');
+var doc=new DOMParser().parseFromString(xml,'text/xml');
+var tEls=doc.getElementsByTagNameNS(A_NS,'t');
+var parts=[];
+for(var j=0;j<tEls.length;j++){if(tEls[j].textContent)parts.push(tEls[j].textContent);}
+slides.push(parts.join(' '));
+cb(0.2+((i+1)/slideEntries.length)*0.5);
+}
+await ensureLib('jspdf');
+var jsPDF=window.jspdf&&window.jspdf.jsPDF;if(!jsPDF)throw new Error('jsPDF');
+var pdf=new jsPDF('l','mm','a4');
+var pw=pdf.internal.pageSize.getWidth(),ph=pdf.internal.pageSize.getHeight(),m=20,mw=pw-m*2;
+for(var s=0;s<slides.length;s++){
+if(s>0)pdf.addPage();
+pdf.setFontSize(16);pdf.text('Slide '+(s+1),m,m+10);
+pdf.setFontSize(11);
+var lines=pdf.splitTextToSize(slides[s]||'(empty slide)',mw);
+var y=m+22;
+for(var k=0;k<lines.length;k++){if(y>ph-m){pdf.addPage();y=m;}pdf.text(lines[k],m,y);y+=6;}
+cb(0.7+((s+1)/slides.length)*0.25);
+}
+cb(1);
+return [{blob:pdf.output('blob'),filename:outName(f.name,'pdf')}];
+}
+
+async function pPdfToPptx(files,opts,cb){
+var f=files[0];
+var pdfjs=await getPdfJs();
+var buf=await f.arrayBuffer();
+var pdf=await pdfjs.getDocument({data:buf}).promise;
+cb(0.15);
+var slideTexts=[];
+for(var i=1;i<=pdf.numPages;i++){
+var page=await pdf.getPage(i);
+var content=await page.getTextContent();
+slideTexts.push(content.items.map(function(it){return it.str;}).join(' '));
+cb(0.15+(i/pdf.numPages)*0.5);
+}
+await ensureLib('pptxgen');
+var PptxGenJS=window.PptxGenJS;if(!PptxGenJS)throw new Error('PptxGenJS');
+var pptx=new PptxGenJS();pptx.layout='LAYOUT_WIDE';
+for(var j=0;j<slideTexts.length;j++){
+var slide=pptx.addSlide();
+slide.addText('Slide '+(j+1),{x:0.5,y:0.3,w:12,h:0.5,fontSize:24,bold:true,color:'333333'});
+slide.addText(slideTexts[j]||'(empty)',{x:0.5,y:1.2,w:12,h:5.5,fontSize:14,color:'000000'});
+cb(0.65+((j+1)/slideTexts.length)*0.3);
+}
+var blob=await pptx.write({outputType:'blob'});
+cb(1);
+return [{blob:blob,filename:outName(f.name,'pptx')}];
+}
+
+async function pPptxToImages(files,opts,cb){
+cb(0.05);
+var pdfResults=await pPptxToPdf(files,{},function(p){cb(p*0.4);});
+cb(0.4);
+var fakeName=outName(files[0].name,'pdf');
+var fakeFile=new File([pdfResults[0].blob],fakeName,{type:'application/pdf'});
+var imgResults=await pPdfToImg([fakeFile],opts,function(p){cb(0.4+p*0.6);});
+cb(1);
+return imgResults;
+}
+
+async function pImagesToPptx(files,opts,cb){
+await ensureLib('pptxgen');
+var PptxGenJS=window.PptxGenJS;if(!PptxGenJS)throw new Error('PptxGenJS');
+var pptx=new PptxGenJS();pptx.layout='LAYOUT_WIDE';
+var pw=13.333,ph=7.5;
+for(var i=0;i<files.length;i++){
+var dataUrl=await new Promise(function(res,rej){
+var r=new FileReader();r.onload=function(){res(r.result);};r.onerror=rej;r.readAsDataURL(files[i]);
+});
+var slide=pptx.addSlide();
+slide.addImage({data:dataUrl,x:0.5,y:0.5,w:pw-1,h:ph-1,sizing:{type:'contain',w:pw-1,h:ph-1}});
+cb((i+1)/files.length);
+}
+var blob=await pptx.write({outputType:'blob'});
+cb(1);
+return [{blob:blob,filename:outName(files[0].name,'pptx')}];
+}
+
 var CATS=PS.CATEGORIES;
 var CAT_TOOLS=PS.CATEGORY_TOOLS;
 
 var TOOLS={
-imageFormatConverter:{kind:'file',accept:'image/heic,image/heif,.heic,.heif,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp',multiple:false,opts:[{id:'format',type:'select',options:[{value:'image/jpeg',label:'JPEG'},{value:'image/png',label:'PNG'},{value:'image/webp',label:'WebP'}],value:'image/jpeg',label:'optFormat'},{id:'quality',type:'range',min:40,max:95,step:5,value:85,suffix:'%',label:'optQuality'}],proc:pImageFormat},
-svgConverter:{kind:'file',accept:'.svg,image/svg+xml,image/png,image/jpeg,image/webp',multiple:false,opts:[{id:'format',type:'select',options:[{value:'image/png',label:'PNG'},{value:'image/jpeg',label:'JPEG'},{value:'image/webp',label:'WebP'}],value:'image/png',label:'optFormat'},{id:'quality',type:'range',min:40,max:95,step:5,value:85,suffix:'%',label:'optQuality'}],proc:pSvgConv},
-imageToSvg:{kind:'file',accept:'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp',multiple:true,opts:[{id:'maxRes',type:'select',options:[{value:'480',label:'480 px'},{value:'720',label:'720 px'},{value:'1080',label:'1080 px'},{value:'1440',label:'1440 px'}],value:'720',label:'optMaxRes'},{id:'quantize',type:'select',options:[{value:'16',label:'16 colors'},{value:'32',label:'32 colors'},{value:'48',label:'48 colors'},{value:'64',label:'64 colors'}],value:'32',label:'optQuantize'}],proc:pImageToSvg},
-compressImage:{kind:'file',accept:'image/jpeg,image/png,image/webp',multiple:false,opts:[{id:'quality',type:'range',min:40,max:95,step:5,value:70,suffix:'%',label:'optQuality'}],proc:pCompressImg},
-imageResize:{kind:'file',accept:'image/jpeg,image/png,image/webp',multiple:false,opts:[{id:'width',type:'select',options:[{value:'640',label:'640 px'},{value:'1280',label:'1280 px'},{value:'1920',label:'1920 px'},{value:'2560',label:'2560 px'}],value:'1920',label:'optWidth'}],proc:pResizeImg},
+imageFormatConverter:{kind:'file',accept:'image/heic,image/heif,.heic,.heif,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp',multiple:false,opts:[{id:'format',type:'select',options:[{value:'image/jpeg',label:'JPEG'},{value:'image/png',label:'PNG'},{value:'image/webp',label:'WebP'}],value:'image/jpeg',label:'optFormat'},{id:'quality',type:'select',options:[{value:'40',label:'Low (40%)'},{value:'65',label:'Medium (65%)'},{value:'80',label:'High (80%)'},{value:'95',label:'Extreme (95%)'}],value:'80',label:'optQuality'}],proc:pImageFormat},
+svgConverter:{kind:'file',accept:'.svg,image/svg+xml,image/png,image/jpeg,image/webp',multiple:false,opts:[{id:'format',type:'select',options:[{value:'image/png',label:'PNG'},{value:'image/jpeg',label:'JPEG'},{value:'image/webp',label:'WebP'}],value:'image/png',label:'optFormat'},{id:'quality',type:'select',options:[{value:'40',label:'Low (40%)'},{value:'65',label:'Medium (65%)'},{value:'80',label:'High (80%)'},{value:'95',label:'Extreme (95%)'}],value:'80',label:'optQuality'}],proc:pSvgConv},
+imageToSvg:{kind:'file',accept:'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp',multiple:true,opts:[{id:'maxRes',type:'select',options:[{value:'480',label:'Low (480px)'},{value:'720',label:'Medium (720px)'},{value:'1080',label:'High (1080px)'},{value:'1440',label:'Extreme (1440px)'}],value:'720',label:'optMaxRes'},{id:'quantize',type:'select',options:[{value:'16',label:'Low (16 colors)'},{value:'32',label:'Medium (32 colors)'},{value:'48',label:'High (48 colors)'},{value:'64',label:'Extreme (64 colors)'}],value:'32',label:'optQuantize'}],proc:pImageToSvg},
+compressImage:{kind:'file',accept:'image/jpeg,image/png,image/webp',multiple:false,opts:[{id:'quality',type:'select',options:[{value:'40',label:'Low (40%)'},{value:'65',label:'Medium (65%)'},{value:'80',label:'High (80%)'},{value:'95',label:'Extreme (95%)'}],value:'65',label:'optQuality'}],proc:pCompressImg},
+imageResize:{kind:'file',accept:'image/jpeg,image/png,image/webp',multiple:false,opts:[{id:'width',type:'select',options:[{value:'640',label:'Low (640px)'},{value:'1280',label:'Medium (1280px)'},{value:'1920',label:'High (1920px)'},{value:'2560',label:'Extreme (2560px)'}],value:'1280',label:'optWidth'}],proc:pResizeImg},
 watermarkImage:{kind:'file',accept:'image/jpeg,image/png,image/webp',multiple:false,opts:[{id:'text',type:'text',value:'',placeholder:'© name',label:'optText'}],proc:pWatermarkImg},
 removeBg:{kind:'file',accept:'image/jpeg,image/png,image/webp',multiple:true,opts:[],proc:pRemoveBg},
 mergePdf:{kind:'file',accept:'application/pdf,.pdf',multiple:true,opts:[],proc:pMergePdf},
 splitPdf:{kind:'file',accept:'application/pdf,.pdf',multiple:false,opts:[{id:'pages',type:'text',value:'',placeholder:'1-3,5',label:'optPages'}],proc:pSplitPdf},
 rotatePdf:{kind:'file',accept:'application/pdf,.pdf',multiple:false,opts:[{id:'angle',type:'select',options:[{value:'90',label:'90°'},{value:'180',label:'180°'},{value:'270',label:'270°'}],value:'90',label:'optAngle'}],proc:pRotatePdf},
 imagesToPdf:{kind:'file',accept:'image/jpeg,image/png,.jpg,.jpeg,.png',multiple:true,opts:[],proc:pImagesToPdf},
-pdfToImages:{kind:'file',accept:'application/pdf,.pdf',multiple:false,opts:[{id:'format',type:'select',options:[{value:'image/png',label:'PNG'},{value:'image/jpeg',label:'JPEG'}],value:'image/png',label:'optFormat'},{id:'scale',type:'select',options:[{value:'1',label:'1x'},{value:'2',label:'2x'},{value:'3',label:'3x'}],value:'2',label:'optScale'}],proc:pPdfToImg},
+pdfToImages:{kind:'file',accept:'application/pdf,.pdf',multiple:false,opts:[{id:'format',type:'select',options:[{value:'image/png',label:'PNG'},{value:'image/jpeg',label:'JPEG'}],value:'image/png',label:'optFormat'},{id:'scale',type:'select',options:[{value:'1',label:'Low (1x)'},{value:'1.5',label:'Medium (1.5x)'},{value:'2',label:'High (2x)'},{value:'3',label:'Extreme (3x)'}],value:'2',label:'optScale'}],proc:pPdfToImg},
 pdfToText:{kind:'file',accept:'application/pdf,.pdf',multiple:false,opts:[],proc:pPdfToText},
 pdfToDocx:{kind:'file',accept:'application/pdf,.pdf',multiple:false,opts:[],proc:pPdfToDocx},
-compressPdf:{kind:'file',accept:'application/pdf,.pdf',multiple:false,opts:[{id:'quality',type:'range',min:30,max:85,step:5,value:60,suffix:'%',label:'optQuality'},{id:'scale',type:'select',options:[{value:'1',label:'1x'},{value:'1.5',label:'1.5x'},{value:'2',label:'2x'}],value:'1.5',label:'optScale'}],proc:pCompressPdf},
+compressPdf:{kind:'file',accept:'application/pdf,.pdf',multiple:false,opts:[{id:'quality',type:'select',options:[{value:'30',label:'Low (30%)'},{value:'50',label:'Medium (50%)'},{value:'65',label:'High (65%)'},{value:'85',label:'Extreme (85%)'}],value:'50',label:'optQuality'},{id:'scale',type:'select',options:[{value:'1',label:'Low (1x)'},{value:'1.5',label:'Medium (1.5x)'},{value:'2',label:'High (2x)'},{value:'2.5',label:'Extreme (2.5x)'}],value:'1.5',label:'optScale'}],proc:pCompressPdf},
 watermarkPdf:{kind:'file',accept:'application/pdf,.pdf',multiple:false,opts:[{id:'text',type:'text',value:'CONFIDENTIAL',placeholder:'CONFIDENTIAL',label:'optText'}],proc:pWatermarkPdf},
 addPageNumbers:{kind:'file',accept:'application/pdf,.pdf',multiple:false,opts:[{id:'position',type:'select',options:[{value:'bc',label:'Bottom center'},{value:'br',label:'Bottom right'},{value:'bl',label:'Bottom left'},{value:'tc',label:'Top center'}],value:'bc',label:'optPosition'},{id:'style',type:'select',options:[{value:'n',label:'1, 2, 3'},{value:'page',label:'Page 1'},{value:'of',label:'1 of N'},{value:'pageof',label:'Page 1 of N'}],value:'of',label:'optStyle'}],proc:pAddPageNum},
 docxToPdf:{kind:'file',accept:'.docx',multiple:false,opts:[],proc:pDocxToPdf},
@@ -876,20 +1047,28 @@ xlsxToCsv:{kind:'file',accept:'.xlsx,.xls,application/vnd.openxmlformats-officed
 csvToXlsx:{kind:'file',accept:'.csv,text/csv',multiple:false,opts:[],proc:pCsvToXlsx},
 csvToJson:{kind:'file',accept:'.csv,text/csv',multiple:false,opts:[],proc:pCsvToJson},
 base64Tool:{kind:'inline'},base32Tool:{kind:'inline'},textToBinary:{kind:'inline'},textToUnicode:{kind:'inline'},textToHex:{kind:'inline'},sha256Tool:{kind:'inline'},jwtTool:{kind:'inline'},textToSpeech:{kind:'inline'},passwordGenerator:{kind:'inline'},qrCodeGenerator:{kind:'inline'},barcodeGenerator:{kind:'inline'},randomPicker:{kind:'inline'},pomodoroTimer:{kind:'inline'},uuidGenerator:{kind:'inline'},screenCalculator:{kind:'inline'},unitConverter:{kind:'inline'},
-mp4ToMp3:{kind:'file',accept:'video/mp4,.mp4,audio/mp4',multiple:true,opts:[{id:'bitrate',type:'select',options:[{value:'128k',label:'128 kbps'},{value:'192k',label:'192 kbps'},{value:'320k',label:'320 kbps'}],value:'192k',label:'optBitrate'}],proc:pMp4ToMp3},
+mp4ToMp3:{kind:'file',accept:'video/mp4,.mp4,audio/mp4',multiple:true,opts:[{id:'bitrate',type:'select',options:[{value:'128',label:'Low (128 kbps)'},{value:'192',label:'Medium (192 kbps)'},{value:'256',label:'High (256 kbps)'},{value:'320',label:'Extreme (320 kbps)'}],value:'192',label:'optBitrate'}],proc:pMp4ToMp3},
 docxToCsv:{kind:'file',accept:'.docx',multiple:false,opts:[],proc:pDocxToCsv},
 csvToDocx:{kind:'file',accept:'.csv,text/csv',multiple:false,opts:[],proc:pCsvToDocx},
 docxToTxt:{kind:'file',accept:'.docx',multiple:false,opts:[],proc:pDocxToTxt},
 docxToImage:{kind:'file',accept:'.docx',multiple:false,opts:[{id:'format',type:'select',options:[{value:'image/png',label:'PNG'},{value:'image/jpeg',label:'JPEG'}],value:'image/png',label:'optFormat'}],proc:pDocxToImage},
 imageToDocx:{kind:'file',accept:'image/jpeg,image/png,image/webp,image/gif,image/bmp,.jpg,.jpeg,.png,.webp,.gif,.bmp',multiple:true,opts:[],proc:pImageToDocx},
-audioNoiseRemover:{kind:'file',accept:'audio/mpeg,audio/wav,audio/x-wav,audio/wave,audio/mp4,audio/x-m4a,audio/m4a,audio/ogg,audio/webm,audio/aac,audio/flac,audio/x-flac,.mp3,.wav,.m4a,.ogg,.oga,.webm,.aac,.flac',multiple:true,opts:[],proc:pAudioNoiseRemover}
+audioNoiseRemover:{kind:'file',accept:'audio/mpeg,audio/wav,audio/x-wav,audio/wave,audio/mp4,audio/x-m4a,audio/m4a,audio/ogg,audio/webm,audio/aac,audio/flac,audio/x-flac,.mp3,.wav,.m4a,.ogg,.oga,.webm,.aac,.flac',multiple:true,opts:[],proc:pAudioNoiseRemover},
+jsCompress:{kind:'inline'},
+htmlCompress:{kind:'inline'},
+cssCompress:{kind:'inline'},
+htmlMixedCompress:{kind:'inline'},
+pptxToPdf:{kind:'file',accept:'.pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation',multiple:false,opts:[],proc:pPptxToPdf},
+pdfToPptx:{kind:'file',accept:'.pdf,application/pdf',multiple:false,opts:[],proc:pPdfToPptx},
+pptxToImages:{kind:'file',accept:'.pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation',multiple:false,opts:[{id:'format',type:'select',options:[{value:'image/png',label:'PNG'},{value:'image/jpeg',label:'JPEG'}],value:'image/png',label:'optFormat'},{id:'scale',type:'select',options:[{value:'1',label:'Low (1x)'},{value:'1.5',label:'Medium (1.5x)'},{value:'2',label:'High (2x)'},{value:'3',label:'Extreme (3x)'}],value:'2',label:'optScale'}],proc:pPptxToImages},
+imagesToPptx:{kind:'file',accept:'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp',multiple:true,opts:[],proc:pImagesToPptx}
 };
 
-var MAX_BYTES={imageFormatConverter:100e6,svgConverter:5e6,imageToSvg:25e6,compressImage:50e6,imageResize:50e6,watermarkImage:50e6,removeBg:20e6,mergePdf:100e6,splitPdf:100e6,rotatePdf:100e6,imagesToPdf:100e6,pdfToImages:100e6,pdfToText:100e6,pdfToDocx:100e6,compressPdf:100e6,watermarkPdf:100e6,addPageNumbers:100e6,docxToPdf:30e6,textToPdf:10e6,markdownToPdf:10e6,markdownToHtml:10e6,xlsxToCsv:30e6,csvToXlsx:30e6,csvToJson:30e6,mp4ToMp3:200e6,docxToCsv:30e6,csvToDocx:30e6,docxToTxt:30e6,docxToImage:30e6,imageToDocx:50e6,audioNoiseRemover:200e6};
+var MAX_BYTES={imageFormatConverter:100e6,svgConverter:5e6,imageToSvg:25e6,compressImage:50e6,imageResize:50e6,watermarkImage:50e6,removeBg:20e6,mergePdf:100e6,splitPdf:100e6,rotatePdf:100e6,imagesToPdf:100e6,pdfToImages:100e6,pdfToText:100e6,pdfToDocx:100e6,compressPdf:100e6,watermarkPdf:100e6,addPageNumbers:100e6,docxToPdf:30e6,textToPdf:10e6,markdownToPdf:10e6,markdownToHtml:10e6,xlsxToCsv:30e6,csvToXlsx:30e6,csvToJson:30e6,mp4ToMp3:200e6,docxToCsv:30e6,csvToDocx:30e6,docxToTxt:30e6,docxToImage:30e6,imageToDocx:50e6,audioNoiseRemover:200e6,pptxToPdf:100e6,pdfToPptx:100e6,pptxToImages:100e6,imagesToPptx:100e6};
 
 (function(){
 if(!window.PS)return;
-var newTools={docxToCsv:'document',csvToDocx:'document',docxToTxt:'document',docxToImage:'document',imageToDocx:'document',audioNoiseRemover:'utilities'};
+var newTools={docxToCsv:'document',csvToDocx:'document',docxToTxt:'document',docxToImage:'document',imageToDocx:'document',audioNoiseRemover:'utilities',jsCompress:'encoding',htmlCompress:'encoding',cssCompress:'encoding',htmlMixedCompress:'encoding',pptxToPdf:'document',pdfToPptx:'document',pptxToImages:'document',imagesToPptx:'document'};
 if(CAT_TOOLS){
 Object.keys(newTools).forEach(function(id){
 var c=newTools[id];
@@ -1060,7 +1239,7 @@ fi.type='file';
 fi.id='fileInput';
 fi.hidden=true;
 fi.accept=tool.accept||'';
-fi.multiple=true;
+fi.multiple=(tool.multiple===true);
 wrap.appendChild(fi);
 var fl=document.createElement('ul');
 fl.className='ps-file-list';
@@ -1122,6 +1301,9 @@ opt.textContent=op.label;
 if(op.value===o.value)opt.selected=true;
 s.appendChild(opt);
 });
+s.addEventListener('change',function(){
+if(currentTool==='imageFormatConverter'||currentTool==='svgConverter')renderFiles();
+});
 w.appendChild(s);
 }else if(o.type==='range'){
 var r=document.createElement('input');
@@ -1168,7 +1350,7 @@ dz.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.pre
 dz.addEventListener('dragover',function(e){e.preventDefault();dz.classList.add('dragover');});
 dz.addEventListener('dragleave',function(){dz.classList.remove('dragover');});
 dz.addEventListener('drop',function(e){e.preventDefault();dz.classList.remove('dragover');var fs=[];if(e.dataTransfer&&e.dataTransfer.files){for(var i=0;i<e.dataTransfer.files.length;i++)fs.push(e.dataTransfer.files[i]);}handleFiles(fs);});
-fi.addEventListener('change',function(){var fs=[];for(var i=0;i<fi.files.length;i++)fs.push(fi.files[i]);handleFiles(fs);fi.value='';});
+fi.addEventListener('change',function(){var fs=[];for(var i=0;i<fi.files.length;i++)fs.push(fi.files[i]);fi.value='';setTimeout(function(){handleFiles(fs);},0);});
 $('processBtn').addEventListener('click',startProcess);
 }
 
@@ -1190,16 +1372,40 @@ function handleFiles(files){
 if(!currentTool)return;
 var max=MAX_BYTES[currentTool]||50e6;
 var tool=TOOLS[currentTool];
-var limit=currentTool==='removeBg'?RB_MAX:Infinity;
-var acc=0;
+var isMulti=tool.multiple===true;
+var limit=currentTool==='removeBg'?RB_MAX:(isMulti?1000:1);
+
+var newFiles=[];
 for(var i=0;i<files.length;i++){
-if(currentFiles.length>=limit){showToast('Max '+limit+' files','err');break;}
 var f=files[i];
 if(!accept(f,tool.accept)){showToast(L().errFile+': '+f.name,'err');continue;}
 if(f.size>max){showToast(L().errBig+': '+f.name,'err');continue;}
-currentFiles.push(f);
-acc++;
+var dupNew=false;
+for(var a=0;a<newFiles.length;a++){
+if(newFiles[a].name===f.name&&newFiles[a].size===f.size&&newFiles[a].lastModified===f.lastModified){dupNew=true;break;}
 }
+if(dupNew)continue;
+newFiles.push(f);
+}
+
+if(newFiles.length===0)return;
+
+var acc=0;
+if(!isMulti){
+currentFiles=[newFiles[0]];
+acc=1;
+}else{
+for(var j=0;j<newFiles.length;j++){
+if(currentFiles.length>=limit){showToast('Max '+limit+' files','err');break;}
+var nf=newFiles[j];
+var dup=false;
+for(var k=0;k<currentFiles.length;k++){
+if(currentFiles[k].name===nf.name&&currentFiles[k].size===nf.size&&currentFiles[k].lastModified===nf.lastModified){dup=true;break;}
+}
+if(!dup){currentFiles.push(nf);acc++;}
+}
+}
+
 if(acc>0){
 renderFiles();
 updateBtn();
@@ -1230,9 +1436,14 @@ else if(currentTool==='docxToTxt'){expected=outName(f.name,'txt');}
 else if(currentTool==='docxToImage'){var tf=opts.format||'image/png';expected=outName(f.name,tf==='image/jpeg'?'jpg':'png');}
 else if(currentTool==='imageToDocx'){expected=outName(f.name,'docx');}
 else if(currentTool==='audioNoiseRemover'){expected=outName(f.name,'wav');}
+else if(currentTool==='pptxToPdf'){expected=outName(f.name,'pdf');}
+else if(currentTool==='pdfToPptx'){expected=outName(f.name,'pptx');}
+else if(currentTool==='pptxToImages'){var pf=opts.format||'image/png';expected=outName(f.name,pf==='image/jpeg'?'jpg':'png');}
+else if(currentTool==='imagesToPptx'){expected=outName(f.name,'pptx');}
 li.innerHTML='<div style="flex:1;min-width:0"><div class="ps-file-name">'+esc(f.name)+'</div>'+(expected?'<div class="ps-file-expected">→ '+esc(L().willSaveAs)+' <b>'+esc(expected)+'</b></div>':'')+'</div><span class="ps-file-size">'+fmtB(f.size)+'</span><button class="ps-file-x" aria-label="Remove">×</button>';
 li.querySelector('.ps-file-x').addEventListener('click',function(){
-currentFiles.splice(idx,1);
+var realIdx=currentFiles.indexOf(f);
+if(realIdx>-1)currentFiles.splice(realIdx,1);
 renderFiles();
 updateBtn();
 $('resultPanel').hidden=true;
@@ -1265,7 +1476,8 @@ x.className='ps-rbthumb-x';
 x.textContent='×';
 x.setAttribute('aria-label','Remove file');
 x.addEventListener('click',function(){
-currentFiles.splice(idx,1);
+var realIdx=currentFiles.indexOf(f);
+if(realIdx>-1)currentFiles.splice(realIdx,1);
 renderFiles();
 updateBtn();
 renderRbGrid();
@@ -1512,30 +1724,35 @@ var inlineCleanup=null;
 function renderTTS(c){
 c.innerHTML='<textarea class="ps-ta" id="tts-in" placeholder="Type or paste text to speak…"></textarea>'
 +'<div class="ps-row" style="margin-top:12px">'
-+'<div class="ps-field"><label>Language</label><select id="tts-lang" aria-label="Language"></select></div>'
-+'<div class="ps-field" style="flex:2"><label>Voice (gender)</label><select id="tts-voice" aria-label="Voice"></select></div>'
++'<div class="ps-field"><label>Language</label><select id="tts-lang"></select></div>'
++'<div class="ps-field"><label>Gender</label><select id="tts-gender"><option value="all">All voices</option><option value="female">Female only</option><option value="male">Male only</option></select></div>'
 +'</div>'
-+'<div class="ps-field" style="margin-top:10px"><label>Speed</label><input type="range" id="tts-rate" min="0.5" max="2" step="0.1" value="1"><span class="ps-badge" id="tts-rate-v">1.0x</span></div>'
++'<div class="ps-field" style="margin-top:10px"><label>Voice</label><select id="tts-voice"></select></div>'
++'<div class="ps-row" style="margin-top:10px">'
++'<div class="ps-field"><label>Speed (0.5–2)</label><input type="number" id="tts-rate" value="1" min="0.5" max="2" step="0.1"></div>'
++'<div class="ps-field"><label>Pitch (0–2)</label><input type="number" id="tts-pitch" value="1" min="0" max="2" step="0.1"></div>'
++'</div>'
 +'<div class="ps-row" style="margin-top:12px">'
-+'<button class="ps-icb" id="tts-play"><i class="fa-solid fa-play"></i> '+esc(L().play)+'</button>'
-+'<button class="ps-bs" id="tts-stop" disabled><i class="fa-solid fa-stop"></i> '+esc(L().stop)+'</button>'
++'<button class="ps-icb" id="tts-play"><i class="fa-solid fa-play"></i> Play</button>'
++'<button class="ps-bs" id="tts-stop" disabled><i class="fa-solid fa-stop"></i> Stop</button>'
 +'<button class="ps-bs" id="tts-reset" style="margin-left:auto"><i class="fa-solid fa-rotate-left"></i> Refresh voices</button>'
 +'</div>'
-+'<div class="ps-note" id="tts-note" style="margin-top:10px">Voices come from your device. If only one voice per language appears, install more voices in your OS (Windows: Settings → Time & Language → Speech; Android: Settings → Text-to-Speech).</div>';
++'<div class="ps-note" style="margin-top:10px">On Chrome/Android this uses Google TTS voices. Install more voices in your OS settings if only one per language appears.</div>';
 var synth=window.speechSynthesis;
 if(!synth){c.innerHTML='<div class="ps-note">Text-to-Speech not supported in this browser.</div>';return;}
-var inp=$('tts-in'),langSel=$('tts-lang'),vSel=$('tts-voice'),rate=$('tts-rate'),rateV=$('tts-rate-v'),play=$('tts-play'),stop=$('tts-stop'),rst=$('tts-reset');
+var inp=$('tts-in'),langSel=$('tts-lang'),genderSel=$('tts-gender'),vSel=$('tts-voice'),rateInp=$('tts-rate'),pitchInp=$('tts-pitch'),play=$('tts-play'),stop=$('tts-stop'),rst=$('tts-reset');
 var allVoices=[],langMap={};
 function labelLang(code){
 try{var n=new Intl.DisplayNames([navigator.language||'en'],{type:'language'});var s=code.split('-')[0];return n.of(s)+' ('+code+')';}catch(e){return code;}
 }
 function guessGender(v){
 var s=((v.name||'')+' '+(v.voiceURI||'')).toLowerCase();
-if(/\b(female|woman|girl|zira|samantha|victoria|karen|moira|tessa|fiona|alice|amelie|sara|marie|catherine|emma|hazel|susan|nora|kate|serena|veena|lekha|kalpana|kyoko|haruka|ting-ting|mei-jia|sin-ji|lisa|paulina|monica|helena|mariska|yuna|zosia|joana|ines|alva|kanya|sora|sayaka|nanami)\b/.test(s))return 'female';
-if(/\b(male|man|boy|david|daniel|alex|fred|lee|arthur|mark|george|james|eric|thomas|oliver|jorge|diego|juan|enrique|rishi|ravi|otoya|hattori|li-mu|yuri|milena|damien|felipe|daniel|raul|joao|duarte)\b/.test(s))return 'male';
+if(/female|woman|wanita/.test(s))return 'female';
+if(/\bmale\b|\bman\b|pria/.test(s))return 'male';
+if(/zira|samantha|victoria|karen|moira|tessa|fiona|alice|amelie|sara|marie|catherine|emma|hazel|susan|nora|kate|serena|veena|lekha|kalpana|kyoko|haruka|mei-jia|sin-ji|lisa|paulina|monica|helena|yuna|zosia|joana|ines|alva|kanya|sora|sayaka|nanami/.test(s))return 'female';
+if(/david|daniel|fred|lee|arthur|mark|george|james|eric|thomas|oliver|jorge|diego|juan|enrique|rishi|ravi|otoya|hattori|li-mu|yuri|milena|damien|felipe|raul|joao|duarte/.test(s))return 'male';
 return '';
 }
-function genderIcon(g){return g==='female'?'♀':g==='male'?'♂':'·';}
 function populateLangs(){
 langMap={};
 allVoices.forEach(function(v){var l=v.lang||'und';if(!langMap[l])langMap[l]=[];langMap[l].push(v);});
@@ -1544,7 +1761,9 @@ langSel.innerHTML='';
 keys.forEach(function(l){
 var o=document.createElement('option');
 o.value=l;
-o.textContent=labelLang(l)+' · '+langMap[l].length+' voice'+(langMap[l].length>1?'s':'');
+var f=langMap[l].filter(function(v){return guessGender(v)==='female';}).length;
+var m=langMap[l].filter(function(v){return guessGender(v)==='male';}).length;
+o.textContent=labelLang(l)+' · ♀'+f+' ♂'+m;
 langSel.appendChild(o);
 });
 var uL=(navigator.language||navigator.userLanguage||'en').toLowerCase();
@@ -1558,36 +1777,24 @@ if(match)langSel.value=match;
 function populateVoices(){
 var l=langSel.value;
 var list=langMap[l]||[];
+var g=genderSel.value;
+if(g!=='all')list=list.filter(function(v){return guessGender(v)===g;});
 vSel.innerHTML='';
 if(!list.length){
-var o=document.createElement('option');o.value='';o.textContent='(no voice for this language)';vSel.appendChild(o);return;
+var o=document.createElement('option');o.value='';o.textContent='(no voice for this language/gender)';vSel.appendChild(o);return;
 }
-var groups={female:[],male:[],'':[]};
-list.forEach(function(v){groups[guessGender(v)||''].push(v);});
-function addGroup(label,arr){
-if(!arr.length)return;
-var og=document.createElement('optgroup');
-og.label=label;
-arr.forEach(function(v){
+list.forEach(function(v){
 var o=document.createElement('option');
 o.value=v.voiceURI||v.name;
-var g=guessGender(v);
-o.textContent=v.name+' '+genderIcon(g)+(v.default?' ★':'');
-og.appendChild(o);
+var gg=guessGender(v);
+o.textContent=v.name+' '+(gg==='female'?'♀':gg==='male'?'♂':'·')+(v.default?' ★':'');
+vSel.appendChild(o);
 });
-vSel.appendChild(og);
-}
-addGroup('Female',groups.female);
-addGroup('Male',groups.male);
-addGroup('Other',groups['']);
 }
 function loadVoices(){
 var vs=synth.getVoices();
 if(!vs||vs.length===0)return false;
-allVoices=vs;
-populateLangs();
-populateVoices();
-return true;
+allVoices=vs;populateLangs();populateVoices();return true;
 }
 if(!loadVoices()){
 var attempts=0;
@@ -1596,8 +1803,8 @@ try{synth.addEventListener('voiceschanged',loadVoices);}catch(e){}
 synth.onvoiceschanged=loadVoices;
 }
 langSel.addEventListener('change',populateVoices);
-rst.addEventListener('click',function(){if(loadVoices())showToast('Voices refreshed','ok');else showToast('No voices found on this device','err');});
-rate.addEventListener('input',function(){rateV.textContent=parseFloat(this.value).toFixed(1)+'x';});
+genderSel.addEventListener('change',populateVoices);
+rst.addEventListener('click',function(){if(loadVoices())showToast('Voices refreshed','ok');else showToast('No voices found','err');});
 function reset(){play.disabled=false;stop.disabled=true;}
 play.addEventListener('click',function(){
 var t=inp.value.trim();
@@ -1605,7 +1812,8 @@ if(!t){showToast(L().errNoText,'err');return;}
 synth.cancel();
 var u=new SpeechSynthesisUtterance(t);
 u.lang=langSel.value;
-u.rate=parseFloat(rate.value)||1;
+u.rate=Math.min(2,Math.max(0.5,parseFloat(rateInp.value)||1));
+u.pitch=Math.min(2,Math.max(0,parseFloat(pitchInp.value)||1));
 var chosen=vSel.value;
 if(chosen){
 var found=allVoices.find(function(v){return (v.voiceURI||v.name)===chosen;});
@@ -1782,7 +1990,7 @@ cat.addEventListener('change',pop);pop();
 run.addEventListener('click',function(){var v=parseFloat(val.value)||0;var f=from.value,t=to.value;var d=units[cat.value].data;var factor=1;d.forEach(function(u){if(u[0]===f&&u[2]===t)factor=u[4];});out.textContent=(v*factor).toFixed(4).replace(/\.?0+$/,'')+' '+t;});
 }
 
-var INLINE_RENDERERS={textToSpeech:renderTTS,passwordGenerator:renderPwd,qrCodeGenerator:renderQr,barcodeGenerator:renderBarcode,randomPicker:renderPicker,pomodoroTimer:renderPomo,base64Tool:renderBase64,base32Tool:renderBase32,sha256Tool:renderSha256,textToBinary:renderTextToBinary,textToUnicode:renderTextToUnicode,textToHex:renderTextToHex,jwtTool:renderJwt,uuidGenerator:renderUuid,screenCalculator:renderScreenCalc,unitConverter:renderUnitConv};
+var INLINE_RENDERERS={textToSpeech:renderTTS,passwordGenerator:renderPwd,qrCodeGenerator:renderQr,barcodeGenerator:renderBarcode,randomPicker:renderPicker,pomodoroTimer:renderPomo,base64Tool:renderBase64,base32Tool:renderBase32,sha256Tool:renderSha256,textToBinary:renderTextToBinary,textToUnicode:renderTextToUnicode,textToHex:renderTextToHex,jwtTool:renderJwt,uuidGenerator:renderUuid,screenCalculator:renderScreenCalc,unitConverter:renderUnitConv,jsCompress:function(c){renderCodeCompressor(c,'js');},htmlCompress:function(c){renderCodeCompressor(c,'html');},cssCompress:function(c){renderCodeCompressor(c,'css');},htmlMixedCompress:function(c){renderCodeCompressor(c,'mixed');}};
 
 var editorInit=false,fontsLoaded={};
 function loadFont(f){if(fontsLoaded[f])return;var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(f)+':ital,wght@0,400;0,700;1,400;1,700&display=swap';document.head.appendChild(l);fontsLoaded[f]=true;}
