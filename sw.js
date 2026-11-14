@@ -1,4 +1,4 @@
-const APP_CACHE = 'privateshift-app-v6';
+const APP_CACHE = 'privateshift-app-v7';
 const CDN_CACHE = 'privateshift-cdn-v1';
 const LIB_CACHE = 'privateshift-libs-v1';
 
@@ -42,9 +42,7 @@ function isArticleRequest(url) {
 self.addEventListener('install', function(e) {
   e.waitUntil(
     caches.open(APP_CACHE).then(function(c) {
-      return Promise.all(APP_SHELL.map(function(url) {
-        return c.add(url).catch(function(){});
-      }));
+      return Promise.all(APP_SHELL.map(function(url) { return c.add(url).catch(function(){}); }));
     }).then(function() { return self.skipWaiting(); })
   );
   caches.open(CDN_CACHE).then(function(c) {
