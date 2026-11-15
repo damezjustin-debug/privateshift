@@ -1,11 +1,18 @@
-const APP_CACHE = 'privateshift-app-v9';
+const APP_CACHE = 'privateshift-app-v10';
 const CDN_CACHE = 'privateshift-cdn-v1';
 const LIB_CACHE = 'privateshift-libs-v1';
 
 const APP_SHELL = [
-  '/', '/index.html', '/icon.png', '/manifest.json', '/path@privateshift.js',
-  '/plugin/retsae@gge.privateshift.js', '/plugin/bg-cook.js',
-  '/plugin/js-vectoria.js', '/plugin/js-vidtoaudio-lib.js', '/plugin/js-noizesly.js'
+  '/',
+  '/index.html',
+  '/icon.png',
+  '/manifest.json',
+  '/path@privateshift.js',
+  '/plugin/retsae@gge.privateshift.js',
+  '/plugin/bg-cook.js',
+  '/plugin/js-vectoria.js',
+  '/plugin/js-vidtoaudio-lib.js',
+  '/plugin/js-noizesly.js'
 ];
 
 const CDN_PRECACHE = [
@@ -39,14 +46,33 @@ function isArticleRequest(url) {
   return false;
 }
 
+function isArticlePlugin(url) {
+  return url.pathname === '/plugin/article@privateshift.js';
+}
+
+// Precache with cache:'reload' bypasses HTTP cache — always fetch fresh from server
+function precacheBypass(cache, url) {
+  var req;
+  try {
+    req = new Request(url, { cache: 'reload' });
+  } catch (e) {
+    req = url;
+  }
+  return cache.add(req).catch(function(){});
+}
+
 self.addEventListener('install', function(e) {
   e.waitUntil(
     caches.open(APP_CACHE).then(function(c) {
-      return Promise.all(APP_SHELL.map(function(url) { return c.add(url).catch(function(){}); }));
+      return Promise.all(APP_SHELL.map(function(url) {
+        return precacheBypass(c, url);
+      }));
     }).then(function() { return self.skipWaiting(); })
   );
   caches.open(CDN_CACHE).then(function(c) {
-    Promise.all(CDN_PRECACHE.map(function(url) { return c.add(url).catch(function(){}); }));
+    Promise.all(CDN_PRECACHE.map(function(url) {
+      return precacheBypass(c, url);
+    }));
   });
 });
 
@@ -66,12 +92,15 @@ self.addEventListener('fetch', function(e) {
   try { url = new URL(e.request.url); } catch(err) { return; }
 
   if (NO_CACHE_HOSTS.test(url.hostname)) return;
+
   if (isArticleRequest(url)) return;
+  if (isArticlePlugin(url)) return;
 
   if (e.request.mode === 'navigate') {
+    var isHome = url.pathname === '/' || url.pathname === '/index.html';
     e.respondWith(
       fetch(e.request).then(function(res) {
-        if (res.ok) {
+        if (res.ok && isHome) {
           var clone = res.clone();
           caches.open(APP_CACHE).then(function(c) { c.put('/index.html', clone); }).catch(function(){});
         }
@@ -85,15 +114,29 @@ self.addEventListener('fetch', function(e) {
 
   if (url.origin === location.origin && url.pathname.indexOf('/plugin/') === 0) {
     e.respondWith(
-      caches.match(e.request).then(function(cached) {
-        if (cached) return cached;
-        return fetch(e.request).then(function(res) {
-          if (res.ok) {
-            var clone = res.clone();
-            caches.open(APP_CACHE).then(function(c) { c.put(e.request, clone); }).catch(function(){});
-          }
-          return res;
-        });
+      fetch(e.request).then(function(res) {
+        if (res.ok) {
+          var clone = res.clone();
+          caches.open(APP_CACHE).then(function(c) { c.put(e.request, clone); }).catch(function(){});
+        }
+        return res;
+      }).catch(function() {
+        return caches.match(e.request);
+      })
+    );
+    return;
+  }
+
+  if (url.origin === location.origin && (url.pathname === '/path@privateshift.js' || url.pathname === '/index.html')) {
+    e.respondWith(
+      fetch(e.request).then(function(res) {
+        if (res.ok) {
+          var clone = res.clone();
+          caches.open(APP_CACHE).then(function(c) { c.put(e.request, clone); }).catch(function(){});
+        }
+        return res;
+      }).catch(function() {
+        return caches.match(e.request);
       })
     );
     return;
