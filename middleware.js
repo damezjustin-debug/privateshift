@@ -204,7 +204,7 @@ function buildArticleListMeta() {
 async function buildArticleDetailMeta(request, slug) {
   let art = null;
   try {
-    const res = await fetch(new URL('/articles.json', request.url));
+    const res = await fetch(new URL('/articles.json', request.url), { cache: 'reload' });
     if (res.ok) {
       const arr = await res.json();
       if (Array.isArray(arr)) {
@@ -286,13 +286,96 @@ async function fetchIndex(request) {
 }
 
 async function fetchArticleIndex(request) {
-  try {
-    const res = await fetch(new URL('/article/index.html', request.url), { redirect: 'manual', cache: 'no-store' });
-    if (res.status !== 200) return null;
-    const text = await res.text();
-    if (text.indexOf('article@privateshift.js') === -1) return null;
-    return text;
-  } catch (e) { return null; }
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const res = await fetch(new URL('/article/index.html', request.url), {
+        redirect: 'manual',
+        cache: 'reload'
+      });
+      if (res.status === 200) {
+        const text = await res.text();
+        if (text && text.indexOf('article@privateshift.js') !== -1) return text;
+      }
+    } catch (e) {}
+    if (attempt < 2) await new Promise(r => setTimeout(r, 120));
+  }
+  return null;
+}
+
+function serveMinimalArticle(meta, status) {
+  const html = '<!DOCTYPE html><html lang="en"><head>'
+    + '<meta charset="utf-8">'
+    + '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+    + '<meta name="theme-color" content="#d1d8cf">'
+    + '<title>' + esc(meta.title) + '</title>'
+    + '<meta name="description" content="' + esc(meta.description || '') + '">'
+    + '<meta name="keywords" content="' + esc(meta.keywords || '') + '">'
+    + '<meta name="robots" content="' + esc(meta.robots || 'index, follow') + '">'
+    + '<link rel="canonical" href="' + esc(meta.canonical || '') + '">'
+    + '<link rel="icon" type="image/png" href="/icon.png">'
+    + '<link rel="manifest" href="/manifest.json">'
+    + '<style>'
+    + '*{box-sizing:border-box;margin:0;padding:0}'
+    + 'html,body{background:#e8ebe6;color:#111;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;min-height:100vh}'
+    + 'a{color:#111;text-decoration:none}'
+    + 'button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}'
+    + 'img{max-width:100%;display:block}'
+    + '.ps-a-main{flex:1;width:100%;max-width:900px;margin:0 auto;padding:32px 24px 60px;min-height:200px}'
+    + '.ps-a-empty{text-align:center;padding:60px 20px;max-width:480px;margin:0 auto}'
+    + '.ps-a-empty h1{font-size:24px;font-weight:900;margin-bottom:10px}'
+    + '.ps-a-empty p{color:#3d3d3d;font-size:14px;margin-bottom:24px}'
+    + '.ps-a-btn{display:inline-flex;align-items:center;gap:8px;background:#e6f956;color:#111;padding:12px 24px;border-radius:99px;font-size:13.5px;font-weight:900;border:2px solid #111;box-shadow:3px 3px 0 #111;cursor:pointer;font-family:inherit;margin:0 4px}'
+    + '.ps-a-head{margin-bottom:28px;padding-bottom:24px;border-bottom:2px solid #111}'
+    + '.ps-a-head h1{font-size:32px;font-weight:900;margin-bottom:8px}'
+    + '.ps-a-head p{color:#3d3d3d;font-size:15px}'
+    + '.ps-a-search{margin-bottom:32px}'
+    + '.ps-a-search input{width:100%;padding:14px 20px;border-radius:99px;border:2px solid #111;background:#fff;font-family:inherit;font-size:14.5px;outline:none;box-shadow:3px 3px 0 #111}'
+    + '.ps-a-section-title{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.1em;margin-bottom:16px;display:flex;align-items:center;gap:8px}'
+    + '.ps-a-section-title::before{content:\'\';width:4px;height:16px;background:#e6f956;border:1px solid #111;border-radius:2px}'
+    + '.ps-a-top{margin-bottom:40px}'
+    + '.ps-a-top-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}'
+    + '.ps-a-top-card{position:relative;display:flex;flex-direction:column;gap:8px;background:#fff;border:2px solid #111;border-radius:14px;padding:20px 18px;box-shadow:3px 3px 0 #111;min-height:140px}'
+    + '.ps-a-top-badge{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;background:#111;color:#e6f956;border-radius:50%;font-size:11px;font-weight:900}'
+    + '.ps-a-top-card h3{font-size:16px;font-weight:900;line-height:1.35}'
+    + '.ps-a-top-card p{font-size:12.5px;color:#3d3d3d;line-height:1.5;flex:1}'
+    + '.ps-a-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}'
+    + '.ps-a-card{display:flex;flex-direction:column;gap:10px;background:#fff;border:2px solid #111;border-radius:14px;padding:22px;box-shadow:3px 3px 0 #111;min-height:150px}'
+    + '.ps-a-card h3{font-size:18px;font-weight:900;line-height:1.3}'
+    + '.ps-a-card p{font-size:13px;color:#3d3d3d;line-height:1.5;flex:1}'
+    + '.ps-a-arrow{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;margin-top:auto;padding-top:8px}'
+    + '.ps-a-back{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#3d3d3d;padding:6px 0;margin-bottom:24px;width:fit-content}'
+    + '.ps-a-article{background:#fff;border:2px solid #111;border-radius:14px;padding:40px 44px;box-shadow:3px 3px 0 #111;margin-bottom:24px}'
+    + '.ps-a-title{font-size:32px;font-weight:900;line-height:1.15;margin-bottom:20px}'
+    + '.ps-a-kws{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:32px;padding-bottom:24px;border-bottom:1px solid #e5e5e5}'
+    + '.ps-a-kw{background:#e6f956;border:1px solid #111;padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:700}'
+    + '.ps-a-body{font-size:16.5px;line-height:1.75;word-wrap:break-word;overflow-wrap:break-word}'
+    + '.ps-a-body p{margin:0 0 18px}'
+    + '.ps-a-body a{color:#0a7bd6;text-decoration:underline;text-underline-offset:3px;word-break:break-word;font-weight:600}'
+    + '.ps-a-body img,.ps-a-body video{max-width:100%;border-radius:8px;border:2px solid #111;margin:20px 0;display:block}'
+    + '#ps-a-boot{padding:60px 20px;text-align:center;color:#666;font-style:italic;font-size:14px}'
+    + '</style>'
+    + '</head><body>'
+    + '<main id="ps-articles-root" class="ps-a-main"><div id="ps-a-boot">Loading article…</div></main>'
+    + '<script>'
+    + 'setTimeout(function(){'
+    + 'if(!window.PS_ARTICLES_READY){var b=document.getElementById("ps-a-boot");if(b&&b.parentNode){b.innerHTML=\'Still loading… <button onclick="location.reload()" style="margin-left:8px;padding:6px 12px;background:#e6f956;border:2px solid #111;border-radius:99px;font-weight:700;cursor:pointer;font-family:inherit">Reload</button>\';}}'
+    + '},6000);'
+    + '</script>'
+    + '<script src="/plugin/article@privateshift.js?v=6" defer></script>'
+    + '</body></html>';
+  return new Response(html, {
+    status: status || 200,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+      'CDN-Cache-Control': 'no-store',
+      'Vercel-CDN-Cache-Control': 'no-store',
+      'Pragma': 'no-cache',
+      'Expires': '0',
+      'X-Robots-Tag': meta.robots || 'index, follow',
+      'X-PS-Diag': 'article-minimal-' + (status || 200)
+    }
+  });
 }
 
 async function injectAndRespond(request, meta) {
@@ -311,9 +394,10 @@ async function injectAndRespond(request, meta) {
 
 async function injectAndRespondArticle(request, meta, status) {
   const raw = await fetchArticleIndex(request);
-  if (raw === null) return bypass();
-  let html = raw;
-  html = injectMeta(html, meta);
+  if (raw === null) {
+    return serveMinimalArticle(meta, status);
+  }
+  let html = injectMeta(raw, meta);
   return new Response(html, {
     status: status || 200,
     headers: {
@@ -385,7 +469,7 @@ export default async function middleware(request) {
       }
       return injectAndRespondArticle(request, buildArticleListMeta(), 200);
     } catch (e) {
-      return bypass();
+      return serveMinimalArticle(buildArticleListMeta(), 200);
     }
   }
 
