@@ -5,7 +5,7 @@ window.__PS_ARTICLES_INIT__ = true;
 
 window.PS_ARTICLES_VERSION = '5.0.0';
 
-var DATA_URL = '/articles.json';
+var DATA_URL = 'https://cache-articles-privateshift.pages.dev/articles.json';
 var ROOT_ID = 'ps-articles-root';
 var LIST_URL = '/?=article';
 var cache = null;
