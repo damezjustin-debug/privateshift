@@ -1,4 +1,4 @@
-const APP_CACHE = 'privateshift-app-v10';
+const APP_CACHE = 'privateshift-app-v11';
 const CDN_CACHE = 'privateshift-cdn-v1';
 const LIB_CACHE = 'privateshift-libs-v1';
 
@@ -50,7 +50,6 @@ function isArticlePlugin(url) {
   return url.pathname === '/plugin/article@privateshift.js';
 }
 
-// Precache with cache:'reload' bypasses HTTP cache — always fetch fresh from server
 function precacheBypass(cache, url) {
   var req;
   try {
