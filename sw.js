@@ -1,4 +1,4 @@
-const APP_CACHE = 'privateshift-app-v7';
+const APP_CACHE = 'privateshift-app-v9';
 const CDN_CACHE = 'privateshift-cdn-v1';
 const LIB_CACHE = 'privateshift-libs-v1';
 
