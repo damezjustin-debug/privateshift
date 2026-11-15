@@ -5,24 +5,24 @@
 <meta name="referrer" content="no-referrer-when-downgrade">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#d1d8cf">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>PrivateShift Article: Updates & Guides | Free Private Browser Tools</title>
-<meta name="description" content="Read the latest PrivateShift articles: product updates, easter eggs, changelog, and step-by-step guides. Free browser tools that run 100% locally — no upload, no account, 100% private.">
-<meta name="keywords" content="privateshift articles, privateshift blog, privateshift updates, privateshift changelog, privateshift easter egg, privateshift guide, private browser tools, no upload file converter, free online tools, offline file converter">
-<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+<meta name="description" content="Read the latest PrivateShift articles: product updates, easter eggs, changelog, and step-by-step guides.">
+<meta name="keywords" content="privateshift articles, privateshift blog, privateshift updates, privateshift changelog">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta name="author" content="PrivateShift">
 <link rel="canonical" href="https://privateshift.vercel.app/?=article">
 <meta property="og:site_name" content="PrivateShift">
 <meta property="og:title" content="Articles: PrivateShift Article & Guides">
-<meta property="og:description" content="Updates, easter eggs, changelog, and guides from PrivateShift. Free browser tools, 100% private.">
+<meta property="og:description" content="Updates, easter eggs, changelog, and guides from PrivateShift.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://privateshift.vercel.app/?=article">
 <meta property="og:image" content="https://privateshift.vercel.app/icon.png">
-<meta property="og:image:width" content="512">
-<meta property="og:image:height" content="512">
-<meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Articles: PrivateShift Article & Guides">
-<meta name="twitter:description" content="Updates, easter eggs, changelog, and guides from PrivateShift. Free browser tools, 100% private.">
+<meta name="twitter:description" content="Updates, easter eggs, changelog, and guides from PrivateShift.">
 <meta name="twitter:image" content="https://privateshift.vercel.app/icon.png">
 <link rel="icon" type="image/png" href="/icon.png">
 <link rel="apple-touch-icon" href="/icon.png">
@@ -70,6 +70,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .gtranslate_wrapper{display:inline-flex;align-items:center;margin-left:4px;position:relative;min-height:38px}
 .gtranslate_wrapper .gt_float_switcher{border-radius:var(--r-pill)!important;font-family:var(--font)!important;border:var(--bd)!important;box-shadow:2px 2px 0 var(--text)!important;background:var(--bg-card)!important}
 .ps-a-main{flex:1;width:100%;max-width:900px;margin:0 auto;padding:32px 24px 60px;min-height:200px}
+#ps-a-boot{padding:60px 20px;text-align:center;color:var(--muted);font-style:italic;font-size:14px}
 .ps-a-empty{text-align:center;padding:60px 20px;max-width:480px;margin:0 auto}
 .ps-a-empty h1{font-size:24px;font-weight:900;margin-bottom:10px;letter-spacing:-.02em}
 .ps-a-empty p{color:var(--muted);font-size:14px;margin-bottom:24px;line-height:1.6}
@@ -149,7 +150,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 </nav>
 </div>
 </header>
-<main id="ps-articles-root" class="ps-a-main" aria-live="polite"></main>
+<main id="ps-articles-root" class="ps-a-main" aria-live="polite"><div id="ps-a-boot">Loading article…</div></main>
 <footer class="site-footer">
 <div class="footer-inner">
 <div class="footer-donation-label">Support PrivateShift</div>
@@ -164,7 +165,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 </div>
 </div>
 </footer>
-<script>document.getElementById('ps-a-year').textContent=new Date().getFullYear();</script>
+<script>document.getElementById('ps-a-year').textContent = new Date().getFullYear();</script>
 <script>
 window.gtranslateSettings = {
   "default_language": "en",
@@ -176,24 +177,6 @@ window.gtranslateSettings = {
   "switcher_horizontal_position": "inline",
   "alt_flags": {"en": "usa"}
 };
-</script>
-<script>
-document.getElementById('ps-a-year').textContent = new Date().getFullYear();
-(function(){
-  var timer = setTimeout(function(){
-    if (!window.PS_ARTICLES_READY) {
-      try {
-        var u = new URL(location.href);
-        if (!u.searchParams.has('_force')) {
-          u.searchParams.set('_force', String(Date.now()));
-          console.warn('[PS Articles] JS failed to load within 3s. Forcing cache-bust reload...');
-          location.replace(u.toString());
-        }
-      } catch(e){}
-    }
-  }, 3000);
-  window.addEventListener('beforeunload', function(){ clearTimeout(timer); });
-})();
 </script>
 <script src="https://cdn.gtranslate.net/widgets/latest/popup.js" defer></script>
 <script src="/plugin/article@privateshift.js?v=6" defer></script>
