@@ -177,8 +177,26 @@ window.gtranslateSettings = {
   "alt_flags": {"en": "usa"}
 };
 </script>
+<script>
+document.getElementById('ps-a-year').textContent = new Date().getFullYear();
+(function(){
+  var timer = setTimeout(function(){
+    if (!window.PS_ARTICLES_READY) {
+      try {
+        var u = new URL(location.href);
+        if (!u.searchParams.has('_force')) {
+          u.searchParams.set('_force', String(Date.now()));
+          console.warn('[PS Articles] JS failed to load within 3s. Forcing cache-bust reload...');
+          location.replace(u.toString());
+        }
+      } catch(e){}
+    }
+  }, 3000);
+  window.addEventListener('beforeunload', function(){ clearTimeout(timer); });
+})();
+</script>
 <script src="https://cdn.gtranslate.net/widgets/latest/popup.js" defer></script>
-<script src="/plugin/article@privateshift.js?v=3" defer></script>
+<script src="/plugin/article@privateshift.js?v=5" defer></script>
 <script src="/plugin/retsae@gge.privateshift.js" defer></script>
 </body>
 </html>
