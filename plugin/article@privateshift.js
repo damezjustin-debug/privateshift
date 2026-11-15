@@ -3,7 +3,7 @@
 if (window.__PS_ARTICLES_INIT__) return;
 window.__PS_ARTICLES_INIT__ = true;
 
-window.PS_ARTICLES_VERSION = '4.0.0';
+window.PS_ARTICLES_VERSION = '5.0.0';
 
 var DATA_URL = '/articles.json';
 var ROOT_ID = 'ps-articles-root';
@@ -12,7 +12,7 @@ var cache = null;
 var pending = null;
 var gtDebounceTimer = null;
 
-console.log('[PS Articles v4.0.0] init:', window.location.pathname + window.location.search);
+console.log('[PS Articles v5.0.0] init:', window.location.pathname + window.location.search);
 
 function esc(s){
   return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
@@ -129,19 +129,38 @@ function sortArticles(articles){
   return copy;
 }
 
+// ============================================================
+// KEY FIX: ALWAYS fetch fresh with cache-busting query string.
+// This bypasses ALL cache layers (browser HTTP cache, Vercel CDN).
+// Every fetch gets a unique URL like /articles.json?_t=<timestamp>_<random>
+// ============================================================
 function fetchArticles(forceFresh){
-  if (cache && !forceFresh) return Promise.resolve(cache);
-  if (pending && !forceFresh) return pending;
-  var opts = forceFresh ? { cache: 'reload' } : { cache: 'no-cache' };
-  var p = fetch(DATA_URL, opts)
-    .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+  if (pending) return pending;
+
+  var buster = '_t=' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+  var url = DATA_URL + (DATA_URL.indexOf('?') === -1 ? '?' : '&') + buster;
+
+  console.log('[PS Articles] fetching:', url);
+
+  var p = fetch(url, { cache: 'no-store', credentials: 'omit' })
+    .then(function(r){
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    })
     .then(function(raw){
       var result = parseJSONLoose(raw);
-      if (!result.ok){ throw new Error('JSON_PARSE_ERROR'); }
+      if (!result.ok) throw new Error('JSON_PARSE_ERROR');
       cache = Array.isArray(result.data) ? result.data : [];
+      console.log('[PS Articles] loaded', cache.length, 'articles (fresh)');
       return cache;
     });
-  if (!forceFresh){ pending = p; p.catch(function(){ pending = null; }); }
+
+  pending = p;
+  p.then(
+    function(){ pending = null; },
+    function(){ pending = null; }
+  );
+
   return p;
 }
 
@@ -275,7 +294,6 @@ function injectContent(html){
   gtRetranslateDebounced();
   setTimeout(function(){ gtForceRetranslate(0); }, 450);
   setTimeout(function(){ gtForceRetranslate(0); }, 1200);
-  // Clean up _force param after successful render
   try {
     if (location.search && location.search.indexOf('_force=') !== -1) {
       var u = new URL(location.href);
@@ -435,7 +453,7 @@ function detectArticleFromUrl(){
 
 function handleRoute(){
   var info = detectArticleFromUrl();
-  console.log('[PS Articles v4] route:', JSON.stringify(info));
+  console.log('[PS Articles v5] route:', JSON.stringify(info));
 
   if (!info.isArticle){ renderIndex(false); return; }
 
@@ -480,9 +498,10 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 else init();
 
 window.PSArticles = {
-  version: '4.0.0',
+  version: '5.0.0',
   refresh: function(){ cache = null; pending = null; handleRoute(); },
   refreshHard: function(){ cache = null; pending = null; renderIndex(true); },
+  fetchFresh: function(){ cache = null; pending = null; return fetchArticles(true); },
   navigate: navigate, slugify: slugify,
   parseJSONLoose: parseJSONLoose,
   openYouTube: openYouTubeModal, closeYouTube: closeYouTubeModal
