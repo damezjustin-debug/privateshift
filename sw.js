@@ -3,16 +3,11 @@ const CDN_CACHE = 'privateshift-cdn-v1';
 const LIB_CACHE = 'privateshift-libs-v1';
 
 const APP_SHELL = [
-  '/',
-  '/index.html',
-  '/icon.png',
-  '/manifest.json',
+  '/', 
+  '/index.html', 
+  '/icon.png?v=2', 
+  '/manifest.json', 
   '/path@privateshift.js',
-  '/plugin/retsae@gge.privateshift.js',
-  '/plugin/bg-cook.js',
-  '/plugin/js-vectoria.js',
-  '/plugin/js-vidtoaudio-lib.js',
-  '/plugin/js-noizesly.js'
 ];
 
 const CDN_PRECACHE = [
