@@ -20,12 +20,12 @@
     { "src": "/icon.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Merge PDFs", "short_name": "Merge PDF", "description": "Combine multiple PDFs into one", "url": "/?pdf=merge-pdf", "icons": [{ "src": "/icon.png", "sizes": "192x192" }] },
-    { "name": "Remove Background", "short_name": "Remove BG", "description": "AI background remover", "url": "/?image=remove-bg", "icons": [{ "src": "/icon.png", "sizes": "192x192" }] },
-    { "name": "MP4 to MP3", "short_name": "MP4→MP3", "description": "Extract audio from video", "url": "/?utilities=mp4-to-mp3", "icons": [{ "src": "/icon.png", "sizes": "192x192" }] },
-    { "name": "Image to SVG", "short_name": "Img→SVG", "description": "Vectorize images into SVG", "url": "/?image=image-to-svg", "icons": [{ "src": "/icon.png", "sizes": "192x192" }] },
-    { "name": "JS Compressor", "short_name": "JS Minify", "description": "Minify JavaScript code", "url": "/?encoding=js-compress", "icons": [{ "src": "/icon.png", "sizes": "192x192" }] },
-    { "name": "PPTX to PDF", "short_name": "PPTX→PDF", "description": "Convert PowerPoint to PDF", "url": "/?document=pptx-to-pdf", "icons": [{ "src": "/icon.png", "sizes": "192x192" }] }
+    { "name": "Merge PDFs", "short_name": "Merge PDF", "description": "Combine multiple PDFs into one", "url": "/?pdf=merge-pdf", "icons": [{ "src": "/icon.png?v=2", "sizes": "192x192" }] },
+    { "name": "Remove Background", "short_name": "Remove BG", "description": "AI background remover", "url": "/?image=remove-bg", "icons": [{ "src": "/icon.png?v=2", "sizes": "192x192" }] },
+    { "name": "MP4 to MP3", "short_name": "MP4→MP3", "description": "Extract audio from video", "url": "/?utilities=mp4-to-mp3", "icons": [{ "src": "/icon.png?v=2", "sizes": "192x192" }] },
+    { "name": "Image to SVG", "short_name": "Img→SVG", "description": "Vectorize images into SVG", "url": "/?image=image-to-svg", "icons": [{ "src": "/icon.png?v=2", "sizes": "192x192" }] },
+    { "name": "JS Compressor", "short_name": "JS Minify", "description": "Minify JavaScript code", "url": "/?encoding=js-compress", "icons": [{ "src": "/icon.png?v=2", "sizes": "192x192" }] },
+    { "name": "PPTX to PDF", "short_name": "PPTX→PDF", "description": "Convert PowerPoint to PDF", "url": "/?document=pptx-to-pdf", "icons": [{ "src": "/icon.png?v=2", "sizes": "192x192" }] }
   ],
   "screenshots": [],
   "related_applications": [],
