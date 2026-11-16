@@ -5,7 +5,7 @@ const LIB_CACHE = 'privateshift-libs-v1';
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/icon.png?v=2',
+  '/icon.png',
   '/manifest.json',
   '/path@privateshift.js',
   '/plugin/retsae@gge.privateshift.js',
