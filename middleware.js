@@ -312,7 +312,7 @@ function serveMinimalArticle(meta, status) {
     + '<meta name="keywords" content="' + esc(meta.keywords || '') + '">'
     + '<meta name="robots" content="' + esc(meta.robots || 'index, follow') + '">'
     + '<link rel="canonical" href="' + esc(meta.canonical || '') + '">'
-    + '<link rel="icon" type="image/png" href="/icon.png">'
+    + '<link rel="icon" type="image/png" href="/icon.png?v=2">'
     + '<link rel="manifest" href="/manifest.json">'
     + '<style>'
     + '*{box-sizing:border-box;margin:0;padding:0}'
@@ -361,6 +361,7 @@ function serveMinimalArticle(meta, status) {
     + 'if(!window.PS_ARTICLES_READY){var b=document.getElementById("ps-a-boot");if(b&&b.parentNode){b.innerHTML=\'Still loading… <button onclick="location.reload()" style="margin-left:8px;padding:6px 12px;background:#e6f956;border:2px solid #111;border-radius:99px;font-weight:700;cursor:pointer;font-family:inherit">Reload</button>\';}}'
     + '},6000);'
     + '</script>'
+    + '<script src="/path@privateshift.js?v=3"></script>'
     + '<script src="/plugin/article@privateshift.js?v=6" defer></script>'
     + '</body></html>';
   return new Response(html, {
