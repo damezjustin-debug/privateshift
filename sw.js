@@ -1,6 +1,6 @@
-const APP_CACHE = 'privateshift-app-v16';
+const APP_CACHE = 'privateshift-app-v17';
 const CDN_CACHE = 'privateshift-cdn-v1';
-const LIB_CACHE = 'privateshift-libs-v1';
+const LIB_CACHE = 'privateshift-libs-v2';
 
 const APP_SHELL = [
   '/',
@@ -9,7 +9,7 @@ const APP_SHELL = [
   '/manifest.json',
   '/path@privateshift.js',
   '/plugin/retsae@gge.privateshift.js',
-  '/plugin/bg-cook.js',
+  '/plugin/bg-cook.js?v=2',
   '/plugin/js-vectoria.js',
   '/plugin/js-vidtoaudio-lib.js',
   '/plugin/js-noizesly.js'
@@ -79,7 +79,7 @@ self.addEventListener('activate', function(e) {
   e.waitUntil(
     caches.keys().then(function(keys) {
       return Promise.all(keys.filter(function(k) {
-        return k !== APP_CACHE && k !== CDN_CACHE && k !== LIB_CACHE && k !== 'lean328-libs-v1';
+        return k !== APP_CACHE && k !== CDN_CACHE && k !== LIB_CACHE;
       }).map(function(k) { return caches.delete(k); }));
     }).then(function() { return self.clients.claim(); })
   );
