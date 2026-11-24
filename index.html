@@ -758,7 +758,7 @@ function L(){return I18N[currentLang]||I18N.en;}
 function detectLang(){try{var s=localStorage.getItem('lean328.lang');if(s&&I18N[s])return s;}catch(e){}var n=navigator.language||navigator.userLanguage||'en';var sh=String(n).split('-')[0].toLowerCase();return I18N[sh]?sh:'en';}
 
 var LIB_URLS={
-bgCook:'/plugin/bg-cook.js',
+bgCook:'/plugin/bg-cook.js?v=2',
 jsVectoria:'/plugin/js-vectoria.js',
 vidToAudio:'/plugin/js-vidtoaudio-lib.js',
 noizesly:'/plugin/js-noizesly.js',
@@ -1612,6 +1612,7 @@ b.innerHTML='<i class="fa-solid fa-bolt"></i> '+esc(L().process);
 }
 
 async function startRemoveBg(){
+async function startRemoveBg(){
   var b=$('processBtn');
   b.disabled=true;
   b.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> '+esc(L().processing);
@@ -1622,11 +1623,28 @@ async function startRemoveBg(){
   var files=currentFiles.slice();
   var results=[];
   try{
+    console.log('[PS] BgCooker version before load:', window.BgCooker && window.BgCooker.version);
     await ensureLib('bgCook');
-    if(!window.BgCooker)throw new Error('AI engine not loaded');
-    if(typeof window.BgCooker.isSupported==='function'&&!window.BgCooker.isSupported()){
-      throw new Error('Browser tidak mendukung WebAssembly/Worker. Update browser.');
+    console.log('[PS] BgCooker version after load:', window.BgCooker && window.BgCooker.version);
+
+    if(window.BgCooker && !window.BgCooker.version){
+      console.warn('[PS] Old BgCooker detected — clearing stale cache and retrying');
+      try{ await caches.delete('privateshift-libs-v1'); }catch(e){}
+      try{ await caches.delete('privateshift-libs-v2'); }catch(e){}
+      libCache['bgCook']=null;
+      try{ delete window.BgCooker; }catch(e){ window.BgCooker=undefined; }
+      await ensureLib('bgCook');
+      console.log('[PS] BgCooker version after retry:', window.BgCooker && window.BgCooker.version);
     }
+
+    if(!window.BgCooker)throw new Error('AI engine not loaded. Hard refresh: Ctrl+Shift+R');
+    if(typeof window.BgCooker.isSupported==='function'&&!window.BgCooker.isSupported()){
+      throw new Error('Browser does not support WebAssembly/Worker');
+    }
+    if(!window.BgCooker.version||window.BgCooker.version.indexOf('2.')!==0){
+      throw new Error('Stale library cached. Go to DevTools → Application → Storage → Clear site data, then reload.');
+    }
+
     var cooker=new window.BgCooker({
       quality:0.85,
       format:'webp',
@@ -1674,7 +1692,7 @@ async function startRemoveBg(){
     }
     stopSh();
     stage.hidden=true;
-    if(results.length===0)throw new Error('Tidak ada file yang berhasil diproses');
+    if(results.length===0)throw new Error('No files processed successfully');
     addRecent('removeBg');
     showResult(results,files);
   }catch(err){
