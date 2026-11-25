@@ -1,11 +1,11 @@
-// PrivateShift Middleware v2.4 - AUTO + COMPAT all browsers
-// Auto: domain, bot/old-browser/mobile detection, lang, SEO per tool, polyfill hint
+// PrivateShift Middleware v2.4.2 - FIX ?= + pages gabisa di load
+// FIX: ?= -> 308 redirect ke clean path (server-side, sebelum JS), jangan inject meta untuk ?= yang loop
+// FIX: Jangan sentuh redirect / non-HTML / error, biar page tidak blank
 export const config = {
   matcher: ['/((?!api|plugin|article|articles\\.json|js-noizesly\\.js|sitemap\\.xml|sitemap\\.txt|robots\\.txt|sw\\.js|manifest\\.json|icon\\.png|path@|index\\.html).*)']
 };
 const FALLBACK_DOMAIN='https://privateshift.vercel.app';
 const CRAWLER_RE=/bot|crawl|spider|facebookexternalhit|twitterbot|linkedinbot|slackbot|telegrambot|whatsapp|discordbot|embedly|pinterest|redditbot|skypeuripreview|googlebot|bingbot|yandexbot|duckduckbot|baiduspider|applebot/i;
-const OLD_RE=/MSIE|Trident\/|Edge\/1[0-7]|Chrome\/[1-5][0-9]\.|UCBrowser\/1[0-2]\.|Opera Mini|Android 4\./i;
 const MOBILE_RE=/Android|iPhone|iPad|iPod|Mobile|SamsungBrowser/i;
 const CATEGORIES={
   pdf:{n:'PDF Tools',d:'Merge, split, rotate, compress, watermark, PDF to Word/PPTX/Images/Text, and convert PDF files. 100% browser-based, free, private.'},
@@ -77,80 +77,152 @@ const TOOL_META={
   'css-compress': { c: 'utilities', n: 'CSS Compressor', t: 'CSS Compressor Free — Minify CSS code | PrivateShift', d: 'CSS Compressor free. Minify CSS code. No upload, 100% private, works offline in your browser. 58 free tools.', k: 'css compressor, minify css code, free css compressor, no upload' },
   'html-mixed-compress': { c: 'utilities', n: 'HTML Mixed Compressor', t: 'HTML Mixed Compressor Free — Minify HTML+CSS+JS | PrivateShift', d: 'HTML Mixed Compressor free. Minify HTML+CSS+JS. No upload, 100% private, works offline in your browser. 58 free tools.', k: 'html mixed compressor, minify html+css+js, free html mixed compressor, no upload' },
 };
+// Reverse lookup: toolSlug -> catSlug, catSlug -> tool list
+const SLUG_TO_CAT={};for(var _k in TOOL_META){SLUG_TO_CAT[_k]=TOOL_META[_k].c;}
+const CAT_SLUGS={};for(var _c in CATEGORIES){CAT_SLUGS[_c]=_c;}
+function isValidUtility(u){return !!CATEGORIES[u];}
+function isValidTool(c,t){return !!TOOL_META[t]&&TOOL_META[t].c===c;}
+// FIX v2.4.2: Parse ?= legacy server-side, return clean target or null
+function legacyToClean(search){
+  if(!search||search==='?')return null;
+  var sp=new URLSearchParams(search);
+  var keys=[];sp.forEach(function(v,k){keys.push(k);});
+  var onlyNonRoute=keys.length>0&&keys.every(function(k){return k==='q'||k==='lang'||k==='hard-reset'||k==='clear-sw'||k==='clear-cache';});
+  if(onlyNonRoute)return null;
+  var raw=search.replace(/^\?/,'');
+  var lang=sp.get('lang')||'';var q=sp.get('q')||'';
+  function withParams(path){var p=[];if(lang)p.push('lang='+encodeURIComponent(lang));if(q&&path==='/')p.push('q='+encodeURIComponent(q));return path+(p.length?'?'+p.join('&'):'');}
+  var target=null;
+  // FIX: handle ?pdf&lang=id dan ?pdf=merge-pdf&lang=id (ada & tapi tetap route)
+  try{
+    var _sk=[];
+    sp.forEach(function(v,k){if(k!=='lang'&&k!=='q'&&k!=='hard-reset'&&k!=='clear-sw'&&k!=='clear-cache')_sk.push([k,v]);});
+    if(_sk.length===1){
+      var _kk=_sk[0][0], _vv=_sk[0][1];
+      if(_kk===''&&_vv)target='/'+_vv;
+      else if(isValidUtility(_kk)&&_vv==='')target='/'+_kk;
+      else if(isValidUtility(_kk)&&_vv&&TOOL_META[_vv]&&TOOL_META[_vv].c===_kk)target='/'+_kk+'/'+_vv;
+      else if(_kk==='cat'&&isValidUtility(_vv))target='/'+_vv;
+      else if(_kk==='tool'&&TOOL_META[_vv])target='/'+SLUG_TO_CAT[_vv]+'/'+_vv;
+      if(target)return withParams(target);
+    }
+  }catch(e){}
+  if(raw.charAt(0)==='='){
+    var v=raw.slice(1);try{v=decodeURIComponent(v||'');}catch(e){}
+    if(!v)return null;
+    if(v.indexOf('=')!==-1){
+      var pp=v.split('=');
+      if(pp.length===2&&isValidUtility(pp[0])&&TOOL_META[pp[1]]&&TOOL_META[pp[1]].c===pp[0])target='/'+pp[0]+'/'+pp[1];
+      else target='/'+v;
+    }else target='/'+v;
+  }else if(sp.get('cat')&&sp.get('tool')){
+    target='/'+sp.get('cat')+'/'+sp.get('tool');
+  }else if(raw.indexOf('=')!==-1&&raw.indexOf('&')===-1){
+    var eq=raw.indexOf('=');var left='';var right='';
+    try{left=decodeURIComponent(raw.slice(0,eq));right=decodeURIComponent(raw.slice(eq+1));}catch(e){left=raw.slice(0,eq);right=raw.slice(eq+1);}
+    if(left==='cat'&&isValidUtility(right))target='/'+right;
+    else if(left==='tool'&&TOOL_META[right])target='/'+SLUG_TO_CAT[right]+'/'+right;
+    else if(isValidUtility(left)&&TOOL_META[right]&&TOOL_META[right].c===left)target='/'+left+'/'+right;
+    else if(left&&right&&isValidTool(left,right))target='/'+left+'/'+right;
+  }else if(sp.get('tool')&&TOOL_META[sp.get('tool')]){
+    target='/'+SLUG_TO_CAT[sp.get('tool')]+'/'+sp.get('tool');
+  }else if(sp.get('cat')&&isValidUtility(sp.get('cat'))){
+    target='/'+sp.get('cat');
+  }else if(raw&&raw.indexOf('=')===-1&&raw.indexOf('&')===-1){
+    var clean='';try{clean=decodeURIComponent(raw);}catch(e){clean=raw;}
+    var parts=clean.split('/').filter(Boolean);
+    if(parts.length===1&&isValidUtility(parts[0]))target='/'+parts[0];
+    else if(parts.length===2&&isValidTool(parts[0],parts[1]))target='/'+parts[0]+'/'+parts[1];
+    else if(parts[0]==='article')target='/'+clean;
+  }
+  if(!target)return null;
+  return withParams(target);
+}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function langFromHeader(h){try{var a=String(h||'');var m=a.match(/([a-z]{2})(?:-[A-Z]{2})?/i);if(m&&m[1]){var l=m[1].toLowerCase();if(['en','id','es','fr','de','pt','ja','zh'].includes(l))return l;}return 'en';}catch(e){return 'en';}}
 function buildToolMeta(catSlug,toolSlug,domain){
   var t=TOOL_META[toolSlug];if(!t)return buildNotFoundMeta(domain);
-  var cat=CATEGORIES[t.c]||CATEGORIES[catSlug]||{n:'Tools',d:''};
   var url=domain+'/'+catSlug+'/'+toolSlug;
   var ld={"@context":"https://schema.org","@type":"SoftwareApplication","name":t.n,"applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":url,"description":t.d};
-  return {title:t.t,desc:t.d,kw:t.k,url:url,robots:'index, follow',ogType:'website',ld:JSON.stringify(ld)};
+  return {title:t.t,desc:t.d,kw:t.k,url:url,robots:'index, follow',ld:JSON.stringify(ld)};
 }
 function buildCategoryMeta(catSlug,domain){
   var c=CATEGORIES[catSlug];if(!c)return buildNotFoundMeta(domain);
   var url=domain+'/'+catSlug;
   var ld={"@context":"https://schema.org","@type":"CollectionPage","name":c.n,"description":c.d,"url":url};
-  return {title:c.n+' Free — '+c.d.slice(0,60)+' | PrivateShift',desc:c.d+' No upload, 100% private, works offline.',kw:catSlug+' tools, free '+catSlug,url:url,robots:'index, follow',ogType:'website',ld:JSON.stringify(ld)};
+  return {title:c.n+' Free — '+c.d.slice(0,60)+' | PrivateShift',desc:c.d+' No upload, 100% private, works offline.',kw:catSlug+' tools, free '+catSlug,url:url,robots:'index, follow',ld:JSON.stringify(ld)};
 }
 function buildHomeMeta(domain){
   var ld={"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":domain+"/#org","name":"PrivateShift","url":domain+"/","logo":domain+"/icon.png"},{"@type":"WebSite","@id":domain+"/#website","url":domain+"/","name":"PrivateShift","publisher":{"@id":domain+"/#org"}},{"@type":"WebApplication","name":"PrivateShift","url":domain+"/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]};
-  return {title:'PrivateShift — 58 Free Private Browser Tools | PDF, HEIC, MP4 to MP3, Word Converter Offline',desc:'58 free private browser tools. Convert PDF, HEIC, MP4 to MP3, Word, image, audio & translate PDF/DOCX/XLSX/CSV. 100% local, no upload, works offline.',kw:'free private browser tools, no upload converter, heic to png free, merge pdf online free, mp4 to mp3 converter, word to pdf free, document translator pdf docx xlsx csv',url:domain+'/',robots:'index, follow',ogType:'website',ld:JSON.stringify(ld)};
+  return {title:'PrivateShift — 58 Free Private Browser Tools | PDF, HEIC, MP4 to MP3, Word Converter Offline',desc:'58 free private browser tools. Convert PDF, HEIC, MP4 to MP3, Word, image, audio & translate PDF/DOCX/XLSX/CSV. 100% local, no upload, works offline.',kw:'free private browser tools, no upload converter, heic to png free, merge pdf online free, mp4 to mp3 converter, word to pdf free, document translator pdf docx xlsx csv',url:domain+'/',robots:'index, follow',ld:JSON.stringify(ld)};
 }
-function buildNotFoundMeta(domain){return {title:'Not Found | PrivateShift',desc:'Page not found. Browse 58 free private browser tools.',kw:'404, private tools',url:domain+'/',robots:'noindex, follow',ogType:'website',ld:'{}'};}
+function buildNotFoundMeta(domain){return {title:'Not Found | PrivateShift',desc:'Page not found. Browse 58 free private browser tools.',kw:'404, private tools',url:domain+'/',robots:'noindex, follow',ld:'{}'};}
+function buildArticleMeta(domain,slug){
+  var url=domain+'/article'+(slug?'/'+slug:'');
+  var ld={"@context":"https://schema.org","@type":"Article","headline":"PrivateShift Articles","url":url};
+  return {title:'Articles | PrivateShift',desc:'Read PrivateShift articles about free private browser tools.',kw:'articles, private tools',url:url,robots:'index, follow',ld:JSON.stringify(ld)};
+}
 function injectMeta(html,meta,domain,opts){
-  opts=opts||{};var isBot=!!opts.isBot;var isOld=!!opts.isOld;var isMobile=!!opts.isMobile;var lang=opts.lang||'en';
-  html=html.replace(/<title>.*?<\/title>/i,'<title>'+esc(meta.title)+'</title>');
-  html=html.replace(/<meta name="description"[^>]*>/i,'<meta name="description" content="'+esc(meta.desc)+'">');
-  html=html.replace(/<meta name="keywords"[^>]*>/i,'<meta name="keywords" content="'+esc(meta.kw)+'">');
-  html=html.replace(/<meta property="og:title"[^>]*>/i,'<meta property="og:title" content="'+esc(meta.title)+'">');
-  html=html.replace(/<meta property="og:description"[^>]*>/i,'<meta property="og:description" content="'+esc(meta.desc)+'">');
-  html=html.replace(/<meta property="og:url"[^>]*>/i,'<meta property="og:url" content="'+esc(meta.url)+'">');
-  html=html.replace(/<link rel="canonical"[^>]*>/i,'<link rel="canonical" href="'+esc(meta.url)+'">');
-  if(html.indexOf('application/ld+json')!==-1){html=html.replace(/<script type="application\/ld\+json">.*?<\/script>/s,'<script type="application/ld+json">'+meta.ld+'</script>');}
-  else{html=html.replace(/<\/head>/i,'<script type="application/ld+json">'+meta.ld+'</script></head>');}
-  if(html.indexOf('hreflang')===-1){html=html.replace(/<\/head>/i,'<link rel="alternate" hreflang="en" href="'+esc(meta.url)+'"><link rel="alternate" hreflang="id" href="'+esc(meta.url)+'"><link rel="alternate" hreflang="x-default" href="'+esc(meta.url)+'"></head>');}
-  // Auto compat: lang + viewport + polyfill hint
-  html=html.replace(/<html lang="[^"]*"/i,'<html lang="'+lang+'"');
-  if(isOld&&html.indexOf('polyfill')===-1){html=html.replace(/<\/head>/i,'<script src="https://cdn.jsdelivr.net/npm/core-js-bundle@3.36.1/minified.js"></script><script src="https://cdn.jsdelivr.net/npm/whatwg-fetch@3.6.20/dist/fetch.umd.js"></script></head>');}
-  if(isMobile&&html.indexOf('viewport-fit')===-1){html=html.replace(/<meta name="viewport"[^>]*>/i,'<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">');}
+  opts=opts||{};var lang=opts.lang||'en';
+  try{
+    html=html.replace(/<title>.*?<\/title>/i,'<title>'+esc(meta.title)+'</title>');
+    html=html.replace(/<meta name="description"[^>]*>/i,'<meta name="description" content="'+esc(meta.desc)+'">');
+    html=html.replace(/<meta name="keywords"[^>]*>/i,'<meta name="keywords" content="'+esc(meta.kw)+'">');
+    html=html.replace(/<meta property="og:title"[^>]*>/i,'<meta property="og:title" content="'+esc(meta.title)+'">');
+    html=html.replace(/<meta property="og:description"[^>]*>/i,'<meta property="og:description" content="'+esc(meta.desc)+'">');
+    html=html.replace(/<meta property="og:url"[^>]*>/i,'<meta property="og:url" content="'+esc(meta.url)+'">');
+    html=html.replace(/<link rel="canonical"[^>]*>/i,'<link rel="canonical" href="'+esc(meta.url)+'">');
+    if(html.indexOf('application/ld+json')!==-1){html=html.replace(/<script type="application\/ld\+json">.*?<\/script>/s,'<script type="application/ld+json">'+meta.ld+'</script>');}
+    else{html=html.replace(/<\/head>/i,'<script type="application/ld+json">'+meta.ld+'</script></head>');}
+    html=html.replace(/<html lang="[^"]*"/i,'<html lang="'+lang+'"');
+  }catch(e){}
   return html;
 }
 export default async function middleware(req){
-  var bypass=function(){return fetch(req);};
   try{
     var url=new URL(req.url);
     var host=req.headers.get('host')||'privateshift.vercel.app';
     var proto=req.headers.get('x-forwarded-proto')||'https';
     var domain=proto+'://'+host;
-    // Auto domain: keep fallback if localhost
     if(host.indexOf('localhost')!==-1||host.indexOf('127.0.0.1')!==-1)domain=FALLBACK_DOMAIN;
-    var ua=req.headers.get('user-agent')||'';
-    var isBot=CRAWLER_RE.test(ua);
-    var isOld=OLD_RE.test(ua);
-    var isMobile=MOBILE_RE.test(ua);
+    // FIX v2.4.2: ?= legacy -> 308 redirect ke clean path, SEBELUM fetch. Ini yang bikin ?= gabisa diakses kemarin (JS loop).
+    var legacyTarget=legacyToClean(url.search||'');
+    if(legacyTarget){
+      // Jangan redirect kalau pathname sudah clean dan search sudah clean (anti-loop)
+      // legacyTarget sudah /... tanpa ?=, jadi aman
+      return Response.redirect(domain+legacyTarget, 308);
+    }
     var lang=langFromHeader(req.headers.get('accept-language'));
     var pathname=url.pathname||'/';
-    // Route: / , /pdf , /pdf/merge-pdf , /404
     var parts=pathname.replace(/^\/+/,'').replace(/\/+$/,'').split('/').filter(Boolean);
     var route={view:'home'};
     if(parts.length===0)route={view:'home'};
     else if(parts.length===1&&CATEGORIES[parts[0]])route={view:'category',catSlug:parts[0]};
     else if(parts.length===2&&TOOL_META[parts[1]]&&TOOL_META[parts[1]].c===parts[0])route={view:'tool',catSlug:parts[0],toolSlug:parts[1]};
+    else if(parts[0]==='article')route={view:'article',slug:parts[1]||''};
     else if(parts[0]==='404')route={view:'404'};
     else route={view:'404'};
     var res=await fetch(req);
+    // FIX: Jangan sentuh redirect / error / non-HTML - return as-is, biar page tidak blank
+    if(res.status>=300&&res.status<400)return res;
     var ct=res.headers.get('content-type')||'';
     if(!ct.includes('text/html'))return res;
+    if(res.status!==200&&res.status!==404)return res;
     var html=await res.text();
+    if(!html||html.length<100)return new Response(html,{status:res.status,headers:res.headers});
     html=html.replace(/lean328-tools\.vercel\.app/g,'privateshift.vercel.app');
     html=html.replace(/lean328\.vercel\.app/g,'privateshift.vercel.app');
     html=html.replace(/lean328\.pages\.dev/g,'privateshift.vercel.app');
     var meta;
     if(route.view==='tool')meta=buildToolMeta(route.catSlug,route.toolSlug,domain);
     else if(route.view==='category')meta=buildCategoryMeta(route.catSlug,domain);
+    else if(route.view==='article')meta=buildArticleMeta(domain,route.slug);
     else if(route.view==='home')meta=buildHomeMeta(domain);
     else meta=buildNotFoundMeta(domain);
-    html=injectMeta(html,meta,domain,{isBot:isBot,isOld:isOld,isMobile:isMobile,lang:lang});
-    return new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'public, s-maxage=3600, stale-while-revalidate=86400','Vary':'User-Agent, Accept-Language','X-Robots-Tag':meta.robots||'index, follow'}});
-  }catch(err){return bypass();}
+    html=injectMeta(html,meta,domain,{lang:lang});
+    var status=route.view==='404'?404:200;
+    return new Response(html,{status:status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'public, s-maxage=3600, stale-while-revalidate=86400','Vary':'User-Agent, Accept-Language','X-Robots-Tag':meta.robots||'index, follow'}});
+  }catch(err){
+    try{return fetch(req);}catch(e){return new Response('PrivateShift - coba reload', {status:500, headers:{'Content-Type':'text/plain'}});}
+  }
 }
