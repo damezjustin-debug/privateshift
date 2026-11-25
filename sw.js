@@ -1,8 +1,7 @@
-// PrivateShift SW v2.4 - AUTO + COMPAT all browsers
-// Auto: cache strategies, auto-update, auto-clean, Range support, offline fallback
-var APP_CACHE='privateshift-app-v2.4';
-var CDN_CACHE='privateshift-cdn-v2.4';
-var LIB_CACHE='privateshift-libs-v2.4';
+// PrivateShift SW v2.4.2 - FIX ?= + no-cache query, never return undefined
+var APP_CACHE='privateshift-app-v2.4.2';
+var CDN_CACHE='privateshift-cdn-v2.4.2';
+var LIB_CACHE='privateshift-libs-v2.4.2';
 var APP_SHELL=['/','/index.html','/icon.png','/manifest.json','/path@privateshift.js'];
 var NO_CACHE_HOSTS=/googletagmanager\.com|google-analytics\.com|doubleclick\.net|googlesyndication\.com|googleadservices\.com|quarrelsomebitter\.com|analytics/i;
 var CDN_HOSTS=/cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|gstatic\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|unpkg\.com|translate\.googleapis\.com/i;
@@ -17,20 +16,15 @@ self.addEventListener('install',function(e){
 self.addEventListener('activate',function(e){
   if(!HAS_CACHE){try{return self.clients.claim();}catch(err){}return;}
   e.waitUntil(caches.keys().then(function(keys){
-    return Promise.all(keys.filter(function(k){return k!==APP_CACHE&&k!==CDN_CACHE&&k!==LIB_CACHE&&k!=='lean328-libs-v1';}).map(function(k){return caches.delete(k);}));
+    return Promise.all(keys.filter(function(k){return k!==APP_CACHE&&k!==CDN_CACHE&&k!==LIB_CACHE;}).map(function(k){return caches.delete(k);}));
   }).then(function(){try{return self.clients.claim();}catch(err){}}));
 });
 self.addEventListener('message',function(e){
   var d=e.data||{};
   if(d.type==='SKIP_WAITING'){try{self.skipWaiting();}catch(err){}}
   if(d.type==='CLEAR_CACHE'&&HAS_CACHE){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}));}
-  if(d.type==='GET_VERSION'){try{e.ports&&e.ports[0]&&e.ports[0].postMessage({version:'v2.4'});}catch(err){}}
+  if(d.type==='GET_VERSION'){try{e.ports&&e.ports[0]&&e.ports[0].postMessage({version:'v2.4.2'});}catch(err){}}
 });
-if(typeof SyncManager!=='undefined'){
-  self.addEventListener('sync',function(e){
-    if(e.tag==='ps-retry'){e.waitUntil(Promise.resolve());}
-  });
-}
 function timeoutFetch(req,ms){
   ms=ms||3500;
   return new Promise(function(res,rej){
@@ -43,7 +37,9 @@ self.addEventListener('fetch',function(e){
   var url;try{url=new URL(e.request.url);}catch(err){return;}
   if(NO_CACHE_HOSTS.test(url.hostname))return;
   if(url.protocol==='chrome-extension:'||url.protocol==='moz-extension:'||url.protocol==='safari-extension:')return;
-  if(!HAS_CACHE){return;}
+  if(!HAS_CACHE)return;
+  // FIX v2.4.2: Jangan cache URL dengan ?= legacy (/?=pdf, /?pdf=merge-pdf) - biar JS redirect jalan, tidak ke-cache HTML lama
+  var isLegacyQuery = url.search && (url.search.indexOf('?=')===0 || (url.search.indexOf('?')===0 && url.search.indexOf('=')!==-1 && url.pathname==='/'));
   // Range request (Safari audio/video)
   if(e.request.headers.get('range')){
     e.respondWith((async function(){
@@ -52,44 +48,52 @@ self.addEventListener('fetch',function(e){
     return;
   }
   if(e.request.mode==='navigate'){
+    // FIX: legacy ?= jangan di-cache, langsung fetch + return, biar redirectQueryParam di main JS jalan
+    if(isLegacyQuery){
+      e.respondWith(fetch(e.request).catch(function(){return caches.match('/index.html',{ignoreSearch:true}).then(function(r){return r||new Response('Offline', {status:503});});}));
+      return;
+    }
     e.respondWith(timeoutFetch(e.request,3500).then(function(res){
       var clone=res.clone();
-      caches.open(APP_CACHE).then(function(c){try{c.put(e.request,clone);}catch(err){}}).catch(function(){});
+      // Jangan cache URL dengan query ?q= / ?lang= yang bukan route - cache hanya pathname bersih
+      if(!url.search || url.search===''){
+        caches.open(APP_CACHE).then(function(c){try{c.put(e.request,clone);}catch(err){}}).catch(function(){});
+      }
       return res;
     }).catch(function(){
-      return caches.match(e.request).then(function(r){return r||caches.match('/index.html').then(function(r2){return r2||caches.match('/');});});
+      return caches.match(e.request,{ignoreSearch:true}).then(function(r){return r||caches.match('/index.html',{ignoreSearch:true}).then(function(r2){return r2||caches.match('/').then(function(r3){return r3||new Response('Offline - buka lagi saat online', {status:503, headers:{'Content-Type':'text/plain'}});});});});
     }));
     return;
   }
   if(url.origin===self.location.origin&&url.pathname.indexOf('/plugin/')===0){
-    e.respondWith(caches.match(e.request).then(function(cached){
+    e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(function(cached){
       if(cached)return cached;
       return timeoutFetch(e.request,8000).then(function(res){
         if(res.ok){var cl=res.clone();caches.open(APP_CACHE).then(function(c){try{c.put(e.request,cl);}catch(err){}}).catch(function(){});}
         return res;
-      }).catch(function(){return cached;});
+      }).catch(function(){return cached||new Response('',{status:504});});
     }));
     return;
   }
   if(CDN_HOSTS.test(url.hostname)){
-    e.respondWith(caches.match(e.request).then(function(cached){
+    e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(function(cached){
       var fp=timeoutFetch(e.request,6000).then(function(res){
         if(res.ok){var cl=res.clone();caches.open(CDN_CACHE).then(function(c){try{c.put(e.request,cl);}catch(err){}}).catch(function(){});}
         return res;
-      }).catch(function(){return cached;});
+      }).catch(function(){return cached||new Response('',{status:504});});
       return cached||fp;
     }));
     return;
   }
   if(url.origin===self.location.origin){
-    e.respondWith(caches.match(e.request).then(function(cached){
+    e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(function(cached){
       var fp=timeoutFetch(e.request,4000).then(function(res){
         if(res.ok&&res.type==='basic'){var cl=res.clone();caches.open(APP_CACHE).then(function(c){try{c.put(e.request,cl);}catch(err){}}).catch(function(){});}
         return res;
-      }).catch(function(){return cached;});
+      }).catch(function(){return cached||new Response('',{status:504});});
       return cached||fp;
     }));
     return;
   }
-  e.respondWith(timeoutFetch(e.request,5000).catch(function(){return caches.match(e.request);}));
+  e.respondWith(timeoutFetch(e.request,5000).catch(function(){return caches.match(e.request,{ignoreSearch:true}).then(function(c){return c||new Response('',{status:504});});}));
 });
