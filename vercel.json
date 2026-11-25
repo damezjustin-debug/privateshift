@@ -12,11 +12,11 @@
     },
     {
       "source": "/article",
-      "destination": "/article/index.html"
+      "destination": "/index.html"
     },
     {
       "source": "/article/:slug",
-      "destination": "/article/index.html"
+      "destination": "/index.html"
     },
     {
       "source": "/((?!api|plugin|article|articles\\.json|js-noizesly\\.js|sitemap\\.xml|sitemap\\.txt|robots\\.txt|sw\\.js|manifest\\.json|icon\\.png|path@|index\\.html).*)",
@@ -129,15 +129,6 @@
     },
     {
       "source": "/index.html",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/article/index.html",
       "headers": [
         {
           "key": "Cache-Control",
