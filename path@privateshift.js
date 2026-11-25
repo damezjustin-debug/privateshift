@@ -1,4 +1,4 @@
-// PrivateShift Router v2.4.2 - FIX ?= + clean paths, no loop
+// PrivateShift Router v2.4.3 - FIX ?= + clean paths, no loop
 // FIX: redirectQueryParam target SELALU /... tanpa ?, handle ?pdf=merge-pdf, ?=pdf, ?pdf, ?cat&tool
 (function(){
 'use strict';
@@ -42,8 +42,7 @@ function routeToPath(route){
 function hasPushState(){try{return !!(window.history&&window.history.pushState&&window.history.replaceState);}catch(e){return false;}}
 function doNavigate(path,replace){
   var base=getBase();var target=(base?base:'')+path;
-  // FIX: /article jangan SPA, biar browser load file statis /article/index.html
-  if(path.indexOf('/article')===0){window.location.href=target;return true;}
+  // FIX v2.4.3: /article sekarang SPA (di-serve /index.html), jangan location.href, biar tidak loop ke file yang tidak ada
   try{
     if(hasPushState()){
       if(replace)window.history.replaceState({},'',target);else window.history.pushState({},'',target);
@@ -60,7 +59,7 @@ function navigate(pathOrRoute,replace){
   var path=typeof pathOrRoute==='string'?pathOrRoute:routeToPath(pathOrRoute);
   return doNavigate(path,!!replace);
 }
-// FIX v2.4.2: redirectQueryParam - target SELALU /... tanpa ?, handle semua format lama, no loop
+// FIX v2.4.3: redirectQueryParam - target SELALU /... tanpa ?, handle semua format lama, no loop
 function redirectQueryParam(){
   try{
     var qs=window.location.search||'';
@@ -73,19 +72,6 @@ function redirectQueryParam(){
     var lang=sp.get('lang')||'';var q=sp.get('q')||'';
     function withParams(path){var p=[];if(lang)p.push('lang='+encodeURIComponent(lang));if(q&&path==='/')p.push('q='+encodeURIComponent(q));return path+(p.length?'?'+p.join('&'):'');}
     var target=null;
-    try{
-      var _sk=[];
-      sp.forEach(function(v,k){if(k!=='lang'&&k!=='q'&&k!=='hard-reset'&&k!=='clear-sw'&&k!=='clear-cache')_sk.push([k,v]);});
-      if(_sk.length===1){
-        var _kk=_sk[0][0], _vv=_sk[0][1];
-        if(_kk===''&&_vv)target='/'+_vv;
-        else if(isValidUtility(_kk)&&_vv==='')target='/'+_kk;
-        else if(isValidUtility(_kk)&&_vv&&SLUG_TO_ID[_vv]&&ID_TO_CAT[SLUG_TO_ID[_vv]]===CAT_SLUGS[_kk])target='/'+_kk+'/'+_vv;
-        else if(_kk==='cat'&&isValidUtility(_vv))target='/'+_vv;
-        else if(_kk==='tool'&&SLUG_TO_ID[_vv]){var _cc=ID_TO_CAT[SLUG_TO_ID[_vv]];if(_cc)target='/'+slug(_cc)+'/'+_vv;}
-        if(target){window.location.replace(withParams(target));return true;}
-      }
-    }catch(e){}
     if(raw.charAt(0)==='='){
       var v=raw.slice(1);try{v=decodeURIComponent(v||'');}catch(e){}
       if(!v)return false;
