@@ -1,5 +1,5 @@
-// PrivateShift Router v2.4 - AUTO + COMPAT all browsers
-// Auto: history/hash fallback, base detection, 58 tools, query legacy, CustomEvent polyfill
+// PrivateShift Router v2.4.2 - FIX ?= + clean paths, no loop
+// FIX: redirectQueryParam target SELALU /... tanpa ?, handle ?pdf=merge-pdf, ?=pdf, ?pdf, ?cat&tool
 (function(){
 'use strict';
 if(typeof window.CustomEvent!=='function'){window.CustomEvent=function(e,p){p=p||{bubbles:false,cancelable:false,detail:null};var ev=document.createEvent('CustomEvent');ev.initCustomEvent(e,p.bubbles,p.cancelable,p.detail);return ev;};}
@@ -17,25 +17,15 @@ var CATEGORY_TOOLS={
 function slug(id){return String(id).replace(/([A-Z])/g,'-$1').toLowerCase().replace(/^-/,'');}
 var SLUG_TO_ID={};var ID_TO_CAT={};var CAT_SLUGS={};
 for(var i=0;i<CATEGORIES.length;i++){var cat=CATEGORIES[i];CAT_SLUGS[slug(cat)]=cat;var tools=CATEGORY_TOOLS[cat]||[];for(var j=0;j<tools.length;j++){var tid=tools[j];SLUG_TO_ID[slug(tid)]=tid;ID_TO_CAT[tid]=cat;}}
-function isValidUtility(uSlug){return !!CAT_SLUGS[uSlug];}
-function isValidTool(catSlug,toolSlug){var cat=CAT_SLUGS[catSlug];if(!cat)return false;var tid=SLUG_TO_ID[toolSlug];if(!tid)return false;return ID_TO_CAT[tid]===cat;}
+function isValidUtility(u){return !!CAT_SLUGS[u];}
+function isValidTool(c,t){var cat=CAT_SLUGS[c];if(!cat)return false;var tid=SLUG_TO_ID[t];if(!tid)return false;return ID_TO_CAT[tid]===cat;}
 function getBase(){try{var b=document.querySelector('base');if(b&&b.getAttribute('href')){var h=b.getAttribute('href');if(h&&h!=='/')return h.replace(/\/+$/,'');}}catch(e){}return '';}
-function normalizePath(pathname){
-  var p=String(pathname||'/');
-  try{p=decodeURIComponent(p);}catch(e){}
-  p=p.replace(/\/+/g,'/').replace(/\/+$/,'').replace(/^\/+/,'');
-  // hash fallback: #/pdf/merge-pdf  or  #pdf
-  if(p.indexOf('#')===0)p=p.replace(/^#\/?/,'');
-  return p;
-}
+function normalizePath(pn){var p=String(pn||'/');try{p=decodeURIComponent(p);}catch(e){}p=p.replace(/\/+/g,'/').replace(/\/+$/,'').replace(/^\/+/,'');if(p.indexOf('#')===0)p=p.replace(/^#\/?/,'');return p;}
 function routeFromPath(pathname){
   var p=normalizePath(pathname);
-  if(!p)return {view:'home'};
-  // hash mode: location.hash like #/pdf/merge-pdf
-  if(String(pathname||'').indexOf('#')!==-1&&p!==normalizePath(window.location.pathname)){
-    // already normalized from hash, continue
-  }
+  if(!p||p==='index.html')return {view:'home'};
   var parts=p.split('/').filter(Boolean);
+  if(parts[0]==='article')return {view:'article',slug:parts[1]||''};
   if(parts.length===1){if(isValidUtility(parts[0]))return {view:'category',catSlug:parts[0],cat:CAT_SLUGS[parts[0]]};return {view:'404'};}
   if(parts.length===2){if(isValidTool(parts[0],parts[1]))return {view:'tool',catSlug:parts[0],cat:CAT_SLUGS[parts[0]],toolSlug:parts[1],toolId:SLUG_TO_ID[parts[1]]};return {view:'404'};}
   return {view:'404'};
@@ -45,24 +35,23 @@ function routeToPath(route){
   if(route.view==='home')return '/';
   if(route.view==='category')return '/'+(route.catSlug||slug(route.cat||''));
   if(route.view==='tool')return '/'+(route.catSlug||'')+'/'+(route.toolSlug||'');
+  if(route.view==='article')return '/article'+(route.slug?'/'+route.slug:'');
   if(route.view==='404')return '/404';
   return '/';
 }
 function hasPushState(){try{return !!(window.history&&window.history.pushState&&window.history.replaceState);}catch(e){return false;}}
 function doNavigate(path,replace){
   var base=getBase();var target=(base?base:'')+path;
+  // FIX: /article jangan SPA, biar browser load file statis /article/index.html
+  if(path.indexOf('/article')===0){window.location.href=target;return true;}
   try{
     if(hasPushState()){
       if(replace)window.history.replaceState({},'',target);else window.history.pushState({},'',target);
     }else{
-      // hash fallback for old browsers (IE, UC Mini, Opera Mini)
       if(replace)window.location.replace('#'+path);else window.location.hash='#'+path;
       return true;
     }
-  }catch(e){
-    try{window.location.hash='#'+path;}catch(err){window.location.href=target;}
-    return false;
-  }
+  }catch(e){try{window.location.hash='#'+path;}catch(err){window.location.href=target;}return false;}
   try{window.dispatchEvent(new CustomEvent('ps:navigate',{detail:{path:path}}));}catch(e){}
   try{window.dispatchEvent(new CustomEvent('ps:route',{detail:routeFromPath(path)}));}catch(e){}
   return true;
@@ -71,35 +60,71 @@ function navigate(pathOrRoute,replace){
   var path=typeof pathOrRoute==='string'?pathOrRoute:routeToPath(pathOrRoute);
   return doNavigate(path,!!replace);
 }
+// FIX v2.4.2: redirectQueryParam - target SELALU /... tanpa ?, handle semua format lama, no loop
 function redirectQueryParam(){
   try{
     var qs=window.location.search||'';
-    if(!qs)return false;
+    if(!qs||qs==='?')return false;
     var sp=new URLSearchParams(qs);
-    var target=null;var extra='';
-    var legacy=sp.get(''); // ?=article  -> key ''? Actually ? =article gives key '=article'
-    // legacy: /?=article , /?pdf , /?pdf/merge-pdf , /?q=...
+    var keys=[];sp.forEach(function(v,k){keys.push(k);});
+    var onlyNonRoute=keys.length>0&&keys.every(function(k){return k==='q'||k==='lang'||k==='hard-reset'||k==='clear-sw'||k==='clear-cache';});
+    if(onlyNonRoute)return false;
     var raw=qs.replace(/^\?/,'');
-    if(raw.indexOf('=article')===0||raw==='=article'||raw.indexOf('article')===0){target='/?=article';}
-    else if(raw.indexOf('=')===0){target='/?'+raw.slice(1);}
-    else if(sp.get('cat')&&sp.get('tool')){target='/'+sp.get('cat')+'/'+sp.get('tool');}
-    else if(sp.get('tool')){var tid=sp.get('tool');var cat=ID_TO_CAT[tid]||ID_TO_CAT[SLUG_TO_ID[tid]];if(cat)target='/'+slug(cat)+'/'+slug(tid);}
-    else if(sp.get('q')){extra='?q='+encodeURIComponent(sp.get('q'));}
-    else if(raw&&raw.indexOf('=')===-1&&raw.indexOf('&')===-1){
-      // /?pdf  or /?pdf/merge-pdf
-      var clean=decodeURIComponent(raw).split('&')[0];
-      if(clean&&clean!=='/'&&isValidUtility(clean.split('/')[0]))target='/'+clean;
+    var lang=sp.get('lang')||'';var q=sp.get('q')||'';
+    function withParams(path){var p=[];if(lang)p.push('lang='+encodeURIComponent(lang));if(q&&path==='/')p.push('q='+encodeURIComponent(q));return path+(p.length?'?'+p.join('&'):'');}
+    var target=null;
+    try{
+      var _sk=[];
+      sp.forEach(function(v,k){if(k!=='lang'&&k!=='q'&&k!=='hard-reset'&&k!=='clear-sw'&&k!=='clear-cache')_sk.push([k,v]);});
+      if(_sk.length===1){
+        var _kk=_sk[0][0], _vv=_sk[0][1];
+        if(_kk===''&&_vv)target='/'+_vv;
+        else if(isValidUtility(_kk)&&_vv==='')target='/'+_kk;
+        else if(isValidUtility(_kk)&&_vv&&SLUG_TO_ID[_vv]&&ID_TO_CAT[SLUG_TO_ID[_vv]]===CAT_SLUGS[_kk])target='/'+_kk+'/'+_vv;
+        else if(_kk==='cat'&&isValidUtility(_vv))target='/'+_vv;
+        else if(_kk==='tool'&&SLUG_TO_ID[_vv]){var _cc=ID_TO_CAT[SLUG_TO_ID[_vv]];if(_cc)target='/'+slug(_cc)+'/'+_vv;}
+        if(target){window.location.replace(withParams(target));return true;}
+      }
+    }catch(e){}
+    if(raw.charAt(0)==='='){
+      var v=raw.slice(1);try{v=decodeURIComponent(v||'');}catch(e){}
+      if(!v)return false;
+      if(v.indexOf('=')!==-1){
+        var pp=v.split('=');
+        if(pp.length===2&&isValidUtility(pp[0])&&SLUG_TO_ID[pp[1]]&&ID_TO_CAT[SLUG_TO_ID[pp[1]]]===CAT_SLUGS[pp[0]]){target='/'+pp[0]+'/'+pp[1];}
+        else target='/'+v;
+      }else target='/'+v;
+    }else if(sp.get('cat')&&sp.get('tool')){
+      target='/'+sp.get('cat')+'/'+sp.get('tool');
+    }else if(raw.indexOf('=')!==-1&&raw.indexOf('&')===-1){
+      var eq=raw.indexOf('=');var left='';var right='';
+      try{left=decodeURIComponent(raw.slice(0,eq));right=decodeURIComponent(raw.slice(eq+1));}catch(e){left=raw.slice(0,eq);right=raw.slice(eq+1);}
+      if(left==='cat'&&isValidUtility(right)){target='/'+right;}
+      else if(left==='tool'&&SLUG_TO_ID[right]){var cc=ID_TO_CAT[SLUG_TO_ID[right]];if(cc)target='/'+slug(cc)+'/'+right;}
+      else if(isValidUtility(left)&&SLUG_TO_ID[right]&&ID_TO_CAT[SLUG_TO_ID[right]]===CAT_SLUGS[left]){target='/'+left+'/'+right;}
+      else if(left&&right&&isValidTool(left,right)){target='/'+left+'/'+right;}
+    }else if(sp.get('tool')){
+      var tid=sp.get('tool');var cat2=ID_TO_CAT[tid]||ID_TO_CAT[SLUG_TO_ID[tid]];if(cat2)target='/'+slug(cat2)+'/'+slug(tid);
+    }else if(sp.get('cat')&&isValidUtility(sp.get('cat'))){
+      target='/'+sp.get('cat');
+    }else if(raw&&raw.indexOf('=')===-1&&raw.indexOf('&')===-1){
+      var clean='';try{clean=decodeURIComponent(raw);}catch(e){clean=raw;}
+      var parts=clean.split('/').filter(Boolean);
+      if(parts.length===1&&isValidUtility(parts[0]))target='/'+parts[0];
+      else if(parts.length===2&&isValidTool(parts[0],parts[1]))target='/'+parts[0]+'/'+parts[1];
+      else if(parts[0]==='article')target='/'+clean;
     }
-    if(sp.get('lang')){extra=(extra?extra+'&':'?')+'lang='+encodeURIComponent(sp.get('lang'));}
-    if(target){var get=(extra||'');window.location.replace(target+get);return true;}
-    if(extra&&raw.indexOf('q=')!==-1){window.location.replace('/'+extra);return true;}
-    return false;
+    if(!target)return false;
+    if(window.location.pathname===target){
+      try{var want=withParams(target).slice(target.length);var curQ=window.location.search||'';if(curQ!==want&&window.history&&window.history.replaceState)window.history.replaceState({},'',withParams(target));}catch(e){}
+      return false;
+    }
+    window.location.replace(withParams(target));
+    return true;
   }catch(e){return false;}
 }
 function currentRoute(){
-  try{
-    if(window.location.hash&&window.location.hash.indexOf('#/')===0&&window.location.pathname==='/')return routeFromPath(window.location.hash);
-  }catch(e){}
+  try{if(window.location.hash&&window.location.hash.indexOf('#/')===0&&window.location.pathname==='/')return routeFromPath(window.location.hash);}catch(e){}
   return routeFromPath(window.location.pathname);
 }
 function initInterceptor(){
