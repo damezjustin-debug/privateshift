@@ -1,175 +1,95 @@
-const APP_CACHE = 'privateshift-app-v17';
-const CDN_CACHE = 'privateshift-cdn-v1';
-const LIB_CACHE = 'privateshift-libs-v2';
-
-const APP_SHELL = [
-  '/',
-  '/index.html',
-  '/icon.png',
-  '/manifest.json',
-  '/path@privateshift.js',
-  '/plugin/retsae@gge.privateshift.js',
-  '/plugin/bg-cook.js?v=2',
-  '/plugin/js-vectoria.js',
-  '/plugin/js-vidtoaudio-lib.js',
-  '/plugin/js-noizesly.js'
-];
-
-const CDN_PRECACHE = [
-  'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js',
-  'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
-  'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
-  'https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js',
-  'https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js',
-  'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
-  'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',
-  'https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js',
-  'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',
-  'https://cdn.jsdelivr.net/npm/html-docx-js@0.3.1/dist/html-docx.js',
-  'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js',
-  'https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js',
-  'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
-  'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css'
-];
-
-const NO_CACHE_HOSTS = /googletagmanager\.com|google-analytics\.com|doubleclick\.net|googlesyndication\.com|googleadservices\.com|quarrelsomebitter\.com/i;
-const CDN_HOSTS = /cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|gstatic\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|unpkg\.com/i;
-
-function isArticleRequest(url) {
-  if (url.searchParams.get('') === 'article') return true;
-  if (url.searchParams.has('article')) return true;
-  if (url.pathname === '/article') return true;
-  if (url.pathname.indexOf('/article/') === 0) return true;
-  if (url.pathname === '/articles.json') return true;
-  return false;
-}
-
-function isArticlePlugin(url) {
-  return url.pathname === '/plugin/article@privateshift.js';
-}
-
-function precacheBypass(cache, url) {
-  var req;
-  try {
-    req = new Request(url, { cache: 'reload' });
-  } catch (e) {
-    req = url;
-  }
-  return cache.add(req).catch(function(){});
-}
-
-self.addEventListener('install', function(e) {
-  e.waitUntil(
-    caches.open(APP_CACHE).then(function(c) {
-      return Promise.all(APP_SHELL.map(function(url) {
-        return precacheBypass(c, url);
-      }));
-    }).then(function() { return self.skipWaiting(); })
-  );
-  caches.open(CDN_CACHE).then(function(c) {
-    Promise.all(CDN_PRECACHE.map(function(url) {
-      return precacheBypass(c, url);
-    }));
+// PrivateShift SW v2.4 - AUTO + COMPAT all browsers
+// Auto: cache strategies, auto-update, auto-clean, Range support, offline fallback
+var APP_CACHE='privateshift-app-v2.4';
+var CDN_CACHE='privateshift-cdn-v2.4';
+var LIB_CACHE='privateshift-libs-v2.4';
+var APP_SHELL=['/','/index.html','/icon.png','/manifest.json','/path@privateshift.js'];
+var NO_CACHE_HOSTS=/googletagmanager\.com|google-analytics\.com|doubleclick\.net|googlesyndication\.com|googleadservices\.com|quarrelsomebitter\.com|analytics/i;
+var CDN_HOSTS=/cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|gstatic\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|unpkg\.com|translate\.googleapis\.com/i;
+if(typeof Promise!=='undefined'&&!Promise.allSettled){Promise.allSettled=function(a){return Promise.all(a.map(function(p){return Promise.resolve(p).then(function(v){return{status:'fulfilled',value:v};},function(e){return{status:'rejected',reason:e};});}));};}
+var HAS_CACHE=typeof caches!=='undefined';
+self.addEventListener('install',function(e){
+  if(!HAS_CACHE){try{self.skipWaiting();}catch(err){}return;}
+  e.waitUntil(caches.open(APP_CACHE).then(function(c){
+    return Promise.allSettled(APP_SHELL.map(function(url){return c.add(url).catch(function(){});}));
+  }).then(function(){try{return self.skipWaiting();}catch(err){}}));
+});
+self.addEventListener('activate',function(e){
+  if(!HAS_CACHE){try{return self.clients.claim();}catch(err){}return;}
+  e.waitUntil(caches.keys().then(function(keys){
+    return Promise.all(keys.filter(function(k){return k!==APP_CACHE&&k!==CDN_CACHE&&k!==LIB_CACHE&&k!=='lean328-libs-v1';}).map(function(k){return caches.delete(k);}));
+  }).then(function(){try{return self.clients.claim();}catch(err){}}));
+});
+self.addEventListener('message',function(e){
+  var d=e.data||{};
+  if(d.type==='SKIP_WAITING'){try{self.skipWaiting();}catch(err){}}
+  if(d.type==='CLEAR_CACHE'&&HAS_CACHE){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}));}
+  if(d.type==='GET_VERSION'){try{e.ports&&e.ports[0]&&e.ports[0].postMessage({version:'v2.4'});}catch(err){}}
+});
+if(typeof SyncManager!=='undefined'){
+  self.addEventListener('sync',function(e){
+    if(e.tag==='ps-retry'){e.waitUntil(Promise.resolve());}
   });
-});
-
-self.addEventListener('activate', function(e) {
-  e.waitUntil(
-    caches.keys().then(function(keys) {
-      return Promise.all(keys.filter(function(k) {
-        return k !== APP_CACHE && k !== CDN_CACHE && k !== LIB_CACHE;
-      }).map(function(k) { return caches.delete(k); }));
-    }).then(function() { return self.clients.claim(); })
-  );
-});
-
-self.addEventListener('fetch', function(e) {
-  if (e.request.method !== 'GET') return;
-  var url;
-  try { url = new URL(e.request.url); } catch(err) { return; }
-
-  if (NO_CACHE_HOSTS.test(url.hostname)) return;
-
-  if (isArticleRequest(url)) return;
-  if (isArticlePlugin(url)) return;
-
-  if (e.request.mode === 'navigate') {
-    var isHome = url.pathname === '/' || url.pathname === '/index.html';
-    e.respondWith(
-      fetch(e.request).then(function(res) {
-        if (res.ok && isHome) {
-          var clone = res.clone();
-          caches.open(APP_CACHE).then(function(c) { c.put('/index.html', clone); }).catch(function(){});
-        }
+}
+function timeoutFetch(req,ms){
+  ms=ms||3500;
+  return new Promise(function(res,rej){
+    var done=false;var tm=setTimeout(function(){if(!done){done=true;rej(new Error('timeout'));}},ms);
+    fetch(req).then(function(r){if(!done){done=true;clearTimeout(tm);res(r);}}).catch(function(e){if(!done){done=true;clearTimeout(tm);rej(e);}});
+  });
+}
+self.addEventListener('fetch',function(e){
+  if(e.request.method!=='GET')return;
+  var url;try{url=new URL(e.request.url);}catch(err){return;}
+  if(NO_CACHE_HOSTS.test(url.hostname))return;
+  if(url.protocol==='chrome-extension:'||url.protocol==='moz-extension:'||url.protocol==='safari-extension:')return;
+  if(!HAS_CACHE){return;}
+  // Range request (Safari audio/video)
+  if(e.request.headers.get('range')){
+    e.respondWith((async function(){
+      try{var r=await fetch(e.request);return r;}catch(err){var c=await caches.match(e.request,{ignoreSearch:true});return c||new Response('',{status:416});}
+    })());
+    return;
+  }
+  if(e.request.mode==='navigate'){
+    e.respondWith(timeoutFetch(e.request,3500).then(function(res){
+      var clone=res.clone();
+      caches.open(APP_CACHE).then(function(c){try{c.put(e.request,clone);}catch(err){}}).catch(function(){});
+      return res;
+    }).catch(function(){
+      return caches.match(e.request).then(function(r){return r||caches.match('/index.html').then(function(r2){return r2||caches.match('/');});});
+    }));
+    return;
+  }
+  if(url.origin===self.location.origin&&url.pathname.indexOf('/plugin/')===0){
+    e.respondWith(caches.match(e.request).then(function(cached){
+      if(cached)return cached;
+      return timeoutFetch(e.request,8000).then(function(res){
+        if(res.ok){var cl=res.clone();caches.open(APP_CACHE).then(function(c){try{c.put(e.request,cl);}catch(err){}}).catch(function(){});}
         return res;
-      }).catch(function() {
-        return caches.match('/index.html').then(function(r) { return r || caches.match('/'); });
-      })
-    );
+      }).catch(function(){return cached;});
+    }));
     return;
   }
-
-  if (url.origin === location.origin && url.pathname.indexOf('/plugin/') === 0) {
-    e.respondWith(
-      fetch(e.request).then(function(res) {
-        if (res.ok) {
-          var clone = res.clone();
-          caches.open(APP_CACHE).then(function(c) { c.put(e.request, clone); }).catch(function(){});
-        }
+  if(CDN_HOSTS.test(url.hostname)){
+    e.respondWith(caches.match(e.request).then(function(cached){
+      var fp=timeoutFetch(e.request,6000).then(function(res){
+        if(res.ok){var cl=res.clone();caches.open(CDN_CACHE).then(function(c){try{c.put(e.request,cl);}catch(err){}}).catch(function(){});}
         return res;
-      }).catch(function() {
-        return caches.match(e.request);
-      })
-    );
+      }).catch(function(){return cached;});
+      return cached||fp;
+    }));
     return;
   }
-
-  if (url.origin === location.origin && (url.pathname === '/path@privateshift.js' || url.pathname === '/index.html')) {
-    e.respondWith(
-      fetch(e.request).then(function(res) {
-        if (res.ok) {
-          var clone = res.clone();
-          caches.open(APP_CACHE).then(function(c) { c.put(e.request, clone); }).catch(function(){});
-        }
+  if(url.origin===self.location.origin){
+    e.respondWith(caches.match(e.request).then(function(cached){
+      var fp=timeoutFetch(e.request,4000).then(function(res){
+        if(res.ok&&res.type==='basic'){var cl=res.clone();caches.open(APP_CACHE).then(function(c){try{c.put(e.request,cl);}catch(err){}}).catch(function(){});}
         return res;
-      }).catch(function() {
-        return caches.match(e.request);
-      })
-    );
+      }).catch(function(){return cached;});
+      return cached||fp;
+    }));
     return;
   }
-
-  if (CDN_HOSTS.test(url.hostname)) {
-    e.respondWith(
-      caches.match(e.request).then(function(cached) {
-        if (cached) return cached;
-        return fetch(e.request).then(function(res) {
-          if (res.ok && (res.type === 'basic' || res.type === 'cors')) {
-            var clone = res.clone();
-            caches.open(CDN_CACHE).then(function(c) { c.put(e.request, clone); }).catch(function(){});
-          }
-          return res;
-        }).catch(function() { return cached; });
-      })
-    );
-    return;
-  }
-
-  if (url.origin === location.origin) {
-    e.respondWith(
-      caches.match(e.request).then(function(cached) {
-        var fetchPromise = fetch(e.request).then(function(res) {
-          if (res.ok && res.type === 'basic') {
-            var clone = res.clone();
-            caches.open(APP_CACHE).then(function(c) { c.put(e.request, clone); }).catch(function(){});
-          }
-          return res;
-        }).catch(function() { return cached; });
-        return cached || fetchPromise;
-      })
-    );
-    return;
-  }
+  e.respondWith(timeoutFetch(e.request,5000).catch(function(){return caches.match(e.request);}));
 });
