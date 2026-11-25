@@ -1,7 +1,7 @@
-// PrivateShift SW v2.4.2 - FIX ?= + no-cache query, never return undefined
-var APP_CACHE='privateshift-app-v2.4.2';
-var CDN_CACHE='privateshift-cdn-v2.4.2';
-var LIB_CACHE='privateshift-libs-v2.4.2';
+// PrivateShift SW v2.4.3 - NO middleware loop, /article via SPA
+var APP_CACHE='privateshift-app-v2.4.3';
+var CDN_CACHE='privateshift-cdn-v2.4.3';
+var LIB_CACHE='privateshift-libs-v2.4.3';
 var APP_SHELL=['/','/index.html','/icon.png','/manifest.json','/path@privateshift.js'];
 var NO_CACHE_HOSTS=/googletagmanager\.com|google-analytics\.com|doubleclick\.net|googlesyndication\.com|googleadservices\.com|quarrelsomebitter\.com|analytics/i;
 var CDN_HOSTS=/cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|gstatic\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|unpkg\.com|translate\.googleapis\.com/i;
@@ -23,7 +23,7 @@ self.addEventListener('message',function(e){
   var d=e.data||{};
   if(d.type==='SKIP_WAITING'){try{self.skipWaiting();}catch(err){}}
   if(d.type==='CLEAR_CACHE'&&HAS_CACHE){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}));}
-  if(d.type==='GET_VERSION'){try{e.ports&&e.ports[0]&&e.ports[0].postMessage({version:'v2.4.2'});}catch(err){}}
+  if(d.type==='GET_VERSION'){try{e.ports&&e.ports[0]&&e.ports[0].postMessage({version:'v2.4.3'});}catch(err){}}
 });
 function timeoutFetch(req,ms){
   ms=ms||3500;
@@ -38,7 +38,7 @@ self.addEventListener('fetch',function(e){
   if(NO_CACHE_HOSTS.test(url.hostname))return;
   if(url.protocol==='chrome-extension:'||url.protocol==='moz-extension:'||url.protocol==='safari-extension:')return;
   if(!HAS_CACHE)return;
-  // FIX v2.4.2: Jangan cache URL dengan ?= legacy (/?=pdf, /?pdf=merge-pdf) - biar JS redirect jalan, tidak ke-cache HTML lama
+  // FIX v2.4.3: Jangan cache URL dengan ?= legacy (/?=pdf, /?pdf=merge-pdf) - biar JS redirect jalan, tidak ke-cache HTML lama
   var isLegacyQuery = url.search && (url.search.indexOf('?=')===0 || (url.search.indexOf('?')===0 && url.search.indexOf('=')!==-1 && url.pathname==='/'));
   // Range request (Safari audio/video)
   if(e.request.headers.get('range')){
