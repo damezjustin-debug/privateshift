@@ -3,6 +3,10 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/articles.json",
+      "destination": "/articles.json"
+    },
+    {
       "source": "/sitemap.xml",
       "destination": "/api/sitemap?format=xml"
     },
@@ -12,11 +16,11 @@
     },
     {
       "source": "/article",
-      "destination": "/index.html"
+      "destination": "/article/index.html"
     },
     {
       "source": "/article/:slug",
-      "destination": "/index.html"
+      "destination": "/article/index.html"
     },
     {
       "source": "/((?!api|plugin|article|articles\\.json|js-noizesly\\.js|sitemap\\.xml|sitemap\\.txt|robots\\.txt|sw\\.js|manifest\\.json|icon\\.png|path@|index\\.html).*)",
@@ -122,13 +126,26 @@
       "source": "/articles.json",
       "headers": [
         {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
+        },
+        {
           "key": "Cache-Control",
-          "value": "public, max-age=600, stale-while-revalidate=3600"
+          "value": "public, max-age=60, stale-while-revalidate=300, must-revalidate"
         }
       ]
     },
     {
       "source": "/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/article/index.html",
       "headers": [
         {
           "key": "Cache-Control",
