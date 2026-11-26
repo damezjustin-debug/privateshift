@@ -1,10 +1,11 @@
-// PrivateShift SW v2.4.3 - NO middleware loop, /article via SPA
-var APP_CACHE='privateshift-app-v2.4.3';
-var CDN_CACHE='privateshift-cdn-v2.4.3';
-var LIB_CACHE='privateshift-libs-v2.4.3';
-var APP_SHELL=['/','/index.html','/icon.png','/manifest.json','/path@privateshift.js'];
+// PrivateShift SW v2.10.0 - Articles Plugin article@privateshift.js + articles.json network-first - Article same as Home - NO middleware loop, /article via SPA
+var APP_CACHE='privateshift-app-v2.10.0';
+var CDN_CACHE='privateshift-cdn-v2.10.0';
+var LIB_CACHE='privateshift-libs-v2.10.0';
+var APP_SHELL=['/','/index.html','/article/index.html','/articles.json','/icon.png','/manifest.json','/path@privateshift.js','/plugin/article@privateshift.js','/plugin/retsae@gge.privateshift.js'];
 var NO_CACHE_HOSTS=/googletagmanager\.com|google-analytics\.com|doubleclick\.net|googlesyndication\.com|googleadservices\.com|quarrelsomebitter\.com|analytics/i;
-var CDN_HOSTS=/cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|gstatic\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|unpkg\.com|translate\.googleapis\.com/i;
+// FIX v2.10.0: NEVER cache translate.googleapis.com - ?q= per request, ignoreSearch:true returned first cached 'Gambar ke PDF' for all. See gtOne POST bypass.
+var CDN_HOSTS=/cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|gstatic\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|unpkg\.com/i;
 if(typeof Promise!=='undefined'&&!Promise.allSettled){Promise.allSettled=function(a){return Promise.all(a.map(function(p){return Promise.resolve(p).then(function(v){return{status:'fulfilled',value:v};},function(e){return{status:'rejected',reason:e};});}));};}
 var HAS_CACHE=typeof caches!=='undefined';
 self.addEventListener('install',function(e){
@@ -15,6 +16,7 @@ self.addEventListener('install',function(e){
 });
 self.addEventListener('activate',function(e){
   if(!HAS_CACHE){try{return self.clients.claim();}catch(err){}return;}
+  try{if(self.registration&&self.registration.navigationPreload&&self.registration.navigationPreload.enable){self.registration.navigationPreload.enable().catch(function(){});}}catch(err){}
   e.waitUntil(caches.keys().then(function(keys){
     return Promise.all(keys.filter(function(k){return k!==APP_CACHE&&k!==CDN_CACHE&&k!==LIB_CACHE;}).map(function(k){return caches.delete(k);}));
   }).then(function(){try{return self.clients.claim();}catch(err){}}));
@@ -23,7 +25,7 @@ self.addEventListener('message',function(e){
   var d=e.data||{};
   if(d.type==='SKIP_WAITING'){try{self.skipWaiting();}catch(err){}}
   if(d.type==='CLEAR_CACHE'&&HAS_CACHE){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}));}
-  if(d.type==='GET_VERSION'){try{e.ports&&e.ports[0]&&e.ports[0].postMessage({version:'v2.4.3'});}catch(err){}}
+  if(d.type==='GET_VERSION'){try{e.ports&&e.ports[0]&&e.ports[0].postMessage({version:'v2.10.0'});}catch(err){}}
 });
 function timeoutFetch(req,ms){
   ms=ms||3500;
@@ -35,10 +37,10 @@ function timeoutFetch(req,ms){
 self.addEventListener('fetch',function(e){
   if(e.request.method!=='GET')return;
   var url;try{url=new URL(e.request.url);}catch(err){return;}
-  if(NO_CACHE_HOSTS.test(url.hostname))return;
+  if(NO_CACHE_HOSTS.test(url.hostname))return;if(url.hostname==='translate.googleapis.com'||url.hostname==='translate.google.com')return;
   if(url.protocol==='chrome-extension:'||url.protocol==='moz-extension:'||url.protocol==='safari-extension:')return;
   if(!HAS_CACHE)return;
-  // FIX v2.4.3: Jangan cache URL dengan ?= legacy (/?=pdf, /?pdf=merge-pdf) - biar JS redirect jalan, tidak ke-cache HTML lama
+  // v2.10.0: ?= adalah canonical (/?=pdf, /?=article&name=X) — jangan cache HTML-nya, fetch fresh + timeout, fallback cache kalau offline, biar router di main JS selalu baca URL terbaru
   var isLegacyQuery = url.search && (url.search.indexOf('?=')===0 || (url.search.indexOf('?')===0 && url.search.indexOf('=')!==-1 && url.pathname==='/'));
   // Range request (Safari audio/video)
   if(e.request.headers.get('range')){
@@ -47,10 +49,10 @@ self.addEventListener('fetch',function(e){
     })());
     return;
   }
-  if(e.request.mode==='navigate'){
+  if(e.request.mode==='navigate'){if(url.pathname.indexOf('/article')===0){e.respondWith(caches.match('/article/index.html').then(function(c){var fp=fetch('/article/index.html').then(function(r){if(r&&r.ok){var cl=r.clone();caches.open(APP_CACHE).then(function(cc){try{cc.put('/article/index.html',cl);}catch(err){}}).catch(function(){});}return r;}).catch(function(){return c||caches.match('/index.html');});return c||fp;}));return;}
     // FIX: legacy ?= jangan di-cache, langsung fetch + return, biar redirectQueryParam di main JS jalan
     if(isLegacyQuery){
-      e.respondWith(fetch(e.request).catch(function(){return caches.match('/index.html',{ignoreSearch:true}).then(function(r){return r||new Response('Offline', {status:503});});}));
+      e.respondWith(timeoutFetch(e.request,3500).catch(function(){return caches.match('/index.html',{ignoreSearch:true}).then(function(r){return r||new Response('Offline', {status:503});});}));
       return;
     }
     e.respondWith(timeoutFetch(e.request,3500).then(function(res){
@@ -65,18 +67,22 @@ self.addEventListener('fetch',function(e){
     }));
     return;
   }
+  if(url.origin===self.location.origin&&url.pathname==='/articles.json'){
+    e.respondWith(timeoutFetch(e.request,8000).then(function(res){
+      if(res.ok){var cl=res.clone();caches.open(APP_CACHE).then(function(c){try{c.put(e.request,cl);}catch(err){}}).catch(function(){});}
+      return res;
+    }).catch(function(){return caches.match(e.request,{ignoreSearch:true}).then(function(cached){return cached||new Response('[]',{status:200,headers:{'Content-Type':'application/json'}});});}));
+    return;
+  }
   if(url.origin===self.location.origin&&url.pathname.indexOf('/plugin/')===0){
-    e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(function(cached){
-      if(cached)return cached;
-      return timeoutFetch(e.request,8000).then(function(res){
-        if(res.ok){var cl=res.clone();caches.open(APP_CACHE).then(function(c){try{c.put(e.request,cl);}catch(err){}}).catch(function(){});}
-        return res;
-      }).catch(function(){return cached||new Response('',{status:504});});
-    }));
+    e.respondWith(timeoutFetch(e.request,8000).then(function(res){
+      if(res.ok){var cl=res.clone();caches.open(APP_CACHE).then(function(c){try{c.put(e.request,cl);}catch(err){}}).catch(function(){});}
+      return res;
+    }).catch(function(){return caches.match(e.request,{ignoreSearch:true}).then(function(cached){return cached||new Response('',{status:504});});}));
     return;
   }
   if(CDN_HOSTS.test(url.hostname)){
-    e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(function(cached){
+    e.respondWith(caches.match(e.request).then(function(cached){
       var fp=timeoutFetch(e.request,6000).then(function(res){
         if(res.ok){var cl=res.clone();caches.open(CDN_CACHE).then(function(c){try{c.put(e.request,cl);}catch(err){}}).catch(function(){});}
         return res;
