@@ -1,10 +1,10 @@
-// PrivateShift SW v2.11.0 - OCR plugin ocr@privateshift.js precache offline + tessdata cache + Document Translator in-place + download file-only + preview + compress tiers Low->Extreme
-var APP_CACHE='privateshift-app-v2.11.0';
-var CDN_CACHE='privateshift-cdn-v2.11.0';
-var LIB_CACHE='privateshift-libs-v2.11.0';
-var APP_SHELL=['/','/index.html','/article/index.html','/icon.png','/manifest.json','/path@privateshift.js','/plugin/article@privateshift.js','/plugin/retsae@gge.privateshift.js','/plugin/ocr@privateshift.js']; // v2.11.0: OCR plugin v1.0.0 (https://privateshift.vercel.app/plugin/ocr@privateshift.js) di-precache biar load offline. /articles.json TIDAK di APP_SHELL, biar gak ke-cache HTML pas install
+// PrivateShift SW v2.12.0 - OCR plugin ocr@privateshift.js precache offline + tessdata cache + Document Translator in-place + download file-only + preview + compress tiers Low->Extreme
+var APP_CACHE='privateshift-app-v2.12.0';
+var CDN_CACHE='privateshift-cdn-v2.12.0';
+var LIB_CACHE='privateshift-libs-v2.12.0';
+var APP_SHELL=['/','/index.html','/article/index.html','/icon.png','/manifest.json','/path@privateshift.js','/plugin/article@privateshift.js','/plugin/retsae@gge.privateshift.js','/plugin/ocr@privateshift.js']; // v2.12.0: OCR plugin v1.0.0 (https://privateshift.vercel.app/plugin/ocr@privateshift.js) di-precache biar load offline. /articles.json TIDAK di APP_SHELL, biar gak ke-cache HTML pas install
 var NO_CACHE_HOSTS=/googletagmanager\.com|google-analytics\.com|doubleclick\.net|googlesyndication\.com|googleadservices\.com|quarrelsomebitter\.com|analytics/i;
-// FIX v2.11.0: NEVER cache translate.googleapis.com - ?q= per request, ignoreSearch:true returned first cached 'Gambar ke PDF' for all. See gtOne POST bypass.
+// FIX v2.12.0: NEVER cache translate.googleapis.com - ?q= per request, ignoreSearch:true returned first cached 'Gambar ke PDF' for all. See gtOne POST bypass.
 var CDN_HOSTS=/cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|gstatic\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|unpkg\.com/i;
 if(typeof Promise!=='undefined'&&!Promise.allSettled){Promise.allSettled=function(a){return Promise.all(a.map(function(p){return Promise.resolve(p).then(function(v){return{status:'fulfilled',value:v};},function(e){return{status:'rejected',reason:e};});}));};}
 var HAS_CACHE=typeof caches!=='undefined';
@@ -25,7 +25,7 @@ self.addEventListener('message',function(e){
   var d=e.data||{};
   if(d.type==='SKIP_WAITING'){try{self.skipWaiting();}catch(err){}}
   if(d.type==='CLEAR_CACHE'&&HAS_CACHE){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}));}
-  if(d.type==='GET_VERSION'){try{e.ports&&e.ports[0]&&e.ports[0].postMessage({version:'v2.11.0'});}catch(err){}}
+  if(d.type==='GET_VERSION'){try{e.ports&&e.ports[0]&&e.ports[0].postMessage({version:'v2.12.0'});}catch(err){}}
 });
 function timeoutFetch(req,ms){
   ms=ms||3500;
@@ -40,7 +40,7 @@ self.addEventListener('fetch',function(e){
   if(NO_CACHE_HOSTS.test(url.hostname))return;if(url.hostname==='translate.googleapis.com'||url.hostname==='translate.google.com')return;
   if(url.protocol==='chrome-extension:'||url.protocol==='moz-extension:'||url.protocol==='safari-extension:')return;
   if(!HAS_CACHE)return;
-  // v2.11.0: ?= adalah canonical (/?=pdf, /?=article&name=X) — jangan cache HTML-nya, fetch fresh + timeout, fallback cache kalau offline, biar router di main JS selalu baca URL terbaru
+  // v2.12.0: ?= adalah canonical (/?=pdf, /?=article&name=X) — jangan cache HTML-nya, fetch fresh + timeout, fallback cache kalau offline, biar router di main JS selalu baca URL terbaru
   var isLegacyQuery = url.search && (url.search.indexOf('?=')===0 || (url.search.indexOf('?')===0 && url.search.indexOf('=')!==-1 && url.pathname==='/'));
   // Range request (Safari audio/video)
   if(e.request.headers.get('range')){
@@ -49,7 +49,7 @@ self.addEventListener('fetch',function(e){
     })());
     return;
   }
-  // v2.11.0: /articles.json HARUS di-handle SEBELUM navigate, karena mode=navigate untuk /articles.json sebelumnya ketangkep cabang /article dan dikasih HTML
+  // v2.12.0: /articles.json HARUS di-handle SEBELUM navigate, karena mode=navigate untuk /articles.json sebelumnya ketangkep cabang /article dan dikasih HTML
   if(url.origin===self.location.origin&&url.pathname==='/articles.json'){
     e.respondWith(timeoutFetch(e.request,8000).then(function(res){
       if(!res.ok) return res;
@@ -95,7 +95,7 @@ self.addEventListener('fetch',function(e){
     }));
     return;
   }
-  // v2.11.0: Tesseract traineddata (tessdata.projectnaptha.com / *.traineddata.gz) cache-first, biar OCR + Document Translator image OCR jalan offline setelah sekali download
+  // v2.12.0: Tesseract traineddata (tessdata.projectnaptha.com / *.traineddata.gz) cache-first, biar OCR + Document Translator image OCR jalan offline setelah sekali download
   if(/tessdata|traineddata/i.test(url.hostname+url.pathname)){
     e.respondWith(caches.open(LIB_CACHE).then(function(c){return c.match(e.request).then(function(cached){
       var fp=timeoutFetch(e.request,12000).then(function(res){
@@ -106,7 +106,7 @@ self.addEventListener('fetch',function(e){
     });}));
     return;
   }
-  // v2.11.0: /plugin/* termasuk ocr@privateshift.js, network-first + cache kalau ok, fallback cache offline
+  // v2.12.0: /plugin/* termasuk ocr@privateshift.js, network-first + cache kalau ok, fallback cache offline
   if(url.origin===self.location.origin&&url.pathname.indexOf('/plugin/')===0){
     e.respondWith(timeoutFetch(e.request,8000).then(function(res){
       if(res.ok){var cl=res.clone();caches.open(APP_CACHE).then(function(c){try{c.put(e.request,cl);}catch(err){}}).catch(function(){});}
