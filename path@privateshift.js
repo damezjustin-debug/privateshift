@@ -1,5 +1,4 @@
-// PrivateShift Router v2.10.0 - FIX ?=article&name= reload (name was dropped by split('&')[0]), keep ?= canonical, lazy article routing
-// FIX: routeFromPath + redirectQueryParam now preserve &name=, &slug=, &article= ; routeToPath article => /?=article&name=SLUG (canonical ?=, not /article/SLUG)
+// PrivateShift Router v2.13.0 SEO - canonical = clean path (/pdf/merge-pdf, /article/slug), NOT /?= . Legacy /?=... masih di-parse in-place (tanpa redirect), canonical di index.html menunjuk ke URL bersih. redirectQueryParam jadi no-op: dulu location.replace bikin 20 halaman 'Page with redirect' di Search Console.
 (function(){
 'use strict';
 if(typeof window.CustomEvent!=='function'){window.CustomEvent=function(e,p){p=p||{bubbles:false,cancelable:false,detail:null};var ev=document.createEvent('CustomEvent');ev.initCustomEvent(e,p.bubbles,p.cancelable,p.detail);return ev;};}
@@ -90,11 +89,12 @@ function routeFromPath(pathname){
 function routeToPath(route){
   if(!route)return '/';
   if(route.view==='home')return '/';
-  if(route.view==='category')return '/?='+(route.catSlug||slug(route.cat||''));
-  if(route.view==='tool')return '/?='+(route.catSlug||'')+'/'+(route.toolSlug||'');
-  // v2.10.0: canonical article = /?=article&name=SLUG (bukan /article/SLUG) — biar base link gak berubah-ubah
-  if(route.view==='article')return route.slug?'/?=article&name='+encodeURIComponent(route.slug):'/?=article';
-  if(route.view==='404')return '/?=404';
+  // v2.13.0 SEO: canonical = clean path, bukan /?=. /pdf, /pdf/merge-pdf, /article, /article/slug.
+  if(route.view==='category')return '/'+(route.catSlug||slug(route.cat||''));
+  if(route.view==='tool')return '/'+(route.catSlug||'')+'/'+(route.toolSlug||'');
+  if(route.view==='article')return route.slug?'/article/'+encodeURIComponent(route.slug):'/article';
+  // 404 bukan halaman yang di-link: route() tampilkan view-404 dengan robots noindex, bukan navigasi ke /404.
+  if(route.view==='404')return '/404';
   return '/';
 }
 function articlePath(slugVal){return slugVal?'/article/'+encodeURIComponent(slugVal):'/article/';}
@@ -105,7 +105,8 @@ function doNavigate(path,replace){
     if(hasPushState()){
       if(replace)window.history.replaceState({},'',target);else window.history.pushState({},'',target);
     }else{
-      if(replace)window.location.replace('#'+path);else window.location.hash='#'+path;
+      // v2.13.0 SEO: JANGAN location.replace di sini (dulu bikin redirect). Fallback browser tanpa pushState cukup ganti hash, tanpa redirect halaman.
+      window.location.hash='#'+path;
       return true;
     }
   }catch(e){try{window.location.hash='#'+path;}catch(err){window.location.href=target;}return false;}
@@ -118,56 +119,8 @@ function navigate(pathOrRoute,replace){
   return doNavigate(path,!!replace);
 }
 // v2.10.0: redirectQueryParam — JANGAN redirect ?=article&name=X ke /article&name=... (broken). Biarkan route() handle in-place di index.html.
-function redirectQueryParam(){
-  try{
-    var qs=window.location.search||'';
-    if(!qs||qs==='?')return false;
-    var sp=new URLSearchParams(qs);
-    var keys=[];sp.forEach(function(v,k){keys.push(k);});
-    var onlyNonRoute=keys.length>0&&keys.every(function(k){return k==='q'||k==='lang'||k==='hard-reset'||k==='clear-sw'||k==='clear-cache';});
-    if(onlyNonRoute)return false;
-    // Article: jangan redirect — index.html route() akan render in-place, artikel page bridge akan normalisasi
-    var aq=parseArticleQuery(qs);
-    if(aq) return false;
-    var raw=qs.replace(/^\?/,'');
-    var lang=sp.get('lang')||'';var q=sp.get('q')||'';
-    function withParams(path){var p=[];if(lang)p.push('lang='+encodeURIComponent(lang));if(q&&path==='/')p.push('q='+encodeURIComponent(q));return path+(p.length?'?'+p.join('&'):'');}
-    var target=null;
-    if(raw.charAt(0)==='='){
-      var v=raw.slice(1).split('&')[0];try{v=decodeURIComponent(v||'');}catch(e){}
-      if(!v)return false;
-      if(v.indexOf('=')!==-1){
-        var pp=v.split('=');
-        if(pp.length===2&&isValidUtility(pp[0])&&SLUG_TO_ID[pp[1]]&&ID_TO_CAT[SLUG_TO_ID[pp[1]]]===CAT_SLUGS[pp[0]]){target='/?='+pp[0]+'/'+pp[1];}
-        else target='/?='+v;
-      }else target='/?='+v;
-    }else if(sp.get('cat')&&sp.get('tool')){
-      target='/?='+sp.get('cat')+'/'+sp.get('tool');
-    }else if(raw.indexOf('=')!==-1&&raw.indexOf('&')===-1){
-      var eq=raw.indexOf('=');var left='';var right='';
-      try{left=decodeURIComponent(raw.slice(0,eq));right=decodeURIComponent(raw.slice(eq+1));}catch(e){left=raw.slice(0,eq);right=raw.slice(eq+1);}
-      if(left==='cat'&&isValidUtility(right)){target='/?='+right;}
-      else if(left==='tool'&&SLUG_TO_ID[right]){var cc=ID_TO_CAT[SLUG_TO_ID[right]];if(cc)target='/?='+slug(cc)+'/'+right;}
-      else if(isValidUtility(left)&&SLUG_TO_ID[right]&&ID_TO_CAT[SLUG_TO_ID[right]]===CAT_SLUGS[left]){target='/?='+left+'/'+right;}
-      else if(left&&right&&isValidTool(left,right)){target='/?='+left+'/'+right;}
-    }else if(sp.get('tool')){
-      var tid=sp.get('tool');var cat2=ID_TO_CAT[tid]||ID_TO_CAT[SLUG_TO_ID[tid]];if(cat2)target='/?='+slug(cat2)+'/'+slug(tid);
-    }else if(sp.get('cat')&&isValidUtility(sp.get('cat'))){
-      target='/?='+sp.get('cat');
-    }else if(raw&&raw.indexOf('=')===-1&&raw.indexOf('&')===-1){
-      var clean='';try{clean=decodeURIComponent(raw);}catch(e){clean=raw;}
-      var parts=clean.split('/').filter(Boolean);
-      if(parts.length===1&&isValidUtility(parts[0]))target='/?='+parts[0];
-      else if(parts.length===2&&isValidTool(parts[0],parts[1]))target='/?='+parts[0]+'/'+parts[1];
-      else if(parts[0]==='article')target='/?='+clean;
-    }
-    if(!target)return false;
-    // Sudah di target ?=... ? jangan loop
-    if(window.location.pathname==='/'&&window.location.search===target.slice(1)) return false;
-    window.location.replace(withParams(target));
-    return true;
-  }catch(e){return false;}
-}
+// v2.13.0 SEO: redirectQueryParam jadi NO-OP. Dulu fungsi ini location.replace setiap URL legacy (?cat=, ?tool=, ?pdf=merge-pdf, ?=pdf, dll) ke /?=..., bikin bucket 'Halaman dengan pengalihan' (20 halaman) di Search Console. Sekarang legacy di-render in-place oleh route()/currentRoute(), dan canonical di tiap view menunjuk ke URL bersih. Google konsolidasi via canonical, bukan via redirect. Fungsi dipertahankan biar pemanggil lama tidak error.
+function redirectQueryParam(){return false;}
 function currentRoute(){
   try{
     // v2.10.0: query ?=article&name=X punya prioritas — jangan cuma baca pathname
