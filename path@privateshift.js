@@ -1,4 +1,6 @@
-// PrivateShift Router v2.13.0 SEO - canonical = clean path (/pdf/merge-pdf, /article/slug), NOT /?= . Legacy /?=... masih di-parse in-place (tanpa redirect), canonical di index.html menunjuk ke URL bersih. redirectQueryParam jadi no-op: dulu location.replace bikin 20 halaman 'Page with redirect' di Search Console.
+// PrivateShift Router v2.14.0 - canonical = ?= format (/?pdf=compress-pdf, /?pdf, /?article=slug, /?article), NOT clean path.
+// Clean path (/pdf/merge-pdf, /article/slug) + legacy /?=... masih di-parse in-place (tanpa redirect), canonical di index.html menunjuk ke ?=.
+// redirectQueryParam tetap no-op: dulu location.replace bikin 'Page with redirect' di Search Console.
 (function(){
 'use strict';
 if(typeof window.CustomEvent!=='function'){window.CustomEvent=function(e,p){p=p||{bubbles:false,cancelable:false,detail:null};var ev=document.createEvent('CustomEvent');ev.initCustomEvent(e,p.bubbles,p.cancelable,p.detail);return ev;};}
@@ -20,7 +22,99 @@ function isValidUtility(u){return !!CAT_SLUGS[u];}
 function isValidTool(c,t){var cat=CAT_SLUGS[c];if(!cat)return false;var tid=SLUG_TO_ID[t];if(!tid)return false;return ID_TO_CAT[tid]===cat;}
 function getBase(){try{var b=document.querySelector('base');if(b&&b.getAttribute('href')){var h=b.getAttribute('href');if(h&&h!=='/')return h.replace(/\/+$/,'');}}catch(e){}return '';}
 function normalizePath(pn){var p=String(pn||'/');try{p=decodeURIComponent(p);}catch(e){}p=p.replace(/\/+/g,'/').replace(/\/+$/,'').replace(/^\/+/,'');if(p.indexOf('#')===0)p=p.replace(/^#\/?/,'');return p;}
-// v2.10.0: parse ?=article&name=X / ?name=X / ?slug=X / ?article=X / ?=article/X / ?=article=X / ?=article
+function cleanVal(v){try{v=decodeURIComponent(String(v||''));}catch(e){}return String(v||'').replace(/^\/+/,'').replace(/\/+$/,'').replace(/\/+/g,'/');}
+function parseBaseVal(v){
+  v=cleanVal(v);
+  if(!v||v==='/'||v==='index.html')return {view:'home'};
+  var parts=v.split('/').filter(Boolean);
+  if(parts[0]==='article')return {view:'article',slug:parts[1]||''};
+  if(parts[0]==='404')return {view:'404'};
+  if(parts.length===1){if(isValidUtility(parts[0]))return {view:'category',catSlug:parts[0],cat:CAT_SLUGS[parts[0]]};return {view:'404'};}
+  if(parts.length===2){if(isValidTool(parts[0],parts[1]))return {view:'tool',catSlug:parts[0],cat:CAT_SLUGS[parts[0]],toolSlug:parts[1],toolId:SLUG_TO_ID[parts[1]]};return {view:'404'};}
+  return {view:'404'};
+}
+// v2.14.0: parse ?= canonical. ?pdf=compress-pdf -> tool, ?pdf -> category, ?article=slug -> article, ?article -> article list,
+// ?create=doc-editor -> editor (tool), ?cat=pdf -> category, ?tool=merge-pdf -> tool, ?name/slug -> article (legacy), ?=pdf/merge-pdf -> tool (legacy).
+// Return null kalau query BUKAN route (cuma ?lang= / ?q=), biar caller fallback ke pathname/home.
+function parseQueryRoute(qs){
+  try{
+    var s=String(qs||'');
+    if(!s||s.charAt(0)!=='?') s='?'+s;
+    if(s==='?'||s==='') return null;
+    var sp=null;try{sp=new URLSearchParams(s);}catch(e){sp=null;}
+    if(!sp) return null;
+    // 1) ?article=slug / ?article (canonical artikel)
+    if(sp.has('article')){
+      var av=sp.get('article')||'';
+      try{av=decodeURIComponent(av);}catch(e){}
+      av=String(av).trim();
+      if(!av||av==='articles'||av==='all') return {view:'article',slug:''};
+      return {view:'article',slug:av};
+    }
+    // 2) Kategori sebagai nama param: ?pdf=compress-pdf / ?pdf / ?create=doc-editor
+    for(var ci=0;ci<CATEGORIES.length;ci++){
+      var cat=CATEGORIES[ci];
+      if(sp.has(cat)){
+        var v=sp.get(cat)||'';
+        try{v=decodeURIComponent(v);}catch(e){}
+        v=String(v).trim().replace(/^\/+/,'').replace(/\/+$/,'');
+        if(!v||v==='all') return {view:'category',catSlug:cat,cat:cat};
+        // ?pdf=pdf/merge-pdf (toleransi) -> ambil 2 segmen terakhir
+        if(v.indexOf('/')!==-1){
+          var pp=v.split('/').filter(Boolean);
+          if(pp.length===2&&isValidTool(pp[0],pp[1])) return {view:'tool',catSlug:pp[0],cat:CAT_SLUGS[pp[0]],toolSlug:pp[1],toolId:SLUG_TO_ID[pp[1]]};
+          if(pp.length===1&&isValidTool(cat,pp[0])) return {view:'tool',catSlug:cat,cat:cat,toolSlug:pp[0],toolId:SLUG_TO_ID[pp[0]]};
+          return {view:'404'};
+        }
+        if(isValidTool(cat,v)) return {view:'tool',catSlug:cat,cat:cat,toolSlug:v,toolId:SLUG_TO_ID[v]};
+        return {view:'404'};
+      }
+    }
+    // 3) ?cat=pdf / ?tool=merge-pdf (legacy eksplisit)
+    if(sp.has('cat')){
+      var cv=sp.get('cat')||'';
+      try{cv=decodeURIComponent(cv);}catch(e){}
+      cv=String(cv).trim();
+      if(CAT_SLUGS[cv]) return {view:'category',catSlug:cv,cat:CAT_SLUGS[cv]};
+      if(cv) return {view:'404'};
+    }
+    if(sp.has('tool')){
+      var tv=sp.get('tool')||'';
+      try{tv=decodeURIComponent(tv);}catch(e){}
+      tv=String(tv).trim();
+      var tid=SLUG_TO_ID[tv];
+      if(tid) return {view:'tool',catSlug:slug(ID_TO_CAT[tid]),cat:ID_TO_CAT[tid],toolSlug:tv,toolId:tid};
+      if(tv) return {view:'404'};
+    }
+    // 4) Legacy ?name=X / ?slug=X (artikel, saat pathname / atau /article)
+    var nm=sp.get('name')||sp.get('slug')||'';
+    if(nm){
+      try{nm=decodeURIComponent(nm);}catch(e){}
+      nm=String(nm).trim();
+      if(nm) return {view:'article',slug:nm};
+    }
+    // 5) Legacy ?=: ?=article, ?=article/slug, ?=pdf/merge-pdf, ?=pdf
+    var ev=sp.get('')||'';
+    if(ev){
+      try{ev=decodeURIComponent(ev);}catch(e){}
+      ev=String(ev).trim();
+      if(ev==='article'||ev==='articles') return {view:'article',slug:''};
+      if(ev.indexOf('article/')===0) return {view:'article',slug:ev.slice(8)};
+      if(ev.indexOf('article=')===0) return {view:'article',slug:ev.slice(8)};
+      if(ev) return parseBaseVal(ev);
+    }
+    // 6) Fallback manual ?= (kalau URLSearchParams gagal)
+    var raw=s.replace(/^\?/,'');
+    if(raw.charAt(0)==='='){
+      var bv=raw.slice(1).split('&')[0];
+      try{bv=decodeURIComponent(bv||'');}catch(e){}
+      if(bv) return parseBaseVal(bv);
+      return {view:'home'};
+    }
+  }catch(e){}
+  return null;
+}
+// v2.10.0: parse ?=article&name=X / ?name=X / ?slug=X / ?article=X / ?=article/X / ?=article=X / ?=article (dipertahankan buat fallback)
 function parseArticleQuery(qs){
   try{
     var s=String(qs||'');
@@ -28,11 +122,7 @@ function parseArticleQuery(qs){
     var sp=null;try{sp=new URLSearchParams(s.charAt(0)==='?'?s:'?'+s);}catch(e){sp=null;}
     if(sp){
       var n=sp.get('name')||sp.get('slug')||sp.get('article')||'';
-      // ?=article&name=X => URLSearchParams gives ''=>'article', name=>X — n sudah benar
-      // ?=article (tanpa &) => ''=>'article', n='' => list
-      // ?article=Slug => article=>Slug
       if(n) return {view:'article',slug:String(n).trim()};
-      // ?=article/X atau ?=article=X sudah di-handle di routeFromPath via raw, tapi cek juga sp '' value
       var emptyVal=sp.get('')||'';
       if(emptyVal){
         var ev=String(emptyVal).trim();
@@ -41,7 +131,6 @@ function parseArticleQuery(qs){
         if(ev.indexOf('article=')===0) return {view:'article',slug:ev.slice(8)};
       }
     }
-    // Fallback manual: ?=article&name=X (kalau URLSearchParams gagal)
     var raw=s.replace(/^\?/,'');
     if(raw.charAt(0)==='=') raw=raw.slice(1);
     var m=raw.match(/(?:^|&)name=([^&]*)/);
@@ -55,33 +144,29 @@ function parseArticleQuery(qs){
   return null;
 }
 function routeFromPath(pathname){
-  // v2.10.0: pathname bisa berisi query (?=article&name=X / ?=pdf) kalau dipanggil dengan full URL — parse query dulu
   var full=String(pathname||'/');
+  // Query punya prioritas: /?pdf=compress-pdf, /?article=slug, /?pdf, /?article, ?lang/q saja -> fallback pathname
   if(full.indexOf('?')!==-1){
     var qpart=full.slice(full.indexOf('?'));
+    var qr=parseQueryRoute(qpart);
+    if(qr) return qr;
     var aq=parseArticleQuery(qpart);
     if(aq) return aq;
-    // ?=pdf / ?=pdf/merge-pdf (bukan artikel) — ambil bagian setelah ?= sampai &
-    var afterQ=qpart.replace(/^\?/,'');
-    if(afterQ.charAt(0)==='='){
-      var bv=afterQ.slice(1).split('&')[0];
-      try{bv=decodeURIComponent(bv||'');}catch(e){}
-      if(bv){ full='/'+bv; }
-      else { full='/'; }
-    } else {
-      full=full.slice(0,full.indexOf('?'));
-    }
+    // ?lang= / ?q= saja -> pathname-nya yang dipakai
+    full=full.slice(0,full.indexOf('?'));
+    if(!full) full='/';
   }
-  // Hash: #/article/Slug atau #?=article&name=X
+  // Hash: #/article/Slug / #?pdf=... / #?=...
   if(full.indexOf('#')===0){
     var h=full.slice(1);
-    if(h.indexOf('?=')===0||h.indexOf('?')===0){var ah=parseArticleQuery(h);if(ah) return ah;}
+    if(h.indexOf('?=')===0||h.indexOf('?')===0){var ah=parseQueryRoute(h.indexOf('?')===0?h:'?'+h);if(ah) return ah;var ah2=parseArticleQuery(h);if(ah2) return ah2;}
     full=h;
   }
   var p=normalizePath(full);
   if(!p||p==='index.html')return {view:'home'};
   var parts=p.split('/').filter(Boolean);
   if(parts[0]==='article')return {view:'article',slug:parts[1]||''};
+  if(parts[0]==='404')return {view:'404'};
   if(parts.length===1){if(isValidUtility(parts[0]))return {view:'category',catSlug:parts[0],cat:CAT_SLUGS[parts[0]]};return {view:'404'};}
   if(parts.length===2){if(isValidTool(parts[0],parts[1]))return {view:'tool',catSlug:parts[0],cat:CAT_SLUGS[parts[0]],toolSlug:parts[1],toolId:SLUG_TO_ID[parts[1]]};return {view:'404'};}
   return {view:'404'};
@@ -89,15 +174,14 @@ function routeFromPath(pathname){
 function routeToPath(route){
   if(!route)return '/';
   if(route.view==='home')return '/';
-  // v2.13.0 SEO: canonical = clean path, bukan /?=. /pdf, /pdf/merge-pdf, /article, /article/slug.
-  if(route.view==='category')return '/'+(route.catSlug||slug(route.cat||''));
-  if(route.view==='tool')return '/'+(route.catSlug||'')+'/'+(route.toolSlug||'');
-  if(route.view==='article')return route.slug?'/article/'+encodeURIComponent(route.slug):'/article';
-  // 404 bukan halaman yang di-link: route() tampilkan view-404 dengan robots noindex, bukan navigasi ke /404.
+  // v2.14.0: canonical = ?= . /?pdf, /?pdf=compress-pdf, /?article, /?article=slug
+  if(route.view==='category')return '/?'+(route.catSlug||slug(route.cat||''));
+  if(route.view==='tool')return '/?'+(route.catSlug||'')+'='+(route.toolSlug||'');
+  if(route.view==='article')return route.slug?'/?article='+encodeURIComponent(route.slug):'/?article';
   if(route.view==='404')return '/404';
   return '/';
 }
-function articlePath(slugVal){return slugVal?'/article/'+encodeURIComponent(slugVal):'/article/';}
+function articlePath(slugVal){return slugVal?'/?article='+encodeURIComponent(slugVal):'/?article';}
 function hasPushState(){try{return !!(window.history&&window.history.pushState&&window.history.replaceState);}catch(e){return false;}}
 function doNavigate(path,replace){
   var base=getBase();var target=(base?base:'')+path;
@@ -105,7 +189,6 @@ function doNavigate(path,replace){
     if(hasPushState()){
       if(replace)window.history.replaceState({},'',target);else window.history.pushState({},'',target);
     }else{
-      // v2.13.0 SEO: JANGAN location.replace di sini (dulu bikin redirect). Fallback browser tanpa pushState cukup ganti hash, tanpa redirect halaman.
       window.location.hash='#'+path;
       return true;
     }
@@ -115,17 +198,27 @@ function doNavigate(path,replace){
   return true;
 }
 function navigate(pathOrRoute,replace){
-  var path=typeof pathOrRoute==='string'?pathOrRoute:routeToPath(pathOrRoute);
+  var raw=typeof pathOrRoute==='string'?pathOrRoute:routeToPath(pathOrRoute);
+  // Normalisasi ke canonical ?=, tapi pertahankan ?q= / ?lang= kalau ada (search + lang share link)
+  var path=raw;
+  try{
+    var qv=null,lv=null;
+    try{var u=new URL(raw,window.location.origin);qv=u.searchParams.get('q');lv=u.searchParams.get('lang');}catch(e){}
+    var rr=routeFromPath(raw);
+    path=routeToPath(rr);
+    if(qv&&path.indexOf('q=')===-1) path+=(path.indexOf('?')!==-1?'&':'?')+'q='+encodeURIComponent(qv);
+    if(lv&&path.indexOf('lang=')===-1) path+=(path.indexOf('?')!==-1?'&':'?')+'lang='+encodeURIComponent(lv);
+  }catch(e){path=raw;}
   return doNavigate(path,!!replace);
 }
-// v2.10.0: redirectQueryParam — JANGAN redirect ?=article&name=X ke /article&name=... (broken). Biarkan route() handle in-place di index.html.
-// v2.13.0 SEO: redirectQueryParam jadi NO-OP. Dulu fungsi ini location.replace setiap URL legacy (?cat=, ?tool=, ?pdf=merge-pdf, ?=pdf, dll) ke /?=..., bikin bucket 'Halaman dengan pengalihan' (20 halaman) di Search Console. Sekarang legacy di-render in-place oleh route()/currentRoute(), dan canonical di tiap view menunjuk ke URL bersih. Google konsolidasi via canonical, bukan via redirect. Fungsi dipertahankan biar pemanggil lama tidak error.
+// v2.14.0: redirectQueryParam tetap NO-OP. Legacy di-render in-place, canonical menunjuk ke ?=.
 function redirectQueryParam(){return false;}
 function currentRoute(){
   try{
-    // v2.10.0: query ?=article&name=X punya prioritas — jangan cuma baca pathname
     var qs=window.location.search||'';
     if(qs){
+      var qr=parseQueryRoute(qs);
+      if(qr) return qr;
       var aq=parseArticleQuery(qs);
       if(aq) return aq;
       if(qs.indexOf('?=')!==-1) return routeFromPath(qs);
@@ -140,5 +233,5 @@ function initInterceptor(){
   window.addEventListener('hashchange',function(){if(!hasPushState()){try{window.dispatchEvent(new CustomEvent('ps:route',{detail:currentRoute()}));}catch(err){}}});
 }
 initInterceptor();
-window.PS={slug:slug,CATEGORIES:CATEGORIES,CATEGORY_TOOLS:CATEGORY_TOOLS,SLUG_TO_ID:SLUG_TO_ID,ID_TO_CAT:ID_TO_CAT,CAT_SLUGS:CAT_SLUGS,isValidUtility:isValidUtility,isValidTool:isValidTool,routeFromPath:routeFromPath,routeToPath:routeToPath,navigate:navigate,redirectQueryParam:redirectQueryParam,currentRoute:currentRoute,hasPushState:hasPushState,parseArticleQuery:parseArticleQuery,articlePath:articlePath};
+window.PS={slug:slug,CATEGORIES:CATEGORIES,CATEGORY_TOOLS:CATEGORY_TOOLS,SLUG_TO_ID:SLUG_TO_ID,ID_TO_CAT:ID_TO_CAT,CAT_SLUGS:CAT_SLUGS,isValidUtility:isValidUtility,isValidTool:isValidTool,routeFromPath:routeFromPath,routeToPath:routeToPath,navigate:navigate,redirectQueryParam:redirectQueryParam,currentRoute:currentRoute,hasPushState:hasPushState,parseArticleQuery:parseArticleQuery,parseQueryRoute:parseQueryRoute,articlePath:articlePath};
 })();
