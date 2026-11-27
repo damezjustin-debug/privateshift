@@ -1,34 +1,113 @@
 {
   "name": "PrivateShift — Free Private Browser Tools",
   "short_name": "PrivateShift",
-  "description": "56 free browser tools for PDF, images, documents, encoding. 100% private, no uploads, works offline.",
+  "description": "58 free private browser tools for PDF, images, documents, encoding, crypto, utilities. 100% private, no uploads, works offline.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui", "browser"],
+  "display_override": [
+    "standalone",
+    "minimal-ui",
+    "browser"
+  ],
   "orientation": "any",
   "background_color": "#d1d8cf",
   "theme_color": "#d1d8cf",
-  "categories": ["utilities", "productivity", "developer"],
+  "categories": [
+    "utilities",
+    "productivity",
+    "developer"
+  ],
   "lang": "en",
   "dir": "ltr",
   "prefer_related_applications": false,
   "icons": [
-    { "src": "/icon.png?v=2", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icon.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icon.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "Merge PDFs", "short_name": "Merge PDF", "description": "Combine multiple PDFs into one", "url": "/?pdf=merge-pdf", "icons": [{ "src": "/icon.png?v=2", "sizes": "192x192" }] },
-    { "name": "Remove Background", "short_name": "Remove BG", "description": "AI background remover", "url": "/?image=remove-bg", "icons": [{ "src": "/icon.png?v=2", "sizes": "192x192" }] },
-    { "name": "MP4 to MP3", "short_name": "MP4→MP3", "description": "Extract audio from video", "url": "/?utilities=mp4-to-mp3", "icons": [{ "src": "/icon.png?v=2", "sizes": "192x192" }] },
-    { "name": "Image to SVG", "short_name": "Img→SVG", "description": "Vectorize images into SVG", "url": "/?image=image-to-svg", "icons": [{ "src": "/icon.png?v=2", "sizes": "192x192" }] },
-    { "name": "JS Compressor", "short_name": "JS Minify", "description": "Minify JavaScript code", "url": "/?encoding=js-compress", "icons": [{ "src": "/icon.png?v=2", "sizes": "192x192" }] },
-    { "name": "PPTX to PDF", "short_name": "PPTX→PDF", "description": "Convert PowerPoint to PDF", "url": "/?document=pptx-to-pdf", "icons": [{ "src": "/icon.png?v=2", "sizes": "192x192" }] }
+    {
+      "name": "Merge PDFs",
+      "short_name": "Merge PDF",
+      "description": "Combine multiple PDFs into one",
+      "url": "/pdf/merge-pdf",
+      "icons": [
+        {
+          "src": "/icon.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Remove Background",
+      "short_name": "Remove BG",
+      "description": "AI background remover",
+      "url": "/image/remove-bg",
+      "icons": [
+        {
+          "src": "/icon.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "MP4 to MP3",
+      "short_name": "MP4→MP3",
+      "description": "Extract audio from video",
+      "url": "/utilities/mp4-to-mp3",
+      "icons": [
+        {
+          "src": "/icon.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Image to SVG",
+      "short_name": "Img→SVG",
+      "description": "Vectorize images into SVG",
+      "url": "/image/image-to-svg",
+      "icons": [
+        {
+          "src": "/icon.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Articles",
+      "short_name": "Articles",
+      "description": "How-to guides for 58 private tools",
+      "url": "/article",
+      "icons": [
+        {
+          "src": "/icon.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ],
   "screenshots": [],
   "related_applications": [],
   "handle_links": "preferred",
-  "launch_handler": { "client_mode": "navigate-existing" }
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  }
 }
