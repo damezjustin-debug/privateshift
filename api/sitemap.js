@@ -1,115 +1,95 @@
-export const config = { runtime: 'edge' };
-
-const DOMAIN = 'https://privateshift.vercel.app';
-const FALLBACK_DATE = '2026-11-13';
-
-const TOOLS = {
-  pdf: ['merge-pdf','split-pdf','rotate-pdf','images-to-pdf','pdf-to-images','pdf-to-text','pdf-to-docx','compress-pdf','watermark-pdf','add-page-numbers'],
-  image: ['image-format-converter','svg-converter','image-to-svg','compress-image','image-resize','watermark-image','remove-bg'],
-  document: ['docx-to-pdf','text-to-pdf','markdown-to-pdf','markdown-to-html','docx-to-csv','csv-to-docx','docx-to-txt','docx-to-image','image-to-docx','pptx-to-pdf','pdf-to-pptx','pptx-to-images','images-to-pptx'],
-  create: ['doc-editor'],
-  spreadsheet: ['xlsx-to-csv','csv-to-xlsx','csv-to-json'],
-  encoding: ['base64-tool','base32-tool','text-to-binary','text-to-unicode','text-to-hex','js-compress','html-compress','css-compress','html-mixed-compress'],
-  crypto: ['sha256-tool','jwt-tool'],
-  utilities: ['uuid-generator','text-to-speech','password-generator','qr-code-generator','barcode-generator','random-picker','pomodoro-timer','screen-calculator','unit-converter','mp4-to-mp3','audio-noise-remover']
+// PrivateShift Sitemap v2.14.0 - Vercel Serverless Function
+// GET /sitemap.xml  -> application/xml
+// GET /sitemap.txt  -> text/plain (satu URL per baris)
+// Isi: HANYA URL kanonis ?= (/, /?pdf, /?pdf=compress-pdf, /?article, /?article=slug).
+// TIDAK ADA clean path (/pdf/merge-pdf, /article/slug), ?q=, ?lang=, /404, /index.html, /article/index.html.
+// Artikel dibaca dari ../articles.json (fallback: fetch /articles.json, fallback: daftar statis 2 artikel).
+'use strict';
+var fs = null; var path = null;
+try { fs = require('fs'); path = require('path'); } catch (e) { fs = null; path = null; }
+var BASE = 'https://privateshift.vercel.app';
+var CATS = {
+  pdf: ['mergePdf','splitPdf','rotatePdf','imagesToPdf','pdfToImages','pdfToText','pdfToDocx','compressPdf','watermarkPdf','addPageNumbers','pdfToPptx'],
+  image: ['imageFormatConverter','svgConverter','imageToSvg','compressImage','imageResize','watermarkImage','removeBg','ocrTool'],
+  document: ['docxToPdf','textToPdf','markdownToPdf','markdownToHtml','docxToCsv','csvToDocx','docxToTxt','docxToImage','imageToDocx','pptxToPdf','pptxToImages','imagesToPptx','documentTranslator'],
+  create: ['docEditor'],
+  spreadsheet: ['xlsxToCsv','csvToXlsx','csvToJson'],
+  encoding: ['base64Tool','base32Tool','textToBinary','textToUnicode','textToHex'],
+  crypto: ['sha256Tool','jwtTool'],
+  utilities: ['uuidGenerator','textToSpeech','passwordGenerator','qrCodeGenerator','barcodeGenerator','randomPicker','pomodoroTimer','screenCalculator','unitConverter','mp4ToMp3','audioNoiseRemover','jsCompress','htmlCompress','cssCompress','htmlMixedCompress']
 };
-
-function slugify(title) {
-  return String(title || '').trim()
-    .replace(/[^\w\s\u00C0-\u024F\u0600-\u06FF\u4E00-\u9FFF-]/g, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-');
+function slug(id){ return String(id).replace(/([A-Z])/g, '-$1').toLowerCase().replace(/^-/, ''); }
+function slugifyTitle(title){
+  var s = String(title || '').trim();
+  // Sama seperti artSlugify di index.html: buang simbol, spasi jadi -.
+  s = s.replace(/[^\w\s\u00C0-\u024F\u0600-\u06FF\u4E00-\u9FFF-]/g, '').replace(/\s+/g, '-');
+  return s;
 }
-
-function esc(s) {
-  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
-
-function toISODate(d) {
+function escXml(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+async function loadArticles(){
+  // 1) Baca file lokal (Vercel: project root / articles.json)
   try {
-    const t = new Date(d);
-    if (isNaN(t.getTime())) return null;
-    return t.toISOString().split('T')[0];
-  } catch (e) {
-    return null;
-  }
-}
-
-async function getArticles(request) {
-  try {
-    const url = new URL('/articles.json', request.url);
-    const res = await fetch(url.toString(), { cache: 'no-store' });
-    if (!res.ok) return [];
-    const data = await res.json();
-    return Array.isArray(data) ? data : [];
-  } catch (e) {
-    return [];
-  }
-}
-
-export default async function handler(request) {
-  const url = new URL(request.url);
-  const format = (url.searchParams.get('format') || 'xml').toLowerCase();
-
-  const articles = await getArticles(request);
-
-  let latestDate = 0;
-  articles.forEach(a => {
-    const iso = toISODate(a.date);
-    if (iso) {
-      const t = new Date(iso).getTime();
-      if (t > latestDate) latestDate = t;
+    if (fs && path) {
+      var p1 = path.join(process.cwd(), 'articles.json');
+      if (fs.existsSync(p1)) { var raw = fs.readFileSync(p1, 'utf8'); var arr = JSON.parse(raw); if (Array.isArray(arr) && arr.length) return arr; }
+      var p2 = path.join(__dirname, '..', 'articles.json');
+      if (fs.existsSync(p2)) { var raw2 = fs.readFileSync(p2, 'utf8'); var arr2 = JSON.parse(raw2); if (Array.isArray(arr2) && arr2.length) return arr2; }
     }
-  });
-  const baseDate = latestDate > 0 ? new Date(latestDate).toISOString().split('T')[0] : FALLBACK_DATE;
-
-  const urls = [];
-
-  urls.push({ loc: DOMAIN + '/', lastmod: baseDate, changefreq: 'weekly', priority: 1.0 });
-  urls.push({ loc: DOMAIN + '/?=article', lastmod: baseDate, changefreq: 'weekly', priority: 0.8 });
-
-  Object.keys(TOOLS).forEach(cat => {
-    urls.push({ loc: DOMAIN + '/?' + cat, lastmod: baseDate, changefreq: 'weekly', priority: 0.8 });
-  });
-
-  Object.entries(TOOLS).forEach(([cat, list]) => {
-    list.forEach(slug => {
-      urls.push({ loc: DOMAIN + '/?' + cat + '=' + slug, lastmod: baseDate, changefreq: 'monthly', priority: 0.7 });
+  } catch (e) {}
+  // 2) Fetch dari origin (kalau file tidak terbaca di runtime)
+  try {
+    var r = await fetch(BASE + '/articles.json', { headers: { 'Accept': 'application/json' } });
+    if (r && r.ok) { var j = await r.json(); if (Array.isArray(j) && j.length) return j; }
+  } catch (e) {}
+  // 3) Fallback statis: 2 artikel yang ada di repo saat v2.14.0
+  return [{ title: 'The Easter Egg 2026' }, { title: 'Harmony Updates 2026' }];
+}
+function buildUrls(articles){
+  var urls = [{ loc: BASE + '/', changefreq: 'daily', priority: '1.0' }];
+  Object.keys(CATS).forEach(function(cat){
+    urls.push({ loc: BASE + '/?' + cat, changefreq: 'weekly', priority: '0.9' });
+    (CATS[cat] || []).forEach(function(id){
+      urls.push({ loc: BASE + '/?' + cat + '=' + slug(id), changefreq: 'monthly', priority: '0.8' });
     });
   });
-
-  articles.forEach(a => {
-    const slug = slugify(a.title);
-    if (!slug) return;
-    const mod = toISODate(a.date) || baseDate;
-    urls.push({ loc: DOMAIN + '/?=article&name=' + slug, lastmod: mod, changefreq: 'monthly', priority: 0.7 });
+  urls.push({ loc: BASE + '/?article', changefreq: 'weekly', priority: '0.7' });
+  (articles || []).forEach(function(a){
+    var s = slugifyTitle(a.title || '');
+    if (!s) return;
+    urls.push({ loc: BASE + '/?article=' + encodeURIComponent(s), changefreq: 'monthly', priority: '0.6', lastmod: a.date || undefined });
   });
-
-  if (format === 'txt') {
-    const body = urls.map(u => u.loc).join('\n') + '\n';
-    return new Response(body, {
-      headers: {
-        'Content-Type': 'text/plain; charset=utf-8',
-        'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=86400'
-      }
-    });
-  }
-
-  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
-  xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
-  urls.forEach(u => {
-    xml += '<url><loc>' + esc(u.loc) + '</loc>';
-    if (u.lastmod) xml += '<lastmod>' + u.lastmod + '</lastmod>';
-    if (u.changefreq) xml += '<changefreq>' + u.changefreq + '</changefreq>';
-    if (u.priority != null) xml += '<priority>' + u.priority.toFixed(1) + '</priority>';
-    xml += '</url>\n';
-  });
-  xml += '</urlset>\n';
-
-  return new Response(xml, {
-    headers: {
-      'Content-Type': 'application/xml; charset=utf-8',
-      'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=86400'
-    }
-  });
+  // Dedup, jaga urutan.
+  var seen = {}; var out = [];
+  urls.forEach(function(u){ if (!seen[u.loc]) { seen[u.loc] = 1; out.push(u); } });
+  return out;
 }
+module.exports = async function (req, res) {
+  try {
+    var format = 'xml';
+    try { if (req.query && req.query.format) format = String(req.query.format); } catch (e) {}
+    if (!format && req.url && req.url.indexOf('sitemap.txt') !== -1) format = 'txt';
+    var articles = await loadArticles();
+    var urls = buildUrls(articles);
+    res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
+    if (format === 'txt') {
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      res.status(200).send(urls.map(function(u){ return u.loc; }).join('\n') + '\n');
+      return;
+    }
+    var xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
+    urls.forEach(function(u){
+      xml += '  <url><loc>' + escXml(u.loc) + '</loc>';
+      if (u.lastmod) xml += '<lastmod>' + escXml(u.lastmod) + '</lastmod>';
+      xml += '<changefreq>' + u.changefreq + '</changefreq><priority>' + u.priority + '</priority></url>\n';
+    });
+    xml += '</urlset>\n';
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.status(200).send(xml);
+  } catch (e) {
+    // Jangan 404: sitemap harus selalu 200 dengan isi minimal, biar Search Console tidak lapor 404 lagi.
+    try {
+      res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+      res.status(200).send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>' + BASE + '/</loc><changefreq>daily</changefreq><priority>1.0</priority></url></urlset>\n');
+    } catch (e2) {}
+  }
+};
