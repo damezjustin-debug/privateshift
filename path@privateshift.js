@@ -1,7 +1,6 @@
-// PrivateShift Router v2.15.9 - 404 tools harden: isValidTool accepts valid tools even on cat edge-case - canonical = ?= format (/?pdf=compress-pdf, /?pdf, /?article=slug, /?article), NOT clean path.
-// Clean path (/pdf/merge-pdf) + legacy /?=... masih di-parse in-place (tanpa redirect), canonical di index.html menunjuk ke ?=.
+// PrivateShift Router v2.14.2 - 404 tools harden: isValidTool accepts valid tools even on cat edge-case - canonical = ?= format (/?pdf=compress-pdf, /?pdf, /?article=slug, /?article), NOT clean path.
+// Clean path (/pdf/merge-pdf, /article/slug) + legacy /?=... masih di-parse in-place (tanpa redirect), canonical di index.html menunjuk ke ?=.
 // redirectQueryParam tetap no-op: dulu location.replace bikin 'Page with redirect' di Search Console.
-// v2.15.9: /article + /article/:slug DIHAPUS (404). Artikel hanya via query: /?article, /?article=slug, /?=article, /?=article&name=slug.
 (function(){
 'use strict';
 if(typeof window.CustomEvent!=='function'){window.CustomEvent=function(e,p){p=p||{bubbles:false,cancelable:false,detail:null};var ev=document.createEvent('CustomEvent');ev.initCustomEvent(e,p.bubbles,p.cancelable,p.detail);return ev;};}
@@ -28,7 +27,7 @@ function parseBaseVal(v){
   v=cleanVal(v);
   if(!v||v==='/'||v==='index.html')return {view:'home'};
   var parts=v.split('/').filter(Boolean);
-  
+  if(parts[0]==='article')return {view:'article',slug:parts[1]||''};
   if(parts[0]==='404')return {view:'404'};
   if(parts.length===1){if(isValidUtility(parts[0]))return {view:'category',catSlug:parts[0],cat:CAT_SLUGS[parts[0]]};return {view:'404'};}
   if(parts.length===2){if(isValidTool(parts[0],parts[1]))return {view:'tool',catSlug:parts[0],cat:CAT_SLUGS[parts[0]],toolSlug:parts[1],toolId:SLUG_TO_ID[parts[1]]};return {view:'404'};}
@@ -167,7 +166,7 @@ function routeFromPath(pathname){
   var p=normalizePath(full);
   if(!p||p==='index.html')return {view:'home'};
   var parts=p.split('/').filter(Boolean);
-  
+  if(parts[0]==='article')return {view:'article',slug:parts[1]||''};
   if(parts[0]==='404')return {view:'404'};
   if(parts.length===1){if(isValidUtility(parts[0]))return {view:'category',catSlug:parts[0],cat:CAT_SLUGS[parts[0]]};return {view:'404'};}
   if(parts.length===2){if(isValidTool(parts[0],parts[1]))return {view:'tool',catSlug:parts[0],cat:CAT_SLUGS[parts[0]],toolSlug:parts[1],toolId:SLUG_TO_ID[parts[1]]};return {view:'404'};}
