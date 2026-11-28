@@ -413,6 +413,120 @@ a {
   border: 0;
   display: block;
 }
+.ps-social-float {
+  position: fixed;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid #dddddd;
+  border-radius: 2px;
+  padding: 10px 8px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+.ps-social-float[hidden] {
+  display: none !important;
+}
+.ps-social-float-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #555555;
+  text-align: center;
+  margin: 0 0 2px;
+}
+.ps-social-float a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #1a1a1a;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid #dddddd;
+  border-radius: 2px;
+  padding: 8px 10px;
+  background: #ffffff;
+}
+.ps-social-float a:hover {
+  background: #1a1a1a;
+  color: #ffffff;
+}
+.ps-social-float a small {
+  display: block;
+  font-weight: 400;
+  font-size: 11px;
+  color: #555555;
+}
+.ps-social-float a:hover small {
+  color: #ffffff;
+}
+.ps-social-float-icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #1a1a1a;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  border-radius: 2px;
+}
+.ps-social-bottom {
+  display: none;
+}
+*,
+*::before,
+*::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+@media (max-width: 1080px) {
+  .ps-social-float {
+    display: none !important;
+  }
+  .ps-social-bottom {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 100;
+    background: #ffffff;
+    border-top: 1px solid #dddddd;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .ps-social-bottom[hidden] {
+    display: none !important;
+  }
+  .ps-social-bottom span {
+    font-size: 12px;
+    font-weight: 700;
+    color: #555555;
+  }
+  .ps-social-bottom a {
+    color: #1a1a1a;
+    font-weight: 700;
+    font-size: 13px;
+    border: 1px solid #1a1a1a;
+    border-radius: 2px;
+    padding: 7px 12px;
+    text-decoration: none;
+    background: #ffffff;
+  }
+}
 </style>
 </head>
 <body>
@@ -454,6 +568,16 @@ a {
 <button type="button" class="yt-close" id="ytClose" aria-label="Close video">×</button>
 <div id="ytFrame"></div>
 </div>
+</div>
+<aside class="ps-social-float" id="psSocialFloat" hidden aria-label="Follow PrivateShift">
+<p class="ps-social-float-label">Follow</p>
+<a href="https://x.com/zennnnnnnith" target="_blank" rel="noopener noreferrer" aria-label="Follow on X: zennnnnnnnith"><span class="ps-social-float-icon" aria-hidden="true">X</span><span>X<small>@zennnnnnnith</small></span></a>
+<a href="https://instagram.com/privateshift_every" target="_blank" rel="noopener noreferrer" aria-label="Follow on Instagram: privateshift_every"><span class="ps-social-float-icon" aria-hidden="true">IG</span><span>Instagram<small>@privateshift_every</small></span></a>
+</aside>
+<div class="ps-social-bottom" id="psSocialBottom" hidden aria-label="Follow PrivateShift">
+<span>Follow:</span>
+<a href="https://x.com/zennnnnnnith" target="_blank" rel="noopener noreferrer">X @zennnnnnnith</a>
+<a href="https://instagram.com/privateshift_every" target="_blank" rel="noopener noreferrer">IG @privateshift_every</a>
 </div>
 <noscript><p class="noscript-msg">Enable JavaScript to read articles. <a href="/">Back to home</a></p></noscript>
 <script src="https://privateshift.vercel.app/plugin/article@privateshift.js"></script>
@@ -601,6 +725,10 @@ function artSlugFromURL() {
   return ''
 }
 function showList() {
+  var sf = document.getElementById('psSocialFloat');
+  var sb = document.getElementById('psSocialBottom');
+  if (sf) { sf.hidden = true; }
+  if (sb) { sb.hidden = true; }
   var grid = document.getElementById('artGrid')
   var noRes = document.getElementById('artNoRes')
   var search = document.getElementById('artSearch')
@@ -642,6 +770,10 @@ function showList() {
   })
 }
 function showDetail(slug) {
+  var sf2 = document.getElementById('psSocialFloat');
+  var sb2 = document.getElementById('psSocialBottom');
+  if (sf2) { sf2.hidden = false; }
+  if (sb2) { sb2.hidden = false; }
   ytInit()
   document.getElementById('artListView').hidden = true
   document.getElementById('artDetailView').hidden = false
