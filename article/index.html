@@ -36,12 +36,7 @@ a:hover{color:#0a2f52}
 .header-nav{display:flex;gap:4px;align-items:center}
 .header-nav a{color:#141414;text-decoration:none;padding:10px 12px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center}
 .header-nav a:hover{text-decoration:underline}
-.translate-bar{border-bottom:1px solid #d9d9d9;background:#f7f7f7}
-.translate-bar-inner{max-width:760px;margin:0 auto;padding:14px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.translate-bar label{font-weight:700}
-.translate-bar select{min-height:44px;font:inherit;padding:8px 10px;border:2px solid #111;border-radius:8px;background:#fff;color:#141414;max-width:100%}
-.translate-status{width:100%;margin:0;color:#595959;font-size:15px}
-.translate-note{width:100%;margin:0;color:#595959;font-size:14px}
+#ps-gt{position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;pointer-events:none}
 main{max-width:760px;margin:0 auto;padding:28px 20px 48px}
 .skeleton{min-height:420px}
 .skeleton-line{height:18px;background:#ececec;border-radius:4px;margin:0 0 16px}
@@ -91,7 +86,6 @@ main{max-width:760px;margin:0 auto;padding:28px 20px 48px}
 @media(max-width:560px){
 body{font-size:16px}
 .site-header-inner{padding:12px 16px}
-.translate-bar-inner{padding:12px 16px}
 main{padding:20px 16px 36px}
 .article-nav{flex-direction:column}
 }
@@ -101,38 +95,31 @@ main{padding:20px 16px 36px}
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main" data-t="Skip to content">Skip to content</a>
+<div id="ps-gt" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
 <div class="site-header-inner">
 <a class="brand" href="/">PrivateShift</a>
 <nav class="header-nav" aria-label="Main">
-<a href="/article/" data-t="Articles">Articles</a>
-<a href="/" data-t="Tools">Tools</a>
+<a href="/article/">Articles</a>
+<a href="/">Tools</a>
 </nav>
 </div>
 </header>
-<div class="translate-bar">
-<div class="translate-bar-inner">
-<label for="ps-lang" data-t="Article language">Article language</label>
-<select id="ps-lang" aria-describedby="ps-lang-status ps-lang-note"></select>
-<p class="translate-status" id="ps-lang-status" role="status" aria-live="polite"></p>
-<p class="translate-note" id="ps-lang-note" data-t="Translation is automatic and may contain errors. The original article is in English.">Translation is automatic and may contain errors. The original article is in English.</p>
-</div>
-</div>
 <main id="main" tabindex="-1">
 <div class="skeleton" id="ps-loading" role="status">
 <div class="skeleton-title"></div>
 <div class="skeleton-line"></div>
 <div class="skeleton-line mid"></div>
 <div class="skeleton-line short"></div>
-<p class="loading-text" data-t="Loading article">Loading article</p>
+<p class="loading-text">Loading article</p>
 </div>
 <div id="ps-root"></div>
 </main>
 <footer class="site-footer">
 <div class="site-footer-inner">
-<p data-t="Articles are public writing from PrivateShift. Translation sends the public article text to a translation service.">Articles are public writing from PrivateShift. Translation sends the public article text to a translation service.</p>
-<p><a href="/" data-t="Back to PrivateShift tools">Back to PrivateShift tools</a></p>
+<p>This page is translated automatically by Google Translate when your browser or location uses a language other than English.</p>
+<p><a href="/">Back to PrivateShift tools</a></p>
 </div>
 </footer>
 <div class="yt-modal" id="ps-yt-modal" role="dialog" aria-modal="true" aria-label="Video player">
@@ -147,50 +134,18 @@ main{padding:20px 16px 36px}
 <script>
 (function(){
 'use strict';
-var API_URL = 'https://api.mymemory.translated.net/get';
-var LANG_KEY = 'ps-article-lang';
-var CACHE_KEY = 'ps-tr-cache-v1';
-var CACHE_LIMIT = 400;
 var INDEX_URL = '/?=article';
 var CANON_BASE = 'https://privateshift.vercel.app';
-var LANGS = [
-['en','English (original)'],
-['id','Bahasa Indonesia'],
-['ms','Bahasa Melayu'],
-['es','Español'],
-['fr','Français'],
-['de','Deutsch'],
-['it','Italiano'],
-['pt','Português'],
-['nl','Nederlands'],
-['ru','Русский'],
-['tr','Türkçe'],
-['ar','العربية'],
-['hi','हिन्दी'],
-['ja','日本語'],
-['ko','한국어'],
-['zh-CN','中文 (简体)'],
-['vi','Tiếng Việt'],
-['th','ไทย'],
-['fil','Filipino'],
-['uk','Українська'],
-['pl','Polski']
-];
-var RTL_LANGS = ['ar','fa','ur','he'];
 var articlesCache = null;
 var articlesPending = null;
 var currentArticle = null;
 var currentSlug = '';
 var currentView = 'index';
-var runToken = 0;
-var langSelect = document.getElementById('ps-lang');
-var statusEl = document.getElementById('ps-lang-status');
+var gtStarted = false;
+var gtTarget = '';
 var rootEl = document.getElementById('ps-root');
 var loadingEl = document.getElementById('ps-loading');
-var originals = [];
-var cacheStore = null;
-var origTitle = null;
-var origDesc = null;
+var COUNTRY_LANG = {'ID':'id','MY':'ms','BN':'ms','ES':'es','MX':'es','AR':'es','CL':'es','CO':'es','PE':'es','VE':'es','EC':'es','BO':'es','PY':'es','UY':'es','CU':'es','DO':'es','GT':'es','HN':'es','SV':'es','NI':'es','CR':'es','PA':'es','FR':'fr','DE':'de','AT':'de','IT':'it','PT':'pt','BR':'pt','AO':'pt','MZ':'pt','NL':'nl','RU':'ru','TR':'tr','AZ':'az','SA':'ar','EG':'ar','AE':'ar','QA':'ar','KW':'ar','BH':'ar','OM':'ar','JO':'ar','LB':'ar','SY':'ar','IQ':'ar','YE':'ar','MA':'ar','DZ':'ar','TN':'ar','LY':'ar','SD':'ar','IN':'hi','PK':'ur','BD':'bn','NP':'ne','LK':'si','JP':'ja','KR':'ko','CN':'zh-CN','TW':'zh-TW','HK':'zh-TW','VN':'vi','TH':'th','LA':'lo','KH':'km','MM':'my','PH':'tl','UA':'uk','PL':'pl','CZ':'cs','SK':'sk','HU':'hu','RO':'ro','BG':'bg','HR':'hr','RS':'sr','SI':'sl','GR':'el','IL':'he','IR':'fa','AF':'fa','TJ':'tg','UZ':'uz','TM':'tk','KG':'ky','AM':'hy','GE':'ka','MN':'mn','ET':'am','SO':'so','KE':'sw','TZ':'sw','UG':'sw','SE':'sv','NO':'no','DK':'da','FI':'fi','IS':'is','EE':'et','LV':'lv','LT':'lt'};
 
 function esc(s){
 return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
@@ -199,27 +154,6 @@ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
 }
 function unesc(s){
 return String(s).replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
-}
-function hashStr(s){
-var h = 5381;
-var i = 0;
-for (i = 0; i < s.length; i += 1){ h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; }
-return h.toString(36);
-}
-function loadCache(){
-if (cacheStore) return cacheStore;
-try {
-var raw = localStorage.getItem(CACHE_KEY);
-cacheStore = raw ? JSON.parse(raw) : {};
-} catch (e) { cacheStore = {}; }
-return cacheStore;
-}
-function saveCache(){
-try {
-var keys = Object.keys(cacheStore);
-while (keys.length > CACHE_LIMIT){ delete cacheStore[keys[0]]; keys = Object.keys(cacheStore); }
-localStorage.setItem(CACHE_KEY, JSON.stringify(cacheStore));
-} catch (e) {}
 }
 function slugify(title){
 return String(title || '').trim()
@@ -364,15 +298,13 @@ function renderError(heading, message){
 hideLoading();
 currentView = 'error';
 var html = '<div class="error-box"><h1>' + esc(heading) + '</h1><p>' + esc(message) + '</p>'
-+ '<p><button class="btn" id="ps-retry" type="button" data-t="Try again">Try again</button></p></div>';
++ '<p><button class="btn" id="ps-retry" type="button">Try again</button></p></div>';
 rootEl.innerHTML = html;
 var btn = document.getElementById('ps-retry');
 if (btn) btn.addEventListener('click', function(){ run(); });
-collectOriginals();
-autoTranslate();
 }
 function renderIndex(){
-fetchArticles().then(function(articles){
+return fetchArticles().then(function(articles){
 hideLoading();
 currentView = 'index';
 currentArticle = null;
@@ -381,24 +313,24 @@ var desc = 'Read PrivateShift articles about updates, privacy-first tools, and w
 setMetaTags(title, desc, 'privateshift articles', CANON_BASE + INDEX_URL);
 setJsonLd({"@context": "https://schema.org", "@type": "WebPage", "name": title, "url": CANON_BASE + INDEX_URL, "inLanguage": "en"});
 var html = '';
-html += '<h1 class="list-head" data-article-title>Articles</h1>';
-html += '<p class="list-sub" data-t="Read about PrivateShift updates, privacy-first tools, and web technology.">Read about PrivateShift updates, privacy-first tools, and web technology.</p>';
-html += '<label class="search-label" for="ps-search" data-t="Search articles">Search articles</label>';
+html += '<h1 class="list-head">Articles</h1>';
+html += '<p class="list-sub">Read about PrivateShift updates, privacy-first tools, and web technology.</p>';
+html += '<label class="search-label" for="ps-search">Search articles</label>';
 html += '<input class="search-input" type="search" id="ps-search" placeholder="Search articles" autocomplete="off" aria-label="Search articles">';
 html += '<div id="ps-grid" style="margin-top:24px">';
 if (!articles.length){
-html += '<div class="empty"><h1 data-t="No articles yet">No articles yet</h1><p data-t="Check back soon for updates.">Check back soon for updates.</p></div>';
+html += '<div class="empty"><h1>No articles yet</h1><p>Check back soon for updates.</p></div>';
 }
 for (var i = 0; i < articles.length; i += 1){
 var a = articles[i];
 var sl = slugify(a.title);
 html += '<a class="card" href="/article/?name=' + esc(encodeURIComponent(sl)) + '" data-title="' + esc(a.title.toLowerCase()) + '" data-kw="' + esc(String(a.keywords || '').toLowerCase()) + '">';
-html += '<h2 data-card-title>' + esc(a.title) + '</h2>';
+html += '<h2>' + esc(a.title) + '</h2>';
 html += '<p>' + esc(previewText(a.article)) + '</p>';
-html += '<span class="card-read" data-t="Read article">Read article</span></a>';
+html += '<span class="card-read">Read article</span></a>';
 }
 html += '</div>';
-html += '<p class="translate-status" id="ps-noresult" hidden data-t="No articles match your search.">No articles match your search.</p>';
+html += '<p class="translate-status" id="ps-noresult" hidden>No articles match your search.</p>';
 rootEl.innerHTML = html;
 var input = document.getElementById('ps-search');
 var grid = document.getElementById('ps-grid');
@@ -419,22 +351,18 @@ if (match) visible += 1;
 if (noRes) noRes.hidden = visible > 0;
 });
 }
-collectOriginals();
-autoTranslate();
 }).catch(function(e){
 renderError('Could not load articles', 'Check your connection and try again.');
 });
 }
 function renderDetail(slug){
-fetchArticles().then(function(){
+return fetchArticles().then(function(){
 var art = findArticle(slug);
 if (!art){
 hideLoading();
 currentView = 'notfound';
 setMetaTags('Article not found | PrivateShift', 'The article you are looking for does not exist.', 'privateshift', CANON_BASE + INDEX_URL);
-rootEl.innerHTML = '<div class="empty"><h1 data-t="Article not found">Article not found</h1><p data-t="This article does not exist or has been removed.">This article does not exist or has been removed.</p><p><a class="btn" href="/article/" data-t="All articles">All articles</a></p></div>';
-collectOriginals();
-autoTranslate();
+rootEl.innerHTML = '<div class="empty"><h1>Article not found</h1><p>This article does not exist or has been removed.</p><p><a class="btn" href="/article/">All articles</a></p></div>';
 return;
 }
 currentView = 'detail';
@@ -448,240 +376,24 @@ var idx = articlesCache.indexOf(art);
 var prev = idx > 0 ? articlesCache[idx - 1] : null;
 var next = idx >= 0 && idx < articlesCache.length - 1 ? articlesCache[idx + 1] : null;
 var html = '';
-html += '<a class="back-link" href="/article/" data-t="All articles">All articles</a>';
-html += '<article class="ps-article"><h1 class="article-title" data-article-title>' + esc(art.title) + '</h1>';
-html += '<p class="article-meta"><span data-t="About">About</span> ' + readingMinutes(art.article) + ' <span data-t="min read">min read</span></p>';
+html += '<a class="back-link" href="/article/">All articles</a>';
+html += '<article class="ps-article"><h1 class="article-title">' + esc(art.title) + '</h1>';
+html += '<p class="article-meta"><span>About</span> ' + readingMinutes(art.article) + ' <span>min read</span></p>';
 var kws = String(art.keywords || '').split(',').map(function(k){ return k.trim(); }).filter(Boolean);
 if (kws.length) html += '<p class="keywords">' + esc(kws.join(' · ')) + '</p>';
 html += '<div class="article-body" id="ps-body">' + parseArticle(art.article) + '</div></article>';
 html += '<nav class="article-nav" aria-label="More articles">';
-if (prev) html += '<a href="/article/?name=' + esc(encodeURIComponent(slugify(prev.title))) + '"><span data-t="Previous article">Previous article</span>: ' + esc(prev.title) + '</a>';
+if (prev) html += '<a href="/article/?name=' + esc(encodeURIComponent(slugify(prev.title))) + '"><span>Previous article</span>: ' + esc(prev.title) + '</a>';
 else html += '<span></span>';
-if (next) html += '<a href="/article/?name=' + esc(encodeURIComponent(slugify(next.title))) + '"><span data-t="Next article">Next article</span>: ' + esc(next.title) + '</a>';
+if (next) html += '<a href="/article/?name=' + esc(encodeURIComponent(slugify(next.title))) + '"><span>Next article</span>: ' + esc(next.title) + '</a>';
 html += '</nav>';
 hideLoading();
 rootEl.innerHTML = html;
-collectOriginals();
-autoTranslate();
 }).catch(function(e){
 renderError('Could not load this article', 'Check your connection and try again.');
 });
 }
 
-function langLabel(code){
-for (var i = 0; i < LANGS.length; i += 1){ if (LANGS[i][0] === code) return LANGS[i][1]; }
-return code;
-}
-function langSupported(code){
-for (var i = 0; i < LANGS.length; i += 1){ if (LANGS[i][0] === code) return true; }
-return false;
-}
-function detectBrowserLang(){
-var list = [];
-try { list = navigator.languages || []; } catch (e) { list = []; }
-if (!list.length && navigator.language) list = [navigator.language];
-for (var i = 0; i < list.length; i += 1){
-var raw = String(list[i] || '').toLowerCase();
-var full = raw.replace('_', '-');
-if (full === 'zh-cn' || full === 'zh-tw' || full === 'zh-hk') return 'zh-CN';
-var prim = full.split('-')[0];
-if (prim === 'in') prim = 'id';
-if (prim === 'iw') prim = 'he';
-if (prim === 'tl') prim = 'fil';
-if (prim === 'zh') prim = 'zh-CN';
-if (langSupported(prim)) return prim;
-}
-return 'en';
-}
-function storedLang(){
-try { return localStorage.getItem(LANG_KEY); } catch (e) { return null; }
-}
-function storeLang(code){
-try { localStorage.setItem(LANG_KEY, code); } catch (e) {}
-}
-function buildLangSelect(){
-if (langSelect.options.length) return;
-for (var i = 0; i < LANGS.length; i += 1){
-var opt = document.createElement('option');
-opt.value = LANGS[i][0];
-opt.textContent = LANGS[i][1];
-langSelect.appendChild(opt);
-}
-}
-function isSkippedNode(node){
-var el = node.parentElement;
-while (el){
-var tag = el.tagName;
-if (tag === 'SELECT' || tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'OPTION') return true;
-if (el.id === 'ps-lang-status' || el.id === 'ps-yt-modal' || el.id === 'ps-loading') return true;
-if (tag === 'A'){
-var body = document.getElementById('ps-body');
-if (body && body.contains(el)) return true;
-}
-el = el.parentElement;
-}
-return false;
-}
-function collectOriginals(){
-originals = [];
-var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-var node;
-while ((node = walker.nextNode())){
-if (!node.nodeValue || !node.nodeValue.trim()) continue;
-if (isSkippedNode(node)) continue;
-originals.push({node: node, text: node.nodeValue});
-}
-if (origTitle === null){ origTitle = document.title; }
-if (origDesc === null){
-var meta = document.querySelector('meta[name="description"]');
-origDesc = meta ? meta.getAttribute('content') : '';
-}
-}
-function restoreOriginals(){
-for (var i = 0; i < originals.length; i += 1){
-originals[i].node.nodeValue = originals[i].text;
-}
-}
-function splitLong(text){
-var chunks = [];
-var rest = text;
-while (rest.length > 450){
-var cut = rest.lastIndexOf(' ', 450);
-if (cut < 200) cut = 450;
-chunks.push(rest.slice(0, cut));
-rest = rest.slice(cut);
-}
-if (rest) chunks.push(rest);
-return chunks;
-}
-function fetchChunk(chunk, lang){
-var key = lang + '|' + hashStr(chunk);
-var store = loadCache();
-if (store[key]) return Promise.resolve(store[key]);
-var url = API_URL + '?q=' + encodeURIComponent(chunk) + '&langpair=en|' + encodeURIComponent(lang);
-return fetch(url, {credentials: 'omit'}).then(function(r){
-if (!r.ok) throw new Error('HTTP ' + r.status);
-return r.json();
-}).then(function(j){
-var out = j && j.responseData ? j.responseData.translatedText : '';
-if (!out) throw new Error('EMPTY_TRANSLATION');
-if (/MYMEMORY WARNING/i.test(out) || /QUERY LENGTH LIMIT/i.test(out)) throw new Error('QUOTA');
-store[key] = out;
-saveCache();
-return out;
-});
-}
-function translateString(text, lang, token, onProgress){
-if (!text || lang === 'en') return Promise.resolve({text: text, failed: false});
-var chunks = splitLong(text);
-var results = new Array(chunks.length);
-var failed = false;
-var index = 0;
-function worker(){
-if (token !== runToken) return Promise.resolve();
-if (index >= chunks.length) return Promise.resolve();
-var myIndex = index;
-index += 1;
-return fetchChunk(chunks[myIndex], lang).then(function(out){
-results[myIndex] = out;
-if (onProgress) onProgress();
-}).catch(function(){
-results[myIndex] = chunks[myIndex];
-failed = true;
-if (onProgress) onProgress();
-}).then(worker);
-}
-var workers = [];
-for (var w = 0; w < 3; w += 1){ workers.push(worker()); }
-return Promise.all(workers).then(function(){
-var joined = results.join('');
-return {text: joined, failed: failed};
-});
-}
-function applyMetaTranslation(titleRes, descRes){
-if (titleRes) document.title = titleRes.text;
-if (descRes){
-function set(selector, attr, val){ var el = document.querySelector(selector); if (el) el.setAttribute(attr, val); }
-set('meta[name="description"]', 'content', descRes.text);
-set('meta[property="og:description"]', 'content', descRes.text);
-set('meta[name="twitter:description"]', 'content', descRes.text);
-if (titleRes){
-set('meta[property="og:title"]', 'content', titleRes.text);
-set('meta[name="twitter:title"]', 'content', titleRes.text);
-}
-}
-}
-function restoreMeta(){
-if (origTitle !== null) document.title = origTitle;
-if (origDesc !== null){
-function set(selector, attr, val){ var el = document.querySelector(selector); if (el) el.setAttribute(attr, val); }
-set('meta[name="description"]', 'content', origDesc);
-set('meta[property="og:description"]', 'content', origDesc);
-set('meta[name="twitter:description"]', 'content', origDesc);
-set('meta[property="og:title"]', 'content', origTitle);
-set('meta[name="twitter:title"]', 'content', origTitle);
-}
-}
-function setFinalStatus(lang, token, anyFailed){
-var msg = 'Translated automatically to ' + langLabel(lang) + '. This translation may contain errors.';
-if (anyFailed) msg += ' Some parts stayed in English because the translation service was unavailable.';
-translateString(msg, lang, token, null).then(function(res){
-if (token !== runToken) return;
-statusEl.textContent = res.text;
-});
-}
-function translateAll(lang){
-runToken += 1;
-var token = runToken;
-document.documentElement.lang = lang;
-document.documentElement.dir = RTL_LANGS.indexOf(lang) !== -1 ? 'rtl' : 'ltr';
-if (lang === 'en'){
-restoreOriginals();
-restoreMeta();
-statusEl.textContent = 'Showing the original English version.';
-return;
-}
-var total = originals.length + 2;
-var done = 0;
-var anyFailed = false;
-statusEl.textContent = langLabel(lang) + ' ... 0 / ' + total;
-function tick(){
-done += 1;
-if (token !== runToken) return;
-statusEl.textContent = langLabel(lang) + ' ... ' + done + ' / ' + total;
-}
-var jobs = [];
-for (var i = 0; i < originals.length; i += 1){
-(function(item){
-jobs.push(translateString(item.text, lang, token, tick).then(function(res){
-if (token !== runToken) return;
-if (res.failed) anyFailed = true;
-item.node.nodeValue = res.text;
-}));
-})(originals[i]);
-}
-var titleJob = translateString(origTitle || '', lang, token, tick);
-var descJob = translateString(origDesc || '', lang, token, tick);
-Promise.all(jobs.concat([titleJob, descJob])).then(function(results){
-if (token !== runToken) return;
-var titleRes = results[results.length - 2];
-var descRes = results[results.length - 1];
-if (titleRes.failed || descRes.failed) anyFailed = true;
-applyMetaTranslation(titleRes, descRes);
-setFinalStatus(lang, token, anyFailed);
-});
-}
-function autoTranslate(){
-var stored = storedLang();
-if (stored && langSupported(stored)){
-langSelect.value = stored;
-if (stored !== 'en') translateAll(stored);
-return;
-}
-var detected = detectBrowserLang();
-langSelect.value = detected;
-if (detected !== 'en') translateAll(detected);
-}
 function openYouTube(videoId){
 if (!videoId) return;
 var modal = document.getElementById('ps-yt-modal');
@@ -724,16 +436,88 @@ if (params.name) return params.name;
 if (params.article && params.article !== '' && params.article !== 'true' && params.article !== '1' && params.article !== 'yes') return params.article;
 return '';
 }
+function normalizeLang(raw){
+var s = String(raw || '').toLowerCase().replace('_', '-');
+if (!s) return '';
+if (s === 'zh-cn' || s === 'zh-sg') return 'zh-CN';
+if (s === 'zh-tw' || s === 'zh-hk' || s === 'zh-mo') return 'zh-TW';
+var prim = s.split('-')[0];
+if (prim === 'in') prim = 'id';
+if (prim === 'iw') prim = 'he';
+if (prim === 'tl' || prim === 'fil') prim = 'tl';
+if (prim === 'nb' || prim === 'nn') prim = 'no';
+return prim;
+}
+function browserTarget(){
+var raw = '';
+try { raw = navigator.language || ''; } catch (e) { raw = ''; }
+var code = normalizeLang(raw);
+if (code && code !== 'en') return code;
+return '';
+}
+function countryToLang(cc){
+return COUNTRY_LANG[String(cc || '').toUpperCase()] || '';
+}
+function ipTarget(){
+return new Promise(function(resolve){
+var done = false;
+function finish(v){ if (!done){ done = true; resolve(v); } }
+var timer = setTimeout(function(){ finish(''); }, 1500);
+try {
+fetch('https://ipapi.co/json/', {credentials: 'omit'}).then(function(r){
+if (!r.ok) throw new Error('HTTP ' + r.status);
+return r.json();
+}).then(function(j){
+clearTimeout(timer);
+finish(countryToLang(j ? j.country_code : ''));
+}).catch(function(){ clearTimeout(timer); finish(''); });
+} catch (e) { clearTimeout(timer); finish(''); }
+});
+}
+function detectAndTranslate(){
+if (gtStarted){ if (gtTarget) forceGoogleLang(gtTarget); return; }
+var target = browserTarget();
+if (target){ startGoogleTranslate(target); return; }
+ipTarget().then(function(t){
+if (t) startGoogleTranslate(t);
+});
+}
+function startGoogleTranslate(target){
+if (gtStarted) return;
+gtStarted = true;
+gtTarget = target;
+try {
+document.cookie = 'googtrans=/en/' + target + '; path=/';
+try { document.cookie = 'googtrans=/en/' + target + '; path=/; domain=' + window.location.hostname; } catch (e) {}
+} catch (e) {}
+window.googleTranslateElementInit = function(){
+try {
+new google.translate.TranslateElement({pageLanguage: 'en', autoDisplay: false}, 'ps-gt');
+} catch (e) {}
+};
+var s = document.createElement('script');
+s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+s.async = true;
+s.defer = true;
+document.body.appendChild(s);
+setTimeout(function(){ forceGoogleLang(target); }, 1200);
+}
+function forceGoogleLang(target){
+try {
+var combo = document.querySelector('.goog-te-combo');
+if (combo){
+combo.value = target;
+var ev = document.createEvent('HTMLEvents');
+ev.initEvent('change', true, false);
+combo.dispatchEvent(ev);
+}
+} catch (e) {}
+}
 function run(){
-runToken += 1;
-origTitle = null;
-origDesc = null;
-originals = [];
-buildLangSelect();
 showLoading();
 var slug = routeSlug();
-if (slug) renderDetail(slug);
-else renderIndex();
+var p = slug ? renderDetail(slug) : renderIndex();
+if (p && p.then) p.then(function(){ detectAndTranslate(); });
 }
 document.addEventListener('click', function(e){
 var yt = e.target.closest ? e.target.closest('.yt') : null;
@@ -743,11 +527,6 @@ document.getElementById('ps-yt-close').addEventListener('click', closeYouTube);
 document.getElementById('ps-yt-backdrop').addEventListener('click', closeYouTube);
 document.addEventListener('keydown', function(e){
 if (e.key === 'Escape') closeYouTube();
-});
-langSelect.addEventListener('change', function(){
-var code = langSelect.value;
-storeLang(code);
-translateAll(code);
 });
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
 else run();
