@@ -5,7 +5,7 @@ This is a SOURCE-AVAILABLE license, NOT an open-source license like MIT.
 
 You are granted rights to AUDIT and IMPROVE, but not to CLONE for profit.
 
-=== 1. What you CAN do ===
+// 1. What you CAN do
 
 1.1 View and Audit
 You may view, download, and read the source code for any purpose, including
@@ -25,7 +25,7 @@ You may use portions of the code in educational materials, blog posts,
 and presentations, with clear attribution to PrivateShift and a link to
 https://privateshift.vercel.app/
 
-=== 2. What you CANNOT do (without written permission) ===
+// 2. What you CANNOT do (without written permission)
 
 2.1 No Commercial Cloning
 You may NOT use this code, in whole or in substantial part, to operate a
@@ -49,31 +49,31 @@ or the privacy claims in the code or UI.
 The name "PrivateShift", logo, and domain are trademarks. You may NOT use
 them to imply endorsement or affiliation.
 
-=== 3. Attribution Requirement ===
+//3. Attribution Requirement
 
 If you are granted permission to use portions of the code, or if you share
 audit results publicly, you must include:
 
 "Original work by PrivateShift - https://privateshift.vercel.app/ - Licensed under PrivateShift Source-Available License v1.0"
 
-=== 4. Commercial License ===
+// 4. Commercial License
 
 If you want to use this code commercially, white-label it, or build a
 competing service with it, contact the author for a commercial license.
 
 Contact: via GitHub Issues in this repository.
 
-=== 5. No Warranty ===
+// 5. No Warranty
 
 This software is provided "AS IS", without warranty of any kind. The author
 is not liable for any damages arising from use, audit, or reliance on this code.
 
-=== 6. Termination ===
+// 6. Termination
 
 If you violate this license, your rights under this license terminate
 immediately. Continued use after violation is copyright infringement.
 
-=== 7. Why this license? ===
+// 7. Why this license?
 
 This project is made public so people can AUDIT the privacy promise and HELP
 improve it. It is NOT made public so people can copy-paste the entire site
