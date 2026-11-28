@@ -15,7 +15,7 @@
       "destination": "/api/sitemap?format=txt"
     },
     {
-      "source": "/article",
+      "source": "/?article",
       "destination": "/article/index.html"
     },
     {
