@@ -1,8 +1,9 @@
 <p align="center">
 <img src="https://raw.githubusercontent.com/damezjustin-debug/privateshift/refs/heads/main/gif/privateshift.gif" width="100%"/>
 </p>
+**What programming language is used?**
 <p align="center">
-<img src="https://skillicons.dev/icons?i=javascript,nodejs,html&theme=light"/>
+<img src="https://skillicons.dev/icons?i=javascript,html,css&theme=light"/>
 </p>
 
 # PrivateShift — 58 Free Private Browser Tools
