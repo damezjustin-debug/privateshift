@@ -1,14 +1,3 @@
-<p align="center">
-<img src="https://raw.githubusercontent.com/damezjustin-debug/privateshift/refs/heads/main/gif/privateshift.gif" width="100%"/>
-</p>
-<h3> What programming language is used? </h3>
-<p align="center">
-<img src="https://skillicons.dev/icons?i=javascript,html,css&theme=light"/>
-</p>
-
-
-
-
 # PrivateShift — 58 Free Private Browser Tools
 
 > **Free browser tools. No uploads. 100% private.**
@@ -264,6 +253,16 @@ So auditing is easy. One file to search, no hidden build step, no minified serve
 
 **Does it work on mobile?**
 Yes. The UI is responsive. Large files work best on desktop because of memory limits, but the privacy guarantee is the same.
+
+---
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/damezjustin-debug/privateshift/refs/heads/main/gif/privateshift.gif" width="100%"/>
+</p>
+<h3> What programming language is used? </h3>
+<p align="center">
+<img src="https://skillicons.dev/icons?i=javascript,html,css&theme=light"/>
+</p>
 
 ---
 
