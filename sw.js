@@ -1,7 +1,7 @@
-// PrivateShift SW v2.15.2 - article navigate network-first + cache bump v2.15.2
-var APP_CACHE='privateshift-app-v2.15.2';
-var CDN_CACHE='privateshift-cdn-v2.15.2';
-var LIB_CACHE='privateshift-libs-v2.15.2';
+// PrivateShift SW v2.15.3 - article navigate network-first + cache bump v2.15.3
+var APP_CACHE='privateshift-app-v2.15.3';
+var CDN_CACHE='privateshift-cdn-v2.15.3';
+var LIB_CACHE='privateshift-libs-v2.15.3';
 var APP_SHELL=['/','/index.html','/article/index.html','/icon.png','/manifest.json','/path@privateshift.js','/plugin/article@privateshift.js','/plugin/retsae@gge.privateshift.js','/plugin/ocr@privateshift.js']; // v2.13.0: OCR plugin v1.0.0 (https://privateshift.vercel.app/plugin/ocr@privateshift.js) di-precache biar load offline. /articles.json TIDAK di APP_SHELL, biar gak ke-cache HTML pas install
 var NO_CACHE_HOSTS=/googletagmanager\.com|google-analytics\.com|doubleclick\.net|googlesyndication\.com|googleadservices\.com|quarrelsomebitter\.com|analytics/i;
 // FIX v2.13.0: NEVER cache translate.googleapis.com - ?q= per request, ignoreSearch:true returned first cached 'Gambar ke PDF' for all. See gtOne POST bypass.
@@ -25,7 +25,7 @@ self.addEventListener('message',function(e){
   var d=e.data||{};
   if(d.type==='SKIP_WAITING'){try{self.skipWaiting();}catch(err){}}
   if(d.type==='CLEAR_CACHE'&&HAS_CACHE){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}));}
-  if(d.type==='GET_VERSION'){try{e.ports&&e.ports[0]&&e.ports[0].postMessage({version:'v2.15.2'});}catch(err){}}
+  if(d.type==='GET_VERSION'){try{e.ports&&e.ports[0]&&e.ports[0].postMessage({version:'v2.15.3'});}catch(err){}}
 });
 function timeoutFetch(req,ms){
   ms=ms||3500;
@@ -79,13 +79,13 @@ self.addEventListener('fetch',function(e){
     });}));
     return;
   }
-  if(e.request.mode==='navigate'){if(url.pathname==='/article'||url.pathname.indexOf('/article/')===0){e.respondWith(timeoutFetch('/article/index.html',3500).then(function(res){if(res&&res.ok){var cl=res.clone();caches.open(APP_CACHE).then(function(cc){try{cc.put('/article/index.html',cl);}catch(err){}}).catch(function(){});}return res;}).catch(function(){return caches.match('/article/index.html').then(function(cached){return cached||caches.match('/index.html');});}));return;}
+  if(e.request.mode==='navigate'){if(url.pathname==='/article'||url.pathname.indexOf('/article/')===0){e.respondWith(timeoutFetch('/article/index.html',8000).then(function(res){if(res&&res.ok){var cl=res.clone();caches.open(APP_CACHE).then(function(cc){try{cc.put('/article/index.html',cl);}catch(err){}}).catch(function(){});}return res;}).catch(function(){return caches.match('/article/index.html').then(function(cached){return cached||caches.match('/index.html');});}));return;}
     // v2.14.2: ?= canonical (/?pdf=..., /?article=...) -> layani /index.html. Network-first, cache clone di key /index.html (bukan full URL), fallback cache offline.
     if(isCanonicalQuery){
-      e.respondWith(timeoutFetch(e.request,3500).then(function(res){var cl=res.clone();caches.open(APP_CACHE).then(function(c){try{c.put('/index.html',cl);}catch(err){}}).catch(function(){});return res;}).catch(function(){return caches.match('/index.html',{ignoreSearch:true}).then(function(r){return r||new Response('Offline', {status:503});});}));
+      e.respondWith(timeoutFetch(e.request,8000).then(function(res){var cl=res.clone();caches.open(APP_CACHE).then(function(c){try{c.put('/index.html',cl);}catch(err){}}).catch(function(){});return res;}).catch(function(){return caches.match('/index.html',{ignoreSearch:true}).then(function(r){return r||new Response('Offline', {status:503});});}));
       return;
     }
-    e.respondWith(timeoutFetch(e.request,3500).then(function(res){
+    e.respondWith(timeoutFetch(e.request,8000).then(function(res){
       var clone=res.clone();
       // Jangan cache URL dengan query ?q= / ?lang= yang bukan route - cache hanya pathname bersih
       if(!url.search || url.search===''){
@@ -127,13 +127,10 @@ self.addEventListener('fetch',function(e){
     return;
   }
   if(url.origin===self.location.origin){
-    e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(function(cached){
-      var fp=timeoutFetch(e.request,4000).then(function(res){
-        if(res.ok&&res.type==='basic'){var cl=res.clone();caches.open(APP_CACHE).then(function(c){try{c.put(e.request,cl);}catch(err){}}).catch(function(){});}
-        return res;
-      }).catch(function(){return cached||new Response('',{status:504});});
-      return cached||fp;
-    }));
+    e.respondWith(timeoutFetch(e.request,8000).then(function(res){
+      if(res.ok&&res.type==='basic'){var cl=res.clone();caches.open(APP_CACHE).then(function(c){try{c.put(e.request,cl);}catch(err){}}).catch(function(){});}
+      return res;
+    }).catch(function(){return caches.match(e.request,{ignoreSearch:true}).then(function(cached){return cached||new Response('',{status:504});});}));
     return;
   }
   e.respondWith(timeoutFetch(e.request,5000).catch(function(){return caches.match(e.request,{ignoreSearch:true}).then(function(c){return c||new Response('',{status:504});});}));
