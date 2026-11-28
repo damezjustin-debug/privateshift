@@ -1,8 +1,8 @@
-var PS_SW_VERSION='v2.15.5';
-var APP_CACHE='privateshift-app-v2.15.5';
-var CDN_CACHE='privateshift-cdn-v2.15.5';
-var LIB_CACHE='privateshift-libs-v2.15.5';
-var APP_SHELL=['/','/index.html','/article/index.html','/icon.png','/manifest.json','/path@privateshift.js','/plugin/article@privateshift.js','/plugin/retsae@gge.privateshift.js','/plugin/ocr@privateshift.js']; // v2.13.0: OCR plugin v1.0.0 (https://privateshift.vercel.app/plugin/ocr@privateshift.js) di-precache biar load offline. /articles.json TIDAK di APP_SHELL, biar gak ke-cache HTML pas install
+var PS_SW_VERSION='v2.15.6';
+var APP_CACHE='privateshift-app-v2.15.6';
+var CDN_CACHE='privateshift-cdn-v2.15.6';
+var LIB_CACHE='privateshift-libs-v2.15.6';
+var APP_SHELL=['/','/index.html','/article/index.html','/icon.png?v=2.15.6','/manifest.json?v=2.15.6','/path@privateshift.js?v=2.15.6','/plugin/article@privateshift.js?v=2.15.6','/plugin/retsae@gge.privateshift.js?v=2.15.6','/plugin/ocr@privateshift.js?v=2.15.6']; // v2.13.0: OCR plugin v1.0.0 (https://privateshift.vercel.app/plugin/ocr@privateshift.js) di-precache biar load offline. /articles.json TIDAK di APP_SHELL, biar gak ke-cache HTML pas install
 var NO_CACHE_HOSTS=/googletagmanager\.com|google-analytics\.com|doubleclick\.net|googlesyndication\.com|googleadservices\.com|quarrelsomebitter\.com|analytics/i;
 // FIX v2.13.0: NEVER cache translate.googleapis.com - ?q= per request, ignoreSearch:true returned first cached 'Gambar ke PDF' for all. See gtOne POST bypass.
 var CDN_HOSTS=/cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|gstatic\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|unpkg\.com/i;
