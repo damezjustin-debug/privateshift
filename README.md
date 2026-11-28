@@ -1,6 +1,9 @@
 <p align="center">
 <img src="https://raw.githubusercontent.com/damezjustin-debug/privateshift/refs/heads/main/gif/privateshift.gif" width="100%"/>
 </p>
+<p align="center">
+<img src="https://skillicons.dev/icons?i=javascript,nodejs,html&theme=light"/>
+</p>
 
 # PrivateShift — 58 Free Private Browser Tools
 
