@@ -3,7 +3,7 @@
   "short_name": "PrivateShift",
   "description": "58 free private browser tools for PDF, images, documents, encoding, crypto, utilities. 100% private, no uploads, works offline.",
   "id": "/",
-  "start_url": "/?v=2.15.6",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "display_override": [
@@ -24,19 +24,19 @@
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "/icon.png?v=2.15.6",
+      "src": "/icon.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon.png?v=2.15.6",
+      "src": "/icon.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon.png?v=2.15.6",
+      "src": "/icon.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -50,7 +50,7 @@
       "url": "/pdf/merge-pdf",
       "icons": [
         {
-          "src": "/icon.png?v=2.15.6",
+          "src": "/icon.png",
           "sizes": "192x192"
         }
       ]
@@ -62,7 +62,7 @@
       "url": "/image/remove-bg",
       "icons": [
         {
-          "src": "/icon.png?v=2.15.6",
+          "src": "/icon.png",
           "sizes": "192x192"
         }
       ]
@@ -74,7 +74,7 @@
       "url": "/utilities/mp4-to-mp3",
       "icons": [
         {
-          "src": "/icon.png?v=2.15.6",
+          "src": "/icon.png",
           "sizes": "192x192"
         }
       ]
@@ -86,7 +86,7 @@
       "url": "/image/image-to-svg",
       "icons": [
         {
-          "src": "/icon.png?v=2.15.6",
+          "src": "/icon.png",
           "sizes": "192x192"
         }
       ]
@@ -98,7 +98,7 @@
       "url": "/article",
       "icons": [
         {
-          "src": "/icon.png?v=2.15.6",
+          "src": "/icon.png",
           "sizes": "192x192"
         }
       ]

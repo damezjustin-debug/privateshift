@@ -1,8 +1,8 @@
-var PS_SW_VERSION='v2.15.6';
-var APP_CACHE='privateshift-app-v2.15.6';
-var CDN_CACHE='privateshift-cdn-v2.15.6';
-var LIB_CACHE='privateshift-libs-v2.15.6';
-var APP_SHELL=['/','/index.html','/article/index.html','/icon.png?v=2.15.6','/manifest.json?v=2.15.6','/path@privateshift.js?v=2.15.6','/plugin/article@privateshift.js?v=2.15.6','/plugin/retsae@gge.privateshift.js?v=2.15.6','/plugin/ocr@privateshift.js?v=2.15.6']; // v2.13.0: OCR plugin v1.0.0 (https://privateshift.vercel.app/plugin/ocr@privateshift.js) di-precache biar load offline. /articles.json TIDAK di APP_SHELL, biar gak ke-cache HTML pas install
+// PrivateShift SW v2.14.0 - Article translate fix: index.html article view now translates, SW cache bump to force fresh index.html - OCR plugin ocr@privateshift.js precache offline + tessdata cache + Document Translator in-place + download file-only + preview + compress tiers Low->Extreme
+var APP_CACHE='privateshift-app-v2.14.0';
+var CDN_CACHE='privateshift-cdn-v2.14.0';
+var LIB_CACHE='privateshift-libs-v2.14.0';
+var APP_SHELL=['/','/index.html','/article/index.html','/icon.png','/manifest.json','/path@privateshift.js','/plugin/article@privateshift.js','/plugin/retsae@gge.privateshift.js','/plugin/ocr@privateshift.js']; // v2.13.0: OCR plugin v1.0.0 (https://privateshift.vercel.app/plugin/ocr@privateshift.js) di-precache biar load offline. /articles.json TIDAK di APP_SHELL, biar gak ke-cache HTML pas install
 var NO_CACHE_HOSTS=/googletagmanager\.com|google-analytics\.com|doubleclick\.net|googlesyndication\.com|googleadservices\.com|quarrelsomebitter\.com|analytics/i;
 // FIX v2.13.0: NEVER cache translate.googleapis.com - ?q= per request, ignoreSearch:true returned first cached 'Gambar ke PDF' for all. See gtOne POST bypass.
 var CDN_HOSTS=/cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|gstatic\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|unpkg\.com/i;
@@ -19,15 +19,13 @@ self.addEventListener('activate',function(e){
   try{if(self.registration&&self.registration.navigationPreload&&self.registration.navigationPreload.enable){self.registration.navigationPreload.enable().catch(function(){});}}catch(err){}
   e.waitUntil(caches.keys().then(function(keys){
     return Promise.all(keys.filter(function(k){return k!==APP_CACHE&&k!==CDN_CACHE&&k!==LIB_CACHE;}).map(function(k){return caches.delete(k);}));
-  }).then(function(){try{return self.clients.claim();}catch(err){}}).then(function(){try{return self.clients.matchAll({includeUncontrolled:true}).then(function(cs){cs.forEach(function(c){try{c.postMessage({type:'SW_UPDATED',version:PS_SW_VERSION});}catch(err){}});});}catch(err){}}));
+  }).then(function(){try{return self.clients.claim();}catch(err){}}));
 });
 self.addEventListener('message',function(e){
   var d=e.data||{};
   if(d.type==='SKIP_WAITING'){try{self.skipWaiting();}catch(err){}}
   if(d.type==='CLEAR_CACHE'&&HAS_CACHE){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}));}
-  if(d.type==='GET_VERSION'||d.type==='CHECK_VERSION'){try{if(e.ports&&e.ports[0])e.ports[0].postMessage({version:PS_SW_VERSION});}catch(err){}try{e.source&&e.source.postMessage&&e.source.postMessage({type:'SW_VERSION',version:PS_SW_VERSION});}catch(err){}}
-  if(d.type==='FORCE_UPDATE'){e.waitUntil((async function(){try{if(HAS_CACHE){var ks=await caches.keys();await Promise.all(ks.map(function(k){return caches.delete(k);}));}}catch(err){}try{self.skipWaiting();}catch(err){}try{var cs=await self.clients.matchAll({includeUncontrolled:true});cs.forEach(function(c){try{c.postMessage({type:'SW_FORCE_RELOAD',version:PS_SW_VERSION});}catch(err){}});}catch(err){}})());}
-  if(d.type==='CHECK_UPDATE'){try{if(self.registration&&self.registration.update)self.registration.update().catch(function(){});}catch(err){}}
+  if(d.type==='GET_VERSION'){try{e.ports&&e.ports[0]&&e.ports[0].postMessage({version:'v2.14.0'});}catch(err){}}
 });
 function timeoutFetch(req,ms){
   ms=ms||3500;
@@ -38,14 +36,13 @@ function timeoutFetch(req,ms){
 }
 self.addEventListener('fetch',function(e){
   if(e.request.method!=='GET')return;
-  try{var _u=new URL(e.request.url);if(_u.pathname==='/sw.js'){e.respondWith(fetch(e.request,{cache:'no-store'}));return;}}catch(err){}
   var url;try{url=new URL(e.request.url);}catch(err){return;}
   if(NO_CACHE_HOSTS.test(url.hostname))return;if(url.hostname==='translate.googleapis.com'||url.hostname==='translate.google.com')return;
   if(url.protocol==='chrome-extension:'||url.protocol==='moz-extension:'||url.protocol==='safari-extension:')return;
   if(!HAS_CACHE)return;
   // v2.13.0 SEO: sitemap/robots/favicon JANGAN di-cache SW, selalu fetch segar. Kalau SW cache sitemap sebagai HTML, Search Console bisa baca sitemap basi / salah.
   if(url.pathname==='/sitemap.xml'||url.pathname==='/sitemap.txt'||url.pathname==='/robots.txt'||url.pathname==='/favicon.ico'){e.respondWith(fetch(e.request));return;}
-  // v2.14.2: canonical = ?= (/?pdf=compress-pdf, /?article=slug). ?= BUKAN legacy lagi - layani via /index.html (cache key /index.html, bukan full URL, biar nggak 58 copy). Clean path (/pdf/merge-pdf) + legacy /?=... tetap dilayani in-place via router.
+  // v2.14.0: canonical = ?= (/?pdf=compress-pdf, /?article=slug). ?= BUKAN legacy lagi - layani via /index.html (cache key /index.html, bukan full URL, biar nggak 58 copy). Clean path (/pdf/merge-pdf) + legacy /?=... tetap dilayani in-place via router.
   var isCanonicalQuery = url.search && url.pathname==='/' && url.search.indexOf('=')!==-1;
   // Range request (Safari audio/video)
   if(e.request.headers.get('range')){
@@ -82,13 +79,13 @@ self.addEventListener('fetch',function(e){
     });}));
     return;
   }
-  if(e.request.mode==='navigate'){if(url.pathname==='/article'||url.pathname.indexOf('/article/')===0){e.respondWith(timeoutFetch('/article/index.html',8000).then(function(res){if(res&&res.ok){var cl=res.clone();caches.open(APP_CACHE).then(function(cc){try{cc.put('/article/index.html',cl);}catch(err){}}).catch(function(){});}return res;}).catch(function(){return caches.match('/article/index.html').then(function(cached){return cached||caches.match('/index.html');});}));return;}
-    // v2.14.2: ?= canonical (/?pdf=..., /?article=...) -> layani /index.html. Network-first, cache clone di key /index.html (bukan full URL), fallback cache offline.
+  if(e.request.mode==='navigate'){if(url.pathname==='/article'||url.pathname.indexOf('/article/')===0){e.respondWith(caches.match('/article/index.html').then(function(c){var fp=fetch('/article/index.html').then(function(r){if(r&&r.ok){var cl=r.clone();caches.open(APP_CACHE).then(function(cc){try{cc.put('/article/index.html',cl);}catch(err){}}).catch(function(){});}return r;}).catch(function(){return c||caches.match('/index.html');});return c||fp;}));return;}
+    // v2.14.0: ?= canonical (/?pdf=..., /?article=...) -> layani /index.html. Network-first, cache clone di key /index.html (bukan full URL), fallback cache offline.
     if(isCanonicalQuery){
-      e.respondWith(timeoutFetch(e.request,8000).then(function(res){var cl=res.clone();caches.open(APP_CACHE).then(function(c){try{c.put('/index.html',cl);}catch(err){}}).catch(function(){});return res;}).catch(function(){return caches.match('/index.html',{ignoreSearch:true}).then(function(r){return r||new Response('Offline', {status:503});});}));
+      e.respondWith(timeoutFetch(e.request,3500).then(function(res){var cl=res.clone();caches.open(APP_CACHE).then(function(c){try{c.put('/index.html',cl);}catch(err){}}).catch(function(){});return res;}).catch(function(){return caches.match('/index.html',{ignoreSearch:true}).then(function(r){return r||new Response('Offline', {status:503});});}));
       return;
     }
-    e.respondWith(timeoutFetch(e.request,8000).then(function(res){
+    e.respondWith(timeoutFetch(e.request,3500).then(function(res){
       var clone=res.clone();
       // Jangan cache URL dengan query ?q= / ?lang= yang bukan route - cache hanya pathname bersih
       if(!url.search || url.search===''){
@@ -130,10 +127,13 @@ self.addEventListener('fetch',function(e){
     return;
   }
   if(url.origin===self.location.origin){
-    e.respondWith(timeoutFetch(e.request,8000).then(function(res){
-      if(res.ok&&res.type==='basic'){var cl=res.clone();caches.open(APP_CACHE).then(function(c){try{c.put(e.request,cl);}catch(err){}}).catch(function(){});}
-      return res;
-    }).catch(function(){return caches.match(e.request,{ignoreSearch:true}).then(function(cached){return cached||new Response('',{status:504});});}));
+    e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(function(cached){
+      var fp=timeoutFetch(e.request,4000).then(function(res){
+        if(res.ok&&res.type==='basic'){var cl=res.clone();caches.open(APP_CACHE).then(function(c){try{c.put(e.request,cl);}catch(err){}}).catch(function(){});}
+        return res;
+      }).catch(function(){return cached||new Response('',{status:504});});
+      return cached||fp;
+    }));
     return;
   }
   e.respondWith(timeoutFetch(e.request,5000).catch(function(){return caches.match(e.request,{ignoreSearch:true}).then(function(c){return c||new Response('',{status:504});});}));

@@ -74,15 +74,6 @@
       ]
     },
     {
-      "source": "/plugin/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate, no-cache, no-store"
-        }
-      ]
-    },
-    {
       "source": "/plugin/ocr@privateshift.js",
       "headers": [
         {
@@ -100,6 +91,15 @@
       ]
     },
     {
+      "source": "/plugin/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
       "source": "/path@privateshift.js",
       "headers": [
         {
@@ -113,7 +113,7 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate, no-cache, no-store"
+          "value": "public, max-age=0, must-revalidate"
         },
         {
           "key": "Service-Worker-Allowed",
@@ -126,7 +126,7 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate, no-cache, no-store"
+          "value": "public, max-age=3600"
         }
       ]
     },
@@ -135,7 +135,7 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate, no-cache, no-store"
+          "value": "public, max-age=31536000, immutable"
         }
       ]
     },
@@ -148,7 +148,7 @@
         },
         {
           "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate, no-cache, no-store"
+          "value": "public, max-age=60, stale-while-revalidate=300, must-revalidate"
         }
       ]
     },
@@ -157,7 +157,7 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate, no-cache, no-store"
+          "value": "public, max-age=0, must-revalidate"
         }
       ]
     },
@@ -166,34 +166,7 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate, no-cache, no-store"
-        }
-      ]
-    },
-    {
-      "source": "/",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate, no-cache, no-store"
-        }
-      ]
-    },
-    {
-      "source": "/article",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate, no-cache, no-store"
-        }
-      ]
-    },
-    {
-      "source": "/article/:slug",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate, no-cache, no-store"
+          "value": "public, max-age=0, must-revalidate"
         }
       ]
     }
