@@ -1,4 +1,4 @@
-// PrivateShift Router v2.14.2 - 404 tools harden: isValidTool accepts valid tools even on cat edge-case - canonical = ?= format (/?pdf=compress-pdf, /?pdf, /?article=slug, /?article), NOT clean path.
+// PrivateShift Router v2.15.6 - 404 tools harden: isValidTool accepts valid tools even on cat edge-case - canonical = ?= format (/?pdf=compress-pdf, /?pdf, /?article=slug, /?article), NOT clean path.
 // Clean path (/pdf/merge-pdf, /article/slug) + legacy /?=... masih di-parse in-place (tanpa redirect), canonical di index.html menunjuk ke ?=.
 // redirectQueryParam tetap no-op: dulu location.replace bikin 'Page with redirect' di Search Console.
 (function(){
