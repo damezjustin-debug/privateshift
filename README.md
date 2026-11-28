@@ -254,18 +254,6 @@ So auditing is easy. One file to search, no hidden build step, no minified serve
 **Does it work on mobile?**
 Yes. The UI is responsive. Large files work best on desktop because of memory limits, but the privacy guarantee is the same.
 
----
-
-<p align="center">
-<img src="https://raw.githubusercontent.com/damezjustin-debug/privateshift/refs/heads/main/gif/privateshift.gif" width="100%"/>
-</p>
-<h3> What programming language is used? </h3>
-<p align="center">
-<img src="https://skillicons.dev/icons?i=javascript,html,css&theme=light"/>
-</p>
-
----
-
 ## License
 
 MIT License — free to use, fork, and audit. See `LICENSE` for details.
@@ -279,6 +267,16 @@ If you fork it, please keep the privacy promise: if you add any upload, say so c
 - **Issues / Bugs:** GitHub Issues in this repo
 - **Feature requests:** GitHub Issues with label `enhancement`
 - **Support PrivateShift:** Link in the footer of the site (Sociabuzz / Coffee) — optional, never required to use tools
+
+---
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/damezjustin-debug/privateshift/refs/heads/main/gif/privateshift.gif" width="100%"/>
+</p>
+<h3> What programming language is used? </h3>
+<p align="center">
+<img src="https://skillicons.dev/icons?i=javascript,html,css&theme=light"/>
+</p>
 
 ---
 
