@@ -74,6 +74,15 @@
       ]
     },
     {
+      "source": "/plugin/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate, no-cache, no-store"
+        }
+      ]
+    },
+    {
       "source": "/plugin/ocr@privateshift.js",
       "headers": [
         {
@@ -87,15 +96,6 @@
         {
           "key": "Service-Worker-Allowed",
           "value": "/"
-        }
-      ]
-    },
-    {
-      "source": "/plugin/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
         }
       ]
     },
