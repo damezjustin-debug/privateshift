@@ -6,6 +6,10 @@
 
 > **Yes, this site has ads — but NOT on the tools.** Ads only appear on article pages (`?=article`). Your tools stay clean, fast, and distraction-free while you convert files.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/damezjustin-debug/privateshift/refs/heads/main/gif/live-view.gif" width="100%"/>
+</p>
+
 **Live site:** https://privateshift.vercel.app/
 **Version:** v2.14.0
 **Stack:** Single-page HTML + vanilla JavaScript, no backend, no database
