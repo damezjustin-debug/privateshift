@@ -15,14 +15,6 @@
       "destination": "/api/sitemap?format=txt"
     },
     {
-      "source": "/article",
-      "destination": "/article/index.html"
-    },
-    {
-      "source": "/article/:slug",
-      "destination": "/article/index.html"
-    },
-    {
       "source": "/((?!api|plugin|article|articles\\.json|js-noizesly\\.js|sitemap\\.xml|sitemap\\.txt|robots\\.txt|sw\\.js|manifest\\.json|icon\\.png|path@|index\\.html).*)",
       "destination": "/index.html"
     }
@@ -113,7 +105,7 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
+          "value": "public, max-age=0, must-revalidate, no-cache, no-store"
         },
         {
           "key": "Service-Worker-Allowed",
@@ -157,16 +149,16 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
+          "value": "public, max-age=0, must-revalidate, no-cache, no-store"
         }
       ]
     },
     {
-      "source": "/article/index.html",
+      "source": "/",
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
+          "value": "public, max-age=0, must-revalidate, no-cache, no-store"
         }
       ]
     }
