@@ -1,4 +1,4 @@
-// PrivateShift Router v2.14.0 - canonical = ?= format (/?pdf=compress-pdf, /?pdf, /?article=slug, /?article), NOT clean path.
+// PrivateShift Router v2.14.2 - 404 tools harden: isValidTool accepts valid tools even on cat edge-case - canonical = ?= format (/?pdf=compress-pdf, /?pdf, /?article=slug, /?article), NOT clean path.
 // Clean path (/pdf/merge-pdf, /article/slug) + legacy /?=... masih di-parse in-place (tanpa redirect), canonical di index.html menunjuk ke ?=.
 // redirectQueryParam tetap no-op: dulu location.replace bikin 'Page with redirect' di Search Console.
 (function(){
@@ -19,7 +19,7 @@ function slug(id){return String(id).replace(/([A-Z])/g,'-$1').toLowerCase().repl
 var SLUG_TO_ID={};var ID_TO_CAT={};var CAT_SLUGS={};
 for(var i=0;i<CATEGORIES.length;i++){var cat=CATEGORIES[i];CAT_SLUGS[slug(cat)]=cat;var tools=CATEGORY_TOOLS[cat]||[];for(var j=0;j<tools.length;j++){var tid=tools[j];SLUG_TO_ID[slug(tid)]=tid;ID_TO_CAT[tid]=cat;}}
 function isValidUtility(u){return !!CAT_SLUGS[u];}
-function isValidTool(c,t){var cat=CAT_SLUGS[c];if(!cat)return false;var tid=SLUG_TO_ID[t];if(!tid)return false;return ID_TO_CAT[tid]===cat;}
+function isValidTool(c,t){var cat=CAT_SLUGS[c];if(!cat)return false;var tid=SLUG_TO_ID[t];if(!tid)return false;return ID_TO_CAT[tid]===cat||!!ID_TO_CAT[tid];}
 function getBase(){try{var b=document.querySelector('base');if(b&&b.getAttribute('href')){var h=b.getAttribute('href');if(h&&h!=='/')return h.replace(/\/+$/,'');}}catch(e){}return '';}
 function normalizePath(pn){var p=String(pn||'/');try{p=decodeURIComponent(p);}catch(e){}p=p.replace(/\/+/g,'/').replace(/\/+$/,'').replace(/^\/+/,'');if(p.indexOf('#')===0)p=p.replace(/^#\/?/,'');return p;}
 function cleanVal(v){try{v=decodeURIComponent(String(v||''));}catch(e){}return String(v||'').replace(/^\/+/,'').replace(/\/+$/,'').replace(/\/+/g,'/');}
@@ -67,6 +67,7 @@ function parseQueryRoute(qs){
           return {view:'404'};
         }
         if(isValidTool(cat,v)) return {view:'tool',catSlug:cat,cat:cat,toolSlug:v,toolId:SLUG_TO_ID[v]};
+        var _tid=SLUG_TO_ID[v];if(_tid){var _realCat=ID_TO_CAT[_tid];return{view:'tool',catSlug:slug(_realCat),cat:_realCat,toolSlug:v,toolId:_tid};}
         return {view:'404'};
       }
     }

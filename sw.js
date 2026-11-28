@@ -1,7 +1,7 @@
-// PrivateShift SW v2.14.0 - Article translate fix: index.html article view now translates, SW cache bump to force fresh index.html - OCR plugin ocr@privateshift.js precache offline + tessdata cache + Document Translator in-place + download file-only + preview + compress tiers Low->Extreme
-var APP_CACHE='privateshift-app-v2.14.0';
-var CDN_CACHE='privateshift-cdn-v2.14.0';
-var LIB_CACHE='privateshift-libs-v2.14.0';
+// PrivateShift SW v2.14.2 - 404 tools harden + cache bump v2.14.2
+var APP_CACHE='privateshift-app-v2.14.2';
+var CDN_CACHE='privateshift-cdn-v2.14.2';
+var LIB_CACHE='privateshift-libs-v2.14.2';
 var APP_SHELL=['/','/index.html','/article/index.html','/icon.png','/manifest.json','/path@privateshift.js','/plugin/article@privateshift.js','/plugin/retsae@gge.privateshift.js','/plugin/ocr@privateshift.js']; // v2.13.0: OCR plugin v1.0.0 (https://privateshift.vercel.app/plugin/ocr@privateshift.js) di-precache biar load offline. /articles.json TIDAK di APP_SHELL, biar gak ke-cache HTML pas install
 var NO_CACHE_HOSTS=/googletagmanager\.com|google-analytics\.com|doubleclick\.net|googlesyndication\.com|googleadservices\.com|quarrelsomebitter\.com|analytics/i;
 // FIX v2.13.0: NEVER cache translate.googleapis.com - ?q= per request, ignoreSearch:true returned first cached 'Gambar ke PDF' for all. See gtOne POST bypass.
@@ -25,7 +25,7 @@ self.addEventListener('message',function(e){
   var d=e.data||{};
   if(d.type==='SKIP_WAITING'){try{self.skipWaiting();}catch(err){}}
   if(d.type==='CLEAR_CACHE'&&HAS_CACHE){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}));}
-  if(d.type==='GET_VERSION'){try{e.ports&&e.ports[0]&&e.ports[0].postMessage({version:'v2.14.0'});}catch(err){}}
+  if(d.type==='GET_VERSION'){try{e.ports&&e.ports[0]&&e.ports[0].postMessage({version:'v2.14.2'});}catch(err){}}
 });
 function timeoutFetch(req,ms){
   ms=ms||3500;
@@ -42,7 +42,7 @@ self.addEventListener('fetch',function(e){
   if(!HAS_CACHE)return;
   // v2.13.0 SEO: sitemap/robots/favicon JANGAN di-cache SW, selalu fetch segar. Kalau SW cache sitemap sebagai HTML, Search Console bisa baca sitemap basi / salah.
   if(url.pathname==='/sitemap.xml'||url.pathname==='/sitemap.txt'||url.pathname==='/robots.txt'||url.pathname==='/favicon.ico'){e.respondWith(fetch(e.request));return;}
-  // v2.14.0: canonical = ?= (/?pdf=compress-pdf, /?article=slug). ?= BUKAN legacy lagi - layani via /index.html (cache key /index.html, bukan full URL, biar nggak 58 copy). Clean path (/pdf/merge-pdf) + legacy /?=... tetap dilayani in-place via router.
+  // v2.14.2: canonical = ?= (/?pdf=compress-pdf, /?article=slug). ?= BUKAN legacy lagi - layani via /index.html (cache key /index.html, bukan full URL, biar nggak 58 copy). Clean path (/pdf/merge-pdf) + legacy /?=... tetap dilayani in-place via router.
   var isCanonicalQuery = url.search && url.pathname==='/' && url.search.indexOf('=')!==-1;
   // Range request (Safari audio/video)
   if(e.request.headers.get('range')){
@@ -80,7 +80,7 @@ self.addEventListener('fetch',function(e){
     return;
   }
   if(e.request.mode==='navigate'){if(url.pathname==='/article'||url.pathname.indexOf('/article/')===0){e.respondWith(caches.match('/article/index.html').then(function(c){var fp=fetch('/article/index.html').then(function(r){if(r&&r.ok){var cl=r.clone();caches.open(APP_CACHE).then(function(cc){try{cc.put('/article/index.html',cl);}catch(err){}}).catch(function(){});}return r;}).catch(function(){return c||caches.match('/index.html');});return c||fp;}));return;}
-    // v2.14.0: ?= canonical (/?pdf=..., /?article=...) -> layani /index.html. Network-first, cache clone di key /index.html (bukan full URL), fallback cache offline.
+    // v2.14.2: ?= canonical (/?pdf=..., /?article=...) -> layani /index.html. Network-first, cache clone di key /index.html (bukan full URL), fallback cache offline.
     if(isCanonicalQuery){
       e.respondWith(timeoutFetch(e.request,3500).then(function(res){var cl=res.clone();caches.open(APP_CACHE).then(function(c){try{c.put('/index.html',cl);}catch(err){}}).catch(function(){});return res;}).catch(function(){return caches.match('/index.html',{ignoreSearch:true}).then(function(r){return r||new Response('Offline', {status:503});});}));
       return;
