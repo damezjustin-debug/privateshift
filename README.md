@@ -55,7 +55,7 @@ You don't need to read all the code. Do this:
 **C. Search the code**
 ```bash
 # Clone this repo
-git clone https://github.com/<your-username>/privateshift.git
+git clone https://github.com/damezjustin-debug/privateshift.git
 cd privateshift
 
 # There is no upload endpoint to find
