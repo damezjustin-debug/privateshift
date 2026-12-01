@@ -44,6 +44,7 @@ function parseQueryRoute(qs){
     var sp=null;try{sp=new URLSearchParams(s);}catch(e){sp=null;}
     if(!sp) return null;
     
+    if(sp.has('title')){var _tv=sp.get('title')||'';try{_tv=decodeURIComponent(_tv);}catch(e){}return{view:'article',slug:String(_tv).trim()};}
     if(sp.has('article')){
       var av=sp.get('article')||'';
       try{av=decodeURIComponent(av);}catch(e){}
@@ -88,7 +89,7 @@ function parseQueryRoute(qs){
       if(tv) return {view:'404'};
     }
     
-    var nm=sp.get('name')||sp.get('slug')||'';
+    var nm=sp.get('title')||sp.get('name')||sp.get('slug')||'';
     if(nm){
       try{nm=decodeURIComponent(nm);}catch(e){}
       nm=String(nm).trim();
@@ -122,7 +123,7 @@ function parseArticleQuery(qs){
     if(!s)return null;
     var sp=null;try{sp=new URLSearchParams(s.charAt(0)==='?'?s:'?'+s);}catch(e){sp=null;}
     if(sp){
-      var n=sp.get('name')||sp.get('slug')||sp.get('article')||'';
+      var n=sp.get('title')||sp.get('name')||sp.get('slug')||sp.get('article')||'';
       if(n) return {view:'article',slug:String(n).trim()};
       var emptyVal=sp.get('')||'';
       if(emptyVal){
@@ -178,11 +179,11 @@ function routeToPath(route){
   
   if(route.view==='category')return '/?'+(route.catSlug||slug(route.cat||''));
   if(route.view==='tool')return '/?'+(route.catSlug||'')+'='+(route.toolSlug||'');
-  if(route.view==='article')return route.slug?'/?article='+encodeURIComponent(route.slug):'/?article';
+  if(route.view==='article')return route.slug?'/article/?title='+encodeURIComponent(route.slug):'/article/';
   if(route.view==='404')return '/404';
   return '/';
 }
-function articlePath(slugVal){return slugVal?'/?article='+encodeURIComponent(slugVal):'/?article';}
+function articlePath(slugVal){return slugVal?'/article/?title='+encodeURIComponent(slugVal):'/article/';}
 function hasPushState(){try{return !!(window.history&&window.history.pushState&&window.history.replaceState);}catch(e){return false;}}
 function doNavigate(path,replace){
   var base=getBase();var target=(base?base:'')+path;

@@ -19,6 +19,10 @@
       "destination": "/article/index.html"
     },
     {
+      "source": "/article/",
+      "destination": "/article/index.html"
+    },
+    {
       "source": "/article/:slug",
       "destination": "/article/index.html"
     },
