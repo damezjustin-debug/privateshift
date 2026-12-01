@@ -428,7 +428,7 @@ async function runOfflinePreload(){
   if (!e.offlineBtn) return;
   var targetLangs = state.mode === 'auto' ? getAllScriptLangs() : getSelectedLangs();
   if (!targetLangs.length){
-    toast('Pilih minimal 1 bahasa dulu', 'err'); return;
+    toast('Select at least 1 language first', 'err'); return;
   }
   e.offlineBtn.disabled = true;
   if (e.offlineStatus){
