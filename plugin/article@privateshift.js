@@ -129,11 +129,11 @@ function sortArticles(articles){
   return copy;
 }
 
-// ============================================================
-// KEY FIX: ALWAYS fetch fresh with cache-busting query string.
-// This bypasses ALL cache layers (browser HTTP cache, Vercel CDN).
-// Every fetch gets a unique URL like /articles.json?_t=<timestamp>_<random>
-// ============================================================
+
+
+
+
+
 function fetchArticles(forceFresh){
   if (pending) return pending;
 
