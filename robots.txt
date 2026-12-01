@@ -3,3 +3,9 @@ Allow: /
 
 Sitemap: https://privateshift.vercel.app/sitemap.txt
 Sitemap: https://privateshift.vercel.app/sitemap.xml
+
+# RSS feed — articles only, auto-generated from articles.json
+# See: https://privateshift.vercel.app/rss.xml
+
+# Sitemap is dynamic + realtime: generated from live routing (script.js) + articles.json on every request.
+# It covers home, categories, tools (query + path forms), articles (3 forms), RSS/feed, and static files.

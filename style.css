@@ -168,3 +168,29 @@
 ::selection{background:#111111!important;color:#fff!important;}
 .ps-hcard:nth-child(3) .ps-hcard-num{color:#fff!important;}
 .ps-feature:nth-child(4) .ps-feature-icon{color:#fff!important;}
+
+/* v2.15.9 - scroll row untuk artikel bergambar (atas), tanpa gambar di bawah */
+.foks-featured-scroll{margin:18px 0 6px;}
+.foks-scroll-hint{font-size:11px;color:#888;white-space:nowrap;}
+.foks-scroll-row{display:flex;gap:16px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;}
+.foks-scroll-row::-webkit-scrollbar{height:8px;}
+.foks-scroll-row::-webkit-scrollbar-thumb{background:#ddd;border-radius:999px;}
+.foks-scroll-card{flex:0 0 280px;scroll-snap-align:start;border:1px solid #eee;border-radius:8px;overflow:hidden;background:#fff;}
+.foks-scroll-card img{width:100%;height:170px;object-fit:cover;display:block;background:#eee;}
+.foks-scroll-body{padding:14px;}
+.foks-scroll-body h3{font-family:Georgia,serif;font-size:17px;line-height:1.3;margin:10px 0 8px;}
+.foks-scroll-body h3 a{color:#111;}
+
+/* v2.16.0 - div teks untuk artikel tanpa gambar (tanpa petir), format JSON baru */
+.foks-bcard-noimg{display:block!important;}
+.foks-bcard-body-full{padding:20px!important;}
+.foks-bcard-noimg h3{font-size:22px!important;}
+.foks-bcard-noimg .foks-excerpt{font-size:14px!important;line-height:1.7!important;}
+.foks-flash img[src="/icon.png"]{display:none!important;}
+.foks-trend-img[src="/icon.png"]{display:none!important;}
+.foks-bcard img[src="/icon.png"]{display:none!important;}
+.foks-scroll-card img[src="/icon.png"]{display:none!important;}
+.foks-feat-img[src="/icon.png"]{display:none!important;}
+.foks-side-img[src="/icon.png"]{display:none!important;}
+
+.foks-detail-hero[src="/icon.png"]{display:none!important;}
