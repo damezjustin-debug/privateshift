@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://privateshift.vercel.app/sitemap.txt
-Sitemap: https://privateshift.vercel.app/sitemap.xml
