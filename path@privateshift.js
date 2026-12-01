@@ -1,6 +1,6 @@
-// PrivateShift Router v2.14.2 - 404 tools harden: isValidTool accepts valid tools even on cat edge-case - canonical = ?= format (/?pdf=compress-pdf, /?pdf, /?article=slug, /?article), NOT clean path.
-// Clean path (/pdf/merge-pdf, /article/slug) + legacy /?=... masih di-parse in-place (tanpa redirect), canonical di index.html menunjuk ke ?=.
-// redirectQueryParam tetap no-op: dulu location.replace bikin 'Page with redirect' di Search Console.
+
+
+
 (function(){
 'use strict';
 if(typeof window.CustomEvent!=='function'){window.CustomEvent=function(e,p){p=p||{bubbles:false,cancelable:false,detail:null};var ev=document.createEvent('CustomEvent');ev.initCustomEvent(e,p.bubbles,p.cancelable,p.detail);return ev;};}
@@ -33,9 +33,9 @@ function parseBaseVal(v){
   if(parts.length===2){if(isValidTool(parts[0],parts[1]))return {view:'tool',catSlug:parts[0],cat:CAT_SLUGS[parts[0]],toolSlug:parts[1],toolId:SLUG_TO_ID[parts[1]]};return {view:'404'};}
   return {view:'404'};
 }
-// v2.14.0: parse ?= canonical. ?pdf=compress-pdf -> tool, ?pdf -> category, ?article=slug -> article, ?article -> article list,
-// ?create=doc-editor -> editor (tool), ?cat=pdf -> category, ?tool=merge-pdf -> tool, ?name/slug -> article (legacy), ?=pdf/merge-pdf -> tool (legacy).
-// Return null kalau query BUKAN route (cuma ?lang= / ?q=), biar caller fallback ke pathname/home.
+
+
+
 function parseQueryRoute(qs){
   try{
     var s=String(qs||'');
@@ -43,7 +43,7 @@ function parseQueryRoute(qs){
     if(s==='?'||s==='') return null;
     var sp=null;try{sp=new URLSearchParams(s);}catch(e){sp=null;}
     if(!sp) return null;
-    // 1) ?article=slug / ?article (canonical artikel)
+    
     if(sp.has('article')){
       var av=sp.get('article')||'';
       try{av=decodeURIComponent(av);}catch(e){}
@@ -51,7 +51,7 @@ function parseQueryRoute(qs){
       if(!av||av==='articles'||av==='all') return {view:'article',slug:''};
       return {view:'article',slug:av};
     }
-    // 2) Kategori sebagai nama param: ?pdf=compress-pdf / ?pdf / ?create=doc-editor
+    
     for(var ci=0;ci<CATEGORIES.length;ci++){
       var cat=CATEGORIES[ci];
       if(sp.has(cat)){
@@ -59,7 +59,7 @@ function parseQueryRoute(qs){
         try{v=decodeURIComponent(v);}catch(e){}
         v=String(v).trim().replace(/^\/+/,'').replace(/\/+$/,'');
         if(!v||v==='all') return {view:'category',catSlug:cat,cat:cat};
-        // ?pdf=pdf/merge-pdf (toleransi) -> ambil 2 segmen terakhir
+        
         if(v.indexOf('/')!==-1){
           var pp=v.split('/').filter(Boolean);
           if(pp.length===2&&isValidTool(pp[0],pp[1])) return {view:'tool',catSlug:pp[0],cat:CAT_SLUGS[pp[0]],toolSlug:pp[1],toolId:SLUG_TO_ID[pp[1]]};
@@ -71,7 +71,7 @@ function parseQueryRoute(qs){
         return {view:'404'};
       }
     }
-    // 3) ?cat=pdf / ?tool=merge-pdf (legacy eksplisit)
+    
     if(sp.has('cat')){
       var cv=sp.get('cat')||'';
       try{cv=decodeURIComponent(cv);}catch(e){}
@@ -87,14 +87,14 @@ function parseQueryRoute(qs){
       if(tid) return {view:'tool',catSlug:slug(ID_TO_CAT[tid]),cat:ID_TO_CAT[tid],toolSlug:tv,toolId:tid};
       if(tv) return {view:'404'};
     }
-    // 4) Legacy ?name=X / ?slug=X (artikel, saat pathname / atau /article)
+    
     var nm=sp.get('name')||sp.get('slug')||'';
     if(nm){
       try{nm=decodeURIComponent(nm);}catch(e){}
       nm=String(nm).trim();
       if(nm) return {view:'article',slug:nm};
     }
-    // 5) Legacy ?=: ?=article, ?=article/slug, ?=pdf/merge-pdf, ?=pdf
+    
     var ev=sp.get('')||'';
     if(ev){
       try{ev=decodeURIComponent(ev);}catch(e){}
@@ -104,7 +104,7 @@ function parseQueryRoute(qs){
       if(ev.indexOf('article=')===0) return {view:'article',slug:ev.slice(8)};
       if(ev) return parseBaseVal(ev);
     }
-    // 6) Fallback manual ?= (kalau URLSearchParams gagal)
+    
     var raw=s.replace(/^\?/,'');
     if(raw.charAt(0)==='='){
       var bv=raw.slice(1).split('&')[0];
@@ -115,7 +115,7 @@ function parseQueryRoute(qs){
   }catch(e){}
   return null;
 }
-// v2.10.0: parse ?=article&name=X / ?name=X / ?slug=X / ?article=X / ?=article/X / ?=article=X / ?=article (dipertahankan buat fallback)
+
 function parseArticleQuery(qs){
   try{
     var s=String(qs||'');
@@ -146,18 +146,18 @@ function parseArticleQuery(qs){
 }
 function routeFromPath(pathname){
   var full=String(pathname||'/');
-  // Query punya prioritas: /?pdf=compress-pdf, /?article=slug, /?pdf, /?article, ?lang/q saja -> fallback pathname
+  
   if(full.indexOf('?')!==-1){
     var qpart=full.slice(full.indexOf('?'));
     var qr=parseQueryRoute(qpart);
     if(qr) return qr;
     var aq=parseArticleQuery(qpart);
     if(aq) return aq;
-    // ?lang= / ?q= saja -> pathname-nya yang dipakai
+    
     full=full.slice(0,full.indexOf('?'));
     if(!full) full='/';
   }
-  // Hash: #/article/Slug / #?pdf=... / #?=...
+  
   if(full.indexOf('#')===0){
     var h=full.slice(1);
     if(h.indexOf('?=')===0||h.indexOf('?')===0){var ah=parseQueryRoute(h.indexOf('?')===0?h:'?'+h);if(ah) return ah;var ah2=parseArticleQuery(h);if(ah2) return ah2;}
@@ -175,7 +175,7 @@ function routeFromPath(pathname){
 function routeToPath(route){
   if(!route)return '/';
   if(route.view==='home')return '/';
-  // v2.14.0: canonical = ?= . /?pdf, /?pdf=compress-pdf, /?article, /?article=slug
+  
   if(route.view==='category')return '/?'+(route.catSlug||slug(route.cat||''));
   if(route.view==='tool')return '/?'+(route.catSlug||'')+'='+(route.toolSlug||'');
   if(route.view==='article')return route.slug?'/?article='+encodeURIComponent(route.slug):'/?article';
@@ -200,7 +200,7 @@ function doNavigate(path,replace){
 }
 function navigate(pathOrRoute,replace){
   var raw=typeof pathOrRoute==='string'?pathOrRoute:routeToPath(pathOrRoute);
-  // Normalisasi ke canonical ?=, tapi pertahankan ?q= / ?lang= kalau ada (search + lang share link)
+  
   var path=raw;
   try{
     var qv=null,lv=null;
@@ -212,7 +212,7 @@ function navigate(pathOrRoute,replace){
   }catch(e){path=raw;}
   return doNavigate(path,!!replace);
 }
-// v2.14.0: redirectQueryParam tetap NO-OP. Legacy di-render in-place, canonical menunjuk ke ?=.
+
 function redirectQueryParam(){return false;}
 function currentRoute(){
   try{
