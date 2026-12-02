@@ -65,11 +65,14 @@ function playFireworks(){
   var particles = [];
   var rockets = [];
   var start = performance.now();
-  var DURATION = 5000;
+  var DURATION = 3200; // PS3: shorter so hero text is not covered long
   var lastSpawn = 0;
+  var fwStopped = false;
+  var fwScrollStop = function(){ fwStopped = true; };
+  window.addEventListener('scroll', fwScrollStop, {once:true, passive:true}); // PS3: stop when user scrolls to read
 
   function burst(x, y){
-    var n = 50 + (Math.random() * 40 | 0);
+    var n = 22 + (Math.random() * 12 | 0); // PS3: 22-34 particles, was 50-90
     var col = FW_COLORS[Math.random() * FW_COLORS.length | 0];
     for (var i = 0; i < n; i++){
       var angle = (Math.PI * 2 * i / n) + (Math.random() * 0.3 - 0.15);
@@ -81,21 +84,22 @@ function playFireworks(){
         life: 1,
         decay: 0.012 + Math.random() * 0.008,
         color: col,
-        size: 2 + Math.random() * 2
+        size: 1.5 + Math.random() * 1.5 // PS3: smaller particles
       });
     }
   }
 
   function frame(t){
     var elapsed = t - start;
+    if (fwStopped) elapsed = DURATION; // PS3: user scrolled, fade out
     var fade = elapsed > DURATION - 800 ? Math.max(0, (DURATION - elapsed) / 800) : 1;
     ctx.clearRect(0, 0, W, H);
 
-    if (elapsed < DURATION - 1000 && t - lastSpawn > 160){
+    if (elapsed < DURATION - 1000 && t - lastSpawn > 340){ // PS3: half the rockets
       var sx = Math.random() * W;
       var sy = H + 10;
       var tx = W * 0.15 + Math.random() * W * 0.7;
-      var ty = H * 0.15 + Math.random() * H * 0.35;
+      var ty = H * 0.45 + Math.random() * H * 0.30; // PS3: burst lower, away from hero title
       rockets.push({ sx: sx, sy: sy, tx: tx, ty: ty, t0: t, dur: 500 + Math.random() * 400 });
       lastSpawn = t;
     }
@@ -109,7 +113,7 @@ function playFireworks(){
       ctx.save();
       ctx.globalAlpha = fade;
       ctx.fillStyle = '#ffe066';
-      ctx.shadowBlur = 15;
+      ctx.shadowBlur = 8; // PS3: cheaper glow
       ctx.shadowColor = '#ffd23f';
       ctx.beginPath();
       ctx.arc(rx, ry, 3, 0, Math.PI * 2);
@@ -128,7 +132,7 @@ function playFireworks(){
       ctx.save();
       ctx.globalAlpha = p2.life * fade;
       ctx.fillStyle = p2.color;
-      ctx.shadowBlur = 12;
+      ctx.shadowBlur = 6; // PS3: cheaper glow
       ctx.shadowColor = p2.color;
       ctx.beginPath();
       ctx.arc(p2.x, p2.y, p2.size, 0, Math.PI * 2);
@@ -140,6 +144,7 @@ function playFireworks(){
       requestAnimationFrame(frame);
     } else {
       window.removeEventListener('resize', updateDims);
+      window.removeEventListener('scroll', fwScrollStop);
       sys.destroy();
     }
   }
@@ -158,8 +163,8 @@ function playClickBurst(px, py){
   var x0 = px * dpr;
   var y0 = py * dpr;
   var particles = [];
-  for (var i = 0; i < 44; i++){
-    var angle = (Math.PI * 2 * i / 44) + (Math.random() * 0.3 - 0.15);
+  for (var i = 0; i < 22; i++){ // PS3: 22 click particles, was 44
+    var angle = (Math.PI * 2 * i / 22) + (Math.random() * 0.3 - 0.15);
     var speed = 2 + Math.random() * 4;
     particles.push({
       x: x0, y: y0,
@@ -173,7 +178,7 @@ function playClickBurst(px, py){
   }
 
   var start = performance.now();
-  var DURATION = 1100;
+  var DURATION = 700; // PS3: shorter click burst
 
   function frame(t){
     var elapsed = t - start;
@@ -194,7 +199,7 @@ function playClickBurst(px, py){
       ctx.save();
       ctx.globalAlpha = p.life;
       ctx.fillStyle = p.color;
-      ctx.shadowBlur = 15;
+      ctx.shadowBlur = 8; // PS3: cheaper glow
       ctx.shadowColor = p.color;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
@@ -362,14 +367,6 @@ document.addEventListener('click', function(e){
   if (window.__PS_NY_ACTIVE__) playClickBurst(e.clientX, e.clientY);
 }, true);
 
-document.addEventListener('touchstart', function(e){
-  if (window.__PS_NY_ACTIVE__){
-    for (var i = 0; i < e.touches.length; i++){
-      var t = e.touches[i];
-      playClickBurst(t.clientX, t.clientY);
-    }
-  }
-}, {passive: true, capture: true});
 
 window.addEventListener('ps:navigate', function(){
   if (window.__PS_NY_ACTIVE__) pulseProgress();
@@ -387,7 +384,7 @@ document.addEventListener('keydown', function(e){
 });
 
 onReady(function(){
-  if (!hasSeenFireworks()){
+  if (!hasSeenFireworks() && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)){ // PS3: respect reduced motion
     autoFwTimer = setTimeout(function(){
       autoFwTimer = null;
       if (window.__PS_NY_ACTIVE__) return;
