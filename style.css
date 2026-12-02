@@ -194,3 +194,17 @@
 .foks-side-img[src="/icon.png"]{display:none!important;}
 
 .foks-detail-hero[src="/icon.png"]{display:none!important;}
+
+/* ===== PrivateShift3 UI fixes (appended) ===== */
+/* 1. Tap targets: icon-only buttons must stay >=44px even if the icon font fails to load */
+.ps-share-btn{min-width:44px;min-height:44px;justify-content:center;padding:10px 14px}
+.ps-share-btn i{min-width:18px;min-height:18px;display:inline-flex;align-items:center;justify-content:center;font-size:16px}
+.ps-burger{width:44px;height:44px}
+@media(max-width:768px){
+.ps-header-actions .ps-articles-btn,.ps-header-actions .ps-donate{min-width:44px;min-height:44px;justify-content:center;padding:10px 12px}
+.ps-header-actions .ps-articles-btn i,.ps-header-actions .ps-donate i{min-width:18px;min-height:18px;display:inline-flex;align-items:center;justify-content:center}
+}
+/* 2. Article card titles wrap on word boundaries, not mid-word */
+.foks-bcard-body h3,.foks-bcard-body h3 a,.foks-scroll-body h3,.foks-scroll-body h3 a,.foks-feat-title,.foks-feat-title a,.foks-excerpt{word-break:normal;overflow-wrap:normal}
+/* 3. FAQ toggle + close buttons: keep tap target */
+.ps-faq-toggle,.ps-drawer-close{min-width:44px;min-height:44px}
