@@ -1,8 +1,8 @@
 
-var APP_CACHE='privateshift-app-v3.0.0';
-var CDN_CACHE='privateshift-cdn-v3.0.0';
-var LIB_CACHE='privateshift-libs-v3.0.0';
-var APP_SHELL=['/','/index.html','/style.css','/script.js','/article/index.html','/icon.png','/manifest.json','/articles.json','/robots.txt','/path@privateshift.js','/plugin/article@privateshift.js','/plugin/retsae@gge.privateshift.js','/plugin/ocr@privateshift.js','/plugin/bg-cook.js','/plugin/js-vidtoaudio-lib.js','/plugin/js-noizesly.js','/plugin/js-vectoria.js'];
+var APP_CACHE='privateshift-app-v3.2.0';
+var CDN_CACHE='privateshift-cdn-v3.2.0.0';
+var LIB_CACHE='privateshift-libs-v3.2.0.0';
+var APP_SHELL=['/','/index.html','/style.css','/script.js','/article/index.html','/icon.png','/manifest.json','/articles.json','/robots.txt','/path@privateshift.js','/plugin/article@privateshift.js','/plugin/retsae@gge.privateshift.js','/plugin/ocr@privateshift.js','/plugin/bg-cook.js','/plugin/js-vidtoaudio-lib.js','/plugin/js-noizesly.js','/plugin/js-vectoria.js','/plugin/enchanted@privateshift.js'];
 var CDN_LIBS=['https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js','https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js','https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js','https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js','https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js','https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js','https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js','https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js','https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js','https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js','https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js','https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js','https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js','https://cdn.jsdelivr.net/npm/html-docx-js@0.3.1/dist/html-docx.js','https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js','https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css','https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js','https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract-core-simd-lstm.wasm.js'];
 var TESSDATA=['https://tessdata.projectnaptha.com/4.0.0/eng.traineddata.gz','https://tessdata.projectnaptha.com/4.0.0/ind.traineddata.gz','https://tessdata.projectnaptha.com/4.0.0/spa.traineddata.gz','https://tessdata.projectnaptha.com/4.0.0/fra.traineddata.gz','https://tessdata.projectnaptha.com/4.0.0/deu.traineddata.gz'];
 var FONT_ASSETS=['https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap','https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap','https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap'];
@@ -34,7 +34,7 @@ self.addEventListener('message',function(e){
   if(d.type==='CLEAR_CACHE'&&HAS_CACHE){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}));}
   if(d.type==='DOWNLOAD_ALL'){e.waitUntil(psDownloadAll().catch(function(err){try{e.ports&&e.ports[0]&&e.ports[0].postMessage({error:String(err&&err.message||err)});}catch(_){}}));return;}
   if(d.type==='GET_OFFLINE_STATUS'){e.waitUntil(psOfflineStatus().then(function(st){try{e.ports&&e.ports[0]&&e.ports[0].postMessage({type:'OFFLINE_PACK_STATUS',status:st});}catch(_){}}));return;}
-  if(d.type==='GET_VERSION'){try{e.ports&&e.ports[0]&&e.ports[0].postMessage({version:'v3.0.0'});}catch(err){}}
+  if(d.type==='GET_VERSION'){try{e.ports&&e.ports[0]&&e.ports[0].postMessage({version:'v3.2.0.0'});}catch(err){}}
 });
 function timeoutFetch(req,ms){
   ms=ms||3500;

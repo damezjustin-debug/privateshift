@@ -7,7 +7,7 @@ if(typeof window.CustomEvent!=='function'){window.CustomEvent=function(e,p){p=p|
 var CATEGORIES=['pdf','image','document','create','spreadsheet','encoding','crypto','utilities'];
 var CATEGORY_TOOLS={
   pdf:['mergePdf','splitPdf','rotatePdf','imagesToPdf','pdfToImages','pdfToText','pdfToDocx','compressPdf','watermarkPdf','addPageNumbers','pdfToPptx'],
-  image:['imageFormatConverter','svgConverter','imageToSvg','compressImage','imageResize','watermarkImage','removeBg','ocrTool'],
+  image:['imageFormatConverter','svgConverter','imageToSvg','compressImage','imageResize','watermarkImage','removeBg','pasFotoMaker','ocrTool'],
   document:['docxToPdf','textToPdf','markdownToPdf','markdownToHtml','docxToCsv','csvToDocx','docxToTxt','docxToImage','imageToDocx','pptxToPdf','pptxToImages','imagesToPptx','documentTranslator'],
   create:['docEditor'],
   spreadsheet:['xlsxToCsv','csvToXlsx','csvToJson'],

@@ -1,7 +1,7 @@
 {
   "name": "PrivateShift \u2014 Free Private Browser Tools",
   "short_name": "PrivateShift",
-  "description": "58 free private browser tools for PDF, images, documents, encoding, crypto, utilities. 100% private, no uploads, works offline.",
+  "description": "59 free private browser tools for PDF, images, documents, encoding, crypto, utilities. 100% private, no uploads, works offline.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
@@ -68,6 +68,18 @@
       ]
     },
     {
+      "name": "ID Photo Maker",
+      "short_name": "Pas Foto",
+      "description": "Pas foto: remove background, enhance, red/blue background",
+      "url": "/image/pas-foto-maker",
+      "icons": [
+        {
+          "src": "/icon.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
       "name": "MP4 to MP3",
       "short_name": "MP4\u2192MP3",
       "description": "Extract audio from video",
@@ -94,7 +106,7 @@
     {
       "name": "Articles",
       "short_name": "Articles",
-      "description": "How-to guides for 58 private tools",
+      "description": "How-to guides for 59 private tools",
       "url": "/article",
       "icons": [
         {
