@@ -8,11 +8,11 @@ var CATEGORIES=['pdf','image','document','create','spreadsheet','encoding','cryp
 var CATEGORY_TOOLS={
   pdf:['mergePdf','splitPdf','rotatePdf','imagesToPdf','pdfToImages','pdfToText','pdfToDocx','compressPdf','watermarkPdf','addPageNumbers','pdfToPptx'],
   image:['imageFormatConverter','svgConverter','imageToSvg','compressImage','imageResize','watermarkImage','removeBg','pasFotoMaker','ocrTool'],
-  document:['docxToPdf','textToPdf','markdownToPdf','markdownToHtml','docxToCsv','csvToDocx','docxToTxt','docxToImage','imageToDocx','pptxToPdf','pptxToImages','imagesToPptx','documentTranslator'],
+  document:['docxToPdf','textToPdf','markdownToPdf','markdownToHtml','docxToCsv','csvToDocx','docxToTxt','docxToImage','imageToDocx','pptxToPdf','pptxToImages','imagesToPptx'],
   create:['docEditor'],
   spreadsheet:['xlsxToCsv','csvToXlsx','csvToJson'],
   encoding:['base64Tool','base32Tool','textToBinary','textToUnicode','textToHex'],
-  crypto:['sha256Tool','jwtTool'],
+  crypto:['sha256Tool','jwtTool','fileEncryptor'],
   utilities:['uuidGenerator','textToSpeech','passwordGenerator','qrCodeGenerator','barcodeGenerator','randomPicker','pomodoroTimer','screenCalculator','unitConverter','mp4ToMp3','audioNoiseRemover','jsCompress','htmlCompress','cssCompress','htmlMixedCompress']
 };
 function slug(id){return String(id).replace(/([A-Z])/g,'-$1').toLowerCase().replace(/^-/,'');}
